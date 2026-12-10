@@ -1,0 +1,116 @@
+// بيانات احتياطية — بتظهر لو Supabase لسه مش متوصل. الأسعار أمثلة: عدّليها من لوحة التحكم.
+// images[0] = صورة المنتج بدون خلفية، images[1] = الصورة اللي بتظهر لما الكارت يتقلب.
+export const FALLBACK_PRODUCTS = [
+  {
+    id: 'demo-yellow', slug: 'fastening-tool-yellow', sort: 1, created_at: '2026-12-01', sold: 120, active: true, featured: true,
+    category: 'fastening', badge: 'new', stock: 25,
+    name_ar: 'مسدس تثبيت — أصفر', name_en: 'Fastening Tool — Yellow',
+    desc_ar: 'جسم أصفر بقبضة مطاطية مضلعة، يجي في شنطة حماية مع نظارة أمان وإكسسوارات التنظيف وقطع الغيار.',
+    desc_en: 'Yellow body with a ribbed rubber grip, supplied in a protective case with safety glasses, cleaning accessories and spare parts.',
+    price: 1450, old_price: 1750,
+    images: ['/img/yellow-1200.webp', '/img/flatlay-cut.webp', '/img/kit-black-cut.webp'],
+    specs: [
+      { k_ar: 'اللون', k_en: 'Colour', v_ar: 'أصفر / أسود', v_en: 'Yellow / black' },
+      { k_ar: 'محتويات الطقم', k_en: 'In the box', v_ar: 'المسدس، نظارة أمان، 10 أطراف تنظيف، فرشاة، زجاجة زيت، سوست وقطع غيار، شنطة', v_en: 'Tool, safety glasses, 10 cleaning tips, brush, oil bottle, springs and spare parts, case' },
+      { k_ar: 'بلد الصنع', k_en: 'Made in', v_ar: 'الصين', v_en: 'China' },
+    ],
+  },
+  {
+    id: 'demo-orange', slug: 'fastening-tool-orange', sort: 2, created_at: '2026-12-08', sold: 60, active: true, featured: true,
+    category: 'fastening', badge: '', stock: 18,
+    name_ar: 'مسدس تثبيت — برتقالي', name_en: 'Fastening Tool — Orange',
+    desc_ar: 'نفس التصميم بلون برتقالي، قبضة مطاطية مضلعة وطرف معدني.',
+    desc_en: 'The same design in orange, with a ribbed rubber grip and a metal tip.',
+    price: 1450, old_price: null,
+    images: ['/img/orange-1200.webp'],
+    specs: [
+      { k_ar: 'اللون', k_en: 'Colour', v_ar: 'برتقالي / أسود', v_en: 'Orange / black' },
+      { k_ar: 'بلد الصنع', k_en: 'Made in', v_ar: 'الصين', v_en: 'China' },
+    ],
+  },
+  {
+    id: 'demo-red', slug: 'fastening-tool-red', sort: 3, created_at: '2026-12-10', sold: 30, active: true, featured: true,
+    category: 'fastening', badge: 'new', stock: 15,
+    name_ar: 'مسدس تثبيت — أحمر', name_en: 'Fastening Tool — Red',
+    desc_ar: 'جسم أحمر وماسورة معدنية، بقبضة مطاطية مضلعة.',
+    desc_en: 'Red body with a metal barrel and a ribbed rubber grip.',
+    price: 1450, old_price: null,
+    images: ['/img/red-1200.webp'],
+    specs: [
+      { k_ar: 'اللون', k_en: 'Colour', v_ar: 'أحمر / معدني', v_en: 'Red / metal' },
+      { k_ar: 'بلد الصنع', k_en: 'Made in', v_ar: 'الصين', v_en: 'China' },
+    ],
+  },
+  {
+    id: 'demo-kit', slug: 'complete-kit-case', sort: 4, created_at: '2026-11-20', sold: 90, active: true, featured: true,
+    category: 'kits', badge: 'sale', stock: 10,
+    name_ar: 'الطقم الكامل في شنطة', name_en: 'Complete Kit in Case',
+    desc_ar: 'كل اللي تحتاجه في شنطة واحدة: المسدس ونظارة الأمان والإكسسوارات وقطع الغيار.',
+    desc_en: 'Everything in one case: the tool, safety glasses, accessories and spare parts.',
+    price: 1650, old_price: 1950,
+    images: ['/img/kit-red-cut.webp', '/img/case-red-cut.webp'],
+    specs: [
+      { k_ar: 'الشنطة', k_en: 'Case', v_ar: 'شنطة بلاستيك صلبة بمقبض', v_en: 'Hard plastic case with handle' },
+      { k_ar: 'بلد الصنع', k_en: 'Made in', v_ar: 'الصين', v_en: 'China' },
+    ],
+  },
+  // ── منتجات الإكسسوارات — الأسعار والمخزون أمثلة، عدّليها من لوحة التحكم ──
+  {
+    id: 'demo-yellow-kit', slug: 'yellow-kit-black-case', sort: 5, created_at: '2026-12-09', sold: 45, active: true, featured: true,
+    category: 'kits', badge: 'new', stock: 12,
+    name_ar: 'طقم المسدس الأصفر في شنطة', name_en: 'Yellow Tool Kit in Case',
+    desc_ar: 'المسدس الأصفر مع نظارة الأمان وأطراف التنظيف والفرشاة والزيت وقطع الغيار، في شنطة سودا.',
+    desc_en: 'The yellow tool with safety glasses, cleaning tips, brush, oil and spare parts, in a black case.',
+    price: 1550, old_price: null,
+    images: ['/img/kit-black-cut.webp', '/img/flatlay-cut.webp'],
+    specs: [{ k_ar: 'الشنطة', k_en: 'Case', v_ar: 'شنطة سودا بمقبض', v_en: 'Black case with handle' }, { k_ar: 'بلد الصنع', k_en: 'Made in', v_ar: 'الصين', v_en: 'China' }],
+  },
+  {
+    id: 'demo-glasses', slug: 'safety-glasses', sort: 6, created_at: '2026-12-05', sold: 70, active: true, featured: false,
+    category: 'safety', badge: '', stock: 40,
+    name_ar: 'نظارة أمان', name_en: 'Safety Glasses',
+    desc_ar: 'نظارة أمان بعدسة شفافة وإطار أزرق.', desc_en: 'Safety glasses with a clear lens and a blue frame.',
+    price: 150, old_price: null, images: ['/img/glasses-cut.webp'],
+    specs: [{ k_ar: 'اللون', k_en: 'Colour', v_ar: 'أزرق / شفاف', v_en: 'Blue / clear' }],
+  },
+  {
+    id: 'demo-parts', slug: 'spare-parts-pack', sort: 7, created_at: '2026-12-04', sold: 55, active: true, featured: false,
+    category: 'accessories', badge: '', stock: 40,
+    name_ar: 'كيس سوست وقطع غيار', name_en: 'Springs & Spare Parts Pack',
+    desc_ar: 'سوست وجلب معدنية ومسامير في كيس.', desc_en: 'Springs, metal sleeves and screws in a bag.',
+    price: 120, old_price: null, images: ['/img/parts2-cut.webp'], specs: [],
+  },
+  {
+    id: 'demo-brush', slug: 'cleaning-brush', sort: 8, created_at: '2026-12-03', sold: 35, active: true, featured: false,
+    category: 'accessories', badge: '', stock: 40,
+    name_ar: 'فرشاة تنظيف', name_en: 'Cleaning Brush',
+    desc_ar: 'فرشاة بسلك معدني لتنظيف المسدس.', desc_en: 'A wire-handled brush for cleaning the tool.',
+    price: 60, old_price: null, images: ['/img/brush-cut.webp'], specs: [],
+  },
+  {
+    id: 'demo-bottle', slug: 'oil-bottle', sort: 9, created_at: '2026-12-02', sold: 25, active: true, featured: false,
+    category: 'accessories', badge: '', stock: 40,
+    name_ar: 'زجاجة زيت', name_en: 'Oil Bottle',
+    desc_ar: 'زجاجة بلاستيك ببزبوز، زي اللي جوه الطقم.', desc_en: 'A plastic bottle with a nozzle, like the one in the kit.',
+    price: 40, old_price: null, images: ['/img/bottle-cut.webp'], specs: [],
+  },
+];
+
+export const FALLBACK_SETTINGS = {
+  announcement: {
+    ar: ['الدفع عند الاستلام في كل المحافظات', 'خصم لفترة محدودة على الطقم الكامل', 'اطلب على واتساب في أي وقت'],
+    en: ['Cash on delivery nationwide', 'Limited-time discount on the complete kit', 'Order on WhatsApp anytime'],
+  },
+  offer: { active: true, title_ar: 'عرض الشتاء', title_en: 'Winter offer', text_ar: 'خصم على الطقم الكامل لحد نهاية الشهر.', text_en: 'A discount on the complete kit until the end of the month.', ends_at: null, product_slug: 'complete-kit-case' },
+  effects: { snow: 'off', sale_rain: false },
+  shipping_fee: 75,
+};
+
+export const GOVERNORATES = [
+  ['القاهرة', 'Cairo'], ['الجيزة', 'Giza'], ['الإسكندرية', 'Alexandria'], ['القليوبية', 'Qalyubia'], ['الشرقية', 'Sharqia'],
+  ['الدقهلية', 'Dakahlia'], ['الغربية', 'Gharbia'], ['المنوفية', 'Monufia'], ['البحيرة', 'Beheira'], ['كفر الشيخ', 'Kafr El Sheikh'],
+  ['دمياط', 'Damietta'], ['بورسعيد', 'Port Said'], ['الإسماعيلية', 'Ismailia'], ['السويس', 'Suez'], ['الفيوم', 'Faiyum'],
+  ['بني سويف', 'Beni Suef'], ['المنيا', 'Minya'], ['أسيوط', 'Asyut'], ['سوهاج', 'Sohag'], ['قنا', 'Qena'], ['الأقصر', 'Luxor'],
+  ['أسوان', 'Aswan'], ['البحر الأحمر', 'Red Sea'], ['الوادي الجديد', 'New Valley'], ['مطروح', 'Matrouh'],
+  ['شمال سيناء', 'North Sinai'], ['جنوب سيناء', 'South Sinai'],
+];

@@ -1,0 +1,93 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useLang } from '../lib/i18n'
+import { useCart, useSettings, sb, sbReady, waLink } from '../lib/store'
+import { CONFIG } from '../lib/config'
+import { GOVERNORATES } from '../data/defaults'
+import { Icon, useTitle } from '../components/ui'
+
+const loadDraft = () => { try { return JSON.parse(sessionStorage.getItem('mt-co') || '{}') } catch { return {} } }
+
+export default function Checkout() {
+  const { t, tx, lang, ar, money } = useLang()
+  const { items, subtotal, clear } = useCart()
+  const ship = Number(useSettings().shipping_fee || 0)
+  const [f, setF] = useState(loadDraft)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(null)
+  useTitle(`${t('co.title')} | MASTER TOOLS`)
+
+  const set = (k) => (e) => { const n = { ...f, [k]: e.target.value }; setF(n); try { sessionStorage.setItem('mt-co', JSON.stringify(n)) } catch {} }
+  const phone = (f.phone || '').replace(/\D/g, '')
+  const check = () => (!f.name || !f.governorate || !f.city || !f.address ? t('err.req') : !/^01[0125]\d{8}$/.test(phone) ? t('err.phone') : '')
+  const text = () => [`${t('co.title')} — MASTER TOOLS`, ...items.map((i) => `• ${tx(i, 'name')} × ${i.qty} = ${money(i.qty * i.price)}`),
+    `${t('co.shipping')}: ${money(ship)}`, `${t('co.total')}: ${money(subtotal + ship)}`, '',
+    `${t('name')}: ${f.name}`, `${t('phone')}: ${phone}`, `${t('gov')}: ${f.governorate}`, `${t('city')}: ${f.city}`, `${t('address')}: ${f.address}`, f.notes ? `${t('notes')}: ${f.notes}` : ''].join('\n')
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const er = check(); setErr(er); if (er) return
+    setBusy(true)
+    try {
+      let num = '—'
+      if (sbReady()) {
+        // الأسعار بتتحسب في قاعدة البيانات (create_order) — مش من المتصفح
+        const r = await sb('/rest/v1/rpc/create_order', { method: 'POST', body: { payload: { ...f, phone, lang, items: items.map((i) => ({ id: i.id, qty: i.qty })) } } })
+        num = r?.order_number ?? r
+      } else if (CONFIG.WHATSAPP) window.open(waLink(text()), '_blank')
+      else throw new Error('no backend')
+      clear(); try { sessionStorage.removeItem('mt-co') } catch {}
+      setDone({ num, phone }); scrollTo(0, 0)
+    } catch (ex) {
+      console.error('[MT] order failed', ex); setErr(t('err.send'))
+    } finally { setBusy(false) }
+  }
+
+  if (done) return (
+    <div className="done wrap"><div className="done-card">
+      <span className="done-ic"><Icon name="check" size={34} /></span>
+      <h1>{t('ok.t')}</h1>
+      <p className="muted">{t('ok.p', { n: done.num, p: done.phone })}</p>
+      <div className="done-btns"><Link className="btn btn-dark" to="/shop">{t('continue')}</Link></div>
+    </div></div>
+  )
+  if (!items.length) return (
+    <div className="done wrap"><div className="done-card"><img className="done-mark" src="/img/logo-160.webp" alt="" /><h1>{t('co.empty')}</h1><Link className="btn btn-dark" to="/shop">{t('shopNow')}</Link></div></div>
+  )
+  return (
+    <div className="checkout wrap">
+      <nav className="crumbs"><Link to="/">{t('home')}</Link><span>/</span><span>{t('co.title')}</span></nav>
+      <h1 className="page-title">{t('co.title')}</h1>
+      <div className="co-grid">
+        <form className="co-form" onSubmit={submit} noValidate>
+          <h3>{t('co.info')}</h3>
+          <div className="row2">
+            <label><span>{t('name')} *</span><input value={f.name || ''} onChange={set('name')} required autoComplete="name" /></label>
+            <label><span>{t('phone')} *</span><input value={f.phone || ''} onChange={set('phone')} type="tel" inputMode="numeric" required autoComplete="tel" placeholder="01xxxxxxxxx" /></label>
+          </div>
+          <div className="row2">
+            <label><span>{t('gov')} *</span><select value={f.governorate || ''} onChange={set('governorate')} required><option value="">{t('choose')}</option>{GOVERNORATES.map(([a, e]) => <option key={a} value={a}>{ar ? a : e}</option>)}</select></label>
+            <label><span>{t('city')} *</span><input value={f.city || ''} onChange={set('city')} required autoComplete="address-level2" /></label>
+          </div>
+          <label><span>{t('address')} *</span><input value={f.address || ''} onChange={set('address')} required autoComplete="street-address" /></label>
+          <label><span>{t('notes')}</span><textarea value={f.notes || ''} onChange={set('notes')} rows="3" /></label>
+          <h3>{t('co.pay')}</h3>
+          <div className="pays"><label className="pay-opt"><input type="radio" checked readOnly /><span><Icon name="cash" size={22} /> {t('cod')}</span></label></div>
+          {err && <p className="err" role="alert">{err}</p>}
+          <button className="btn btn-dark btn-block" disabled={busy}>{busy ? t('placing') : t('place')}</button>
+          {CONFIG.WHATSAPP && <button type="button" className="btn btn-wa btn-block" onClick={() => { const er = check(); setErr(er); if (!er) window.open(waLink(text()), '_blank') }}>{t('sendWa')}</button>}
+        </form>
+        <aside className="co-sum">
+          <h3>{t('co.summary')}</h3>
+          <ul>{items.map((i) => <li key={i.id}><span className="co-img"><img src={i.image} alt="" /><em>{i.qty}</em></span><span><b>{tx(i, 'name')}</b><small>{money(i.price)}</small></span><span>{money(i.qty * i.price)}</span></li>)}</ul>
+          <dl>
+            <div><dt>{t('subtotal')}</dt><dd>{money(subtotal)}</dd></div>
+            <div><dt>{t('co.shipping')}</dt><dd>{money(ship)}</dd></div>
+            <div className="tot"><dt>{t('co.total')}</dt><dd>{money(subtotal + ship)}</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  )
+}

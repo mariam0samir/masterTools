@@ -1,0 +1,23 @@
+/* MASTER TOOLS admin — same palette as the store (ivory / black / gold) */
+.adm { --ink: #0c0c0e; --ink-2: #26262b; --ink-3: #74747c; --line: #e6e5e1; --line-2: #d4d2cc; --bg: #fafaf8; --bg-2: #fff; --gold: #c49a3c; --plate: #fff; --r-s: 0; --r-m: 0; --f-body: 'IBM Plex Sans Arabic', 'Jost', system-ui, sans-serif; --ink-2c: #74747c; }
+.adm, .adm * { box-sizing: border-box; }
+.adm { min-height: 100vh; background: var(--bg); color: var(--ink); font: 400 15px/1.6 var(--f-body); }
+.adm a { color: inherit; }
+.adm img { max-width: 100%; display: block; }
+.adm h1, .adm h2 { margin: 0; font-weight: 600; }
+.adm .muted { color: var(--ink-3); }
+.adm .err { color: #a3222a; font-size: 14px; min-height: 1em; margin: 0; }
+.adm .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 1px solid transparent; font: 500 14px var(--f-body); cursor: pointer; text-decoration: none; transition: background .25s, color .25s, border-color .25s; }
+.adm .btn-volt { background: var(--ink); color: #fff; }
+.adm .btn-volt:hover { background: var(--gold); }
+.adm .btn-ghost { background: #fff; border-color: var(--line-2); color: var(--ink); }
+.adm .btn-ghost:hover { border-color: var(--ink); }
+.adm .chip { padding: 8px 18px; border: 1px solid var(--line-2); background: #fff; font: 500 14px var(--f-body); cursor: pointer; }
+.adm .chip[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.adm .field { display: grid; gap: 6px; }
+.adm .field label { font-weight: 500; font-size: 14px; }
+.adm .field input, .adm .field select, .adm .field textarea, .adm .ad-t select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-2); background: #fff; font: inherit; color: inherit; border-radius: 0; }
+.adm .field textarea { min-height: 90px; resize: vertical; }
+.adm .field input:focus, .adm .field select:focus, .adm .field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(196, 154, 60, .15); }
+.adm .field input[type='checkbox'], .adm .field label input { width: auto; min-height: 0; }
+.adm :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

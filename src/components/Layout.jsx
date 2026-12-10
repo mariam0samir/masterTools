@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useLang } from '../lib/i18n'
+import { useCart } from '../lib/store'
+import { CONFIG } from '../lib/config'
+import { Icon, reducedMotion } from './ui'
+import Navbar from './Navbar'
+import Cursor from './Cursor'
+
+const WA_SVG = <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z" /></svg>
+
+/* ───────── السلة ───────── */
+function CartDrawer() {
+  const { t, tx, money } = useLang()
+  const { items, open, setOpen, setQty, remove, subtotal } = useCart()
+  const nav = useNavigate()
+  useEffect(() => { document.body.classList.toggle('no-scroll-cart', open) }, [open])
+  useEffect(() => { const k = (e) => e.key === 'Escape' && setOpen(false); addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [setOpen])
+  const go = (to) => { setOpen(false); nav(to) }
+  return (
+    <>
+      <div className={`drawer-ov ${open ? 'is-open' : ''}`} onClick={() => setOpen(false)} />
+      <aside className={`cart ${open ? 'is-open' : ''}`} aria-hidden={!open} aria-label={t('cart')}>
+        <header className="cart-head"><h3>{t('cart')}</h3><button type="button" className="hdr-ico" onClick={() => setOpen(false)} aria-label={t('close')}><Icon name="close" /></button></header>
+        {!items.length ? (
+          <div className="cart-empty"><img src="/img/logo-160.webp" alt="" /><h4>{t('emptyCart')}</h4><p>{t('emptyCartText')}</p><button type="button" className="btn btn-dark" onClick={() => go('/shop')}>{t('shopNow')}</button></div>
+        ) : (
+          <>
+            <div className="ship-bar"><p>{t('shipNote')}</p></div>
+            <ul className="cart-list">
+              {items.map((it) => (
+                <li key={it.id}>
+                  <Link to={`/p/${it.slug}`} onClick={() => setOpen(false)} className="cart-img"><img src={it.image} alt="" /></Link>
+                  <div className="cart-info"><b>{tx(it, 'name')}</b><small>{money(it.price)}</small>
+                    <div className="stepper sm"><button type="button" onClick={() => setQty(it.id, it.qty - 1)} aria-label="-"><Icon name="minus" size={14} /></button><span>{it.qty}</span><button type="button" onClick={() => setQty(it.id, it.qty + 1)} aria-label="+"><Icon name="plus" size={14} /></button></div>
+                  </div>
+                  <div className="cart-end"><span>{money(it.qty * it.price)}</span><button type="button" className="link-btn" onClick={() => remove(it.id)}>{t('remove')}</button></div>
+                </li>
+              ))}
+            </ul>
+            <footer className="cart-foot">
+              <div className="cart-sum"><span>{t('subtotal')}</span><b>{money(subtotal)}</b></div>
+              <button type="button" className="btn btn-dark btn-block" onClick={() => go('/checkout')}>{t('checkout')}</button>
+              <button type="button" className="link-btn" onClick={() => setOpen(false)}>{t('continue')}</button>
+            </footer>
+          </>
+        )}
+      </aside>
+    </>
+  )
+}
+
+/* ───────── الفوتر (زي الـ eshop) ───────── */
+function Footer() {
+  const { t, ar } = useLang()
+  const wa = CONFIG.WHATSAPP
+  return (
+    <>
+      <footer className="esf" id="contact">
+        <div className="es-wrap esf-grid">
+          <div className="esf-brand"><Link to="/" className="esn-logo"><img src="/img/logo-320.webp" alt="MASTER TOOLS" width="320" height="255" loading="lazy" /></Link><p>{t('ftr.about')}</p></div>
+          <div><h4>{ar ? 'روابط مهمة' : 'Important links'}</h4><ul><li><Link to="/">{t('home')}</Link></li><li><Link to="/shop">{t('shop')}</Link></li><li><Link to="/#offer">{t('offers')}</Link></li><li><Link to="/contact">{t('contact')}</Link></li></ul></div>
+          <div><h4>{t('quickLinks')}</h4><ul><li><Link to="/p/complete-kit-case">{t('kits')}</Link></li><li><Link to="/shop?cat=fastening">{t('fastening')}</Link></li><li><Link to="/shop?wish=1">{t('wishlist')}</Link></li><li><Link to="/checkout">{t('checkout')}</Link></li></ul></div>
+          <div><h4>{t('contact')}</h4><ul className="esf-contact">
+            <li><Icon name="truck" size={17} /><span>{t('sv.ship')}</span></li>
+            {wa ? <li><Icon name="phone" size={17} /><a href={`https://wa.me/${wa}`} dir="ltr">+{wa}</a></li> : <li><Icon name="chat" size={17} /><Link to="/contact">{t('sv.wa')}</Link></li>}
+          </ul></div>
+        </div>
+        <div className="es-wrap esf-bottom"><p>© {new Date().getFullYear()} MASTER TOOLS. {t('ftr.rights')}.</p></div>
+      </footer>
+      {wa && <a className="wa-float" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">{WA_SVG}</a>}
+    </>
+  )
+}
+
+function ToTop() {
+  const { t } = useLang()
+  const [on, setOn] = useState(false)
+  useEffect(() => { const f = () => setOn(scrollY > 700); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
+  return <button type="button" className={`totop ${on ? 'is-on' : ''}`} onClick={() => scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })} aria-label={t('totop')}><Icon name="up" /></button>
+}
+
+export default function Layout() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) { const go = () => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }); setTimeout(go, 80); return }
+    scrollTo(0, 0)
+  }, [pathname, hash])
+  return (
+    <>
+      <Navbar />
+      <main id="main" className={`page ${pathname === '/' ? 'is-home' : 'is-inner'}`} key={pathname}><Outlet /></main>
+      <Footer />
+      <CartDrawer />
+      <ToTop />
+      <Cursor />
+    </>
+  )
+}

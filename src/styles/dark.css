@@ -1,0 +1,60 @@
+/* ═══════════════ الوضع الليلي ═══════════════
+   الألوان الأساسية بتتقلب من المتغيرات، والباقي هنا: الأسطح البيضا بتبقى غامقة،
+   والزراير السودا بتبقى فاتحة، والسكاشن الغامقة أصلًا بتفضل غامقة. */
+[data-theme='dark'] {
+  --ink: #ecebe7; --ink-2: #c9c8c3; --muted: #9a99a1; --line: #26262c; --line-2: #34343c;
+  --ivory: #0e0e11; --sand: #17171b; --cream: #1d1d22; --white: #141418;
+  --surface: #141418;
+  color-scheme: dark;
+}
+[data-theme='dark'] body { background: var(--ivory); color: var(--ink); }
+
+/* الأسطح البيضا ← غامقة */
+[data-theme='dark'] :is(.sbox input, .sbox-res, .search-ov-in, .mnav, .rail-btn, .split-txt, .split.rev .split-txt, .services, .cart, .ship-bar, .stepper, .cart-foot,
+  .filters, .sort select, .co-form select, .co-form input, .co-form textarea, .pay-opt span, .co-sum, .done-card, .related, .kit-img, .kit-list li.on, .why-c, .ct-form,
+  .ct-form input, .ct-form textarea, .cat-c, .faq details) { background: var(--surface); color: var(--ink); }
+[data-theme='dark'] :is(.pc-wish, .pc-flipbtn) { background: rgba(20, 20, 24, .85); color: var(--ink); }
+[data-theme='dark'] .split.rev .split-txt { background: var(--sand); }
+[data-theme='dark'] .kit-img img, [data-theme='dark'] .cat-c img:not(.cut) { filter: brightness(.92); }
+
+/* الزراير والشارات السودا ← فاتحة بكلام غامق */
+[data-theme='dark'] :is(.btn-dark, .bdg, .pc-quick, .tabs button.on, .co-img em, .mt-toast, .hs, .kit-list li.on::before, .totop, .fcheck input:checked) { color: #0c0c0e; }
+[data-theme='dark'] .btn-dark:hover { color: #0c0c0e; }
+[data-theme='dark'] .fcheck input:checked::after { border-color: #0c0c0e; }
+[data-theme='dark'] .bdg.red { color: #fff; }
+[data-theme='dark'] .bdg.gold { color: #111; }
+[data-theme='dark'] .totop { color: #0c0c0e; }
+
+/* السكاشن الغامقة أصلًا تفضل غامقة */
+[data-theme='dark'] :is(.announce, .ftr, .tmq, .hero, .banner) { background: #070709; }
+[data-theme='dark'] .ftr { border-top: 1px solid var(--line); }
+[data-theme='dark'] .serv:hover span, [data-theme='dark'] .why-c span, [data-theme='dark'] .done-ic { background: #070709; color: var(--gold-2); }
+[data-theme='dark'] :is(.show, .spot, .cta-band, .ct-hero, .ct-card) { border: 1px solid #1c1c21; }
+[data-theme='dark'] .show, [data-theme='dark'] .cta-band { background: #070709; }
+[data-theme='dark'] .hero-card { background: #141418; color: #ecebe7; }
+[data-theme='dark'] .hero-card::before { border-color: rgba(224, 189, 98, .35); }
+
+/* الكروت الملونة: الكارت الفاتح يفضل فاتح بكلام غامق */
+[data-theme='dark'] .p-light { background: #d9d6cf; color: #0c0c0e; }
+
+/* الناف بار */
+[data-theme='dark'] .nv.is-light { background: rgba(14, 14, 17, .9); border-color: var(--line); }
+[data-theme='dark'] .nv-sq { background: #1b1b20; color: var(--ink); border-color: var(--line-2); }
+[data-theme='dark'] .nv-sq:hover { background: #26262c; }
+[data-theme='dark'] .nv-cta { background: #ecebe7; color: #0c0c0e; }
+[data-theme='dark'] .nv-cta:hover { background: var(--gold); }
+[data-theme='dark'] .nv-mcta { background: #ecebe7; }
+
+/* الخلفيات الفاتحة للصور */
+[data-theme='dark'] .pc-media, [data-theme='dark'] .pg-main, [data-theme='dark'] .pg-thumbs button, [data-theme='dark'] .cart-img, [data-theme='dark'] .co-img { background: #1a1a1f; }
+[data-theme='dark'] .story { background: linear-gradient(180deg, #0e0e11, #141418); }
+[data-theme='dark'] .story-img img { filter: drop-shadow(0 40px 40px rgba(0, 0, 0, .7)); }
+[data-theme='dark'] .tagline h2 { color: #6f6e74; }
+[data-theme='dark'] .chips-attr div, [data-theme='dark'] .chips button { background: var(--sand); }
+[data-theme='dark'] .page-title, [data-theme='dark'] .sec-title { color: var(--ink); }
+[data-theme='dark'] .err { color: #ff8f86; }
+[data-theme='dark'] .ok { color: #6fd08c; }
+[data-theme='dark'] ::selection { background: #5c4a1c; }
+[data-theme='dark'] .nv-ov, [data-theme='dark'] .drawer-ov { background: rgba(0, 0, 0, .6); }
+[data-theme='dark'] .p-black { border: 1px solid #26262c; background: #111114; }
+[data-theme='dark'] .kit-img { background: #fff; }

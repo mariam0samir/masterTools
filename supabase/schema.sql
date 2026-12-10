@@ -1,0 +1,181 @@
+-- MASTER TOOLS — Supabase schema. Run once in Supabase → SQL Editor.
+-- Visitors can read products/settings, place orders through create_order() and leave restock requests.
+-- Only admins (rows in public.admins) can change anything.
+
+create extension if not exists pgcrypto;
+
+-- ---------- tables ----------
+create table if not exists public.products (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  name_ar text not null, name_en text not null default '',
+  desc_ar text not null default '', desc_en text not null default '',
+  category text not null default 'fastening',
+  price numeric(12,2) not null check (price >= 0),
+  old_price numeric(12,2),
+  stock int not null default 0,
+  badge text not null default '' check (badge in ('', 'new', 'sale')),
+  images text[] not null default '{}',
+  specs jsonb not null default '[]',
+  featured boolean not null default false,
+  active boolean not null default true,
+  sort int not null default 0,
+  sold int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table public.products add column if not exists sold int not null default 0;
+
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  order_number bigint generated always as identity (start with 1001),
+  created_at timestamptz not null default now(),
+  status text not null default 'new' check (status in ('new', 'confirmed', 'shipped', 'delivered', 'cancelled')),
+  name text not null, phone text not null, governorate text not null, city text not null, address text not null, notes text,
+  items jsonb not null, subtotal numeric(12,2) not null, shipping numeric(12,2) not null, total numeric(12,2) not null,
+  lang text not null default 'ar'
+);
+
+create table if not exists public.restock_requests (
+  id uuid primary key default gen_random_uuid(),
+  product_id text not null, phone text not null check (phone ~ '^01[0125][0-9]{8}$'),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null check (length(name) between 2 and 120),
+  phone text not null check (phone ~ '^01[0125][0-9]{8}$'),
+  message text not null check (length(message) between 2 and 2000),
+  is_read boolean not null default false
+);
+
+create table if not exists public.settings (key text primary key, value jsonb not null);
+
+create table if not exists public.admins (user_id uuid primary key references auth.users on delete cascade);
+
+-- ---------- helpers ----------
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+-- Orders are priced on the server: the browser sends only product ids and quantities.
+create or replace function public.create_order(payload jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  it jsonb; p record; q int; lines jsonb := '[]'; sub numeric := 0; ship numeric; num bigint; recent int;
+  ph text := regexp_replace(coalesce(payload->>'phone', ''), '\D', '', 'g');
+begin
+  if length(coalesce(payload->>'name', '')) < 2 or length(coalesce(payload->>'address', '')) < 4
+     or coalesce(payload->>'governorate', '') = '' or coalesce(payload->>'city', '') = '' then
+    raise exception 'missing fields';
+  end if;
+  if ph !~ '^01[0125][0-9]{8}$' then raise exception 'invalid phone'; end if;
+  select count(*) into recent from orders where phone = ph and created_at > now() - interval '10 minutes';
+  if recent >= 3 then raise exception 'too many orders, try again later'; end if;
+  if jsonb_array_length(coalesce(payload->'items', '[]')) = 0 then raise exception 'empty cart'; end if;
+
+  for it in select * from jsonb_array_elements(payload->'items') loop
+    q := greatest(1, least(99, coalesce((it->>'qty')::int, 1)));
+    select * into p from products where (id::text = it->>'id' or slug = it->>'id') and active;
+    if not found then raise exception 'product not found'; end if;
+    if p.stock < q then raise exception 'out of stock: %', p.name_ar; end if;
+    lines := lines || jsonb_build_object('id', p.id, 'slug', p.slug, 'name_ar', p.name_ar, 'name_en', p.name_en, 'price', p.price, 'qty', q);
+    sub := sub + p.price * q;
+    update products set stock = stock - q, sold = sold + q where id = p.id;
+  end loop;
+
+  select coalesce((value)::text::numeric, 0) into ship from settings where key = 'shipping_fee';
+  ship := coalesce(ship, 0);
+
+  insert into orders (name, phone, governorate, city, address, notes, items, subtotal, shipping, total, lang)
+  values (left(payload->>'name', 120), ph, left(payload->>'governorate', 60), left(payload->>'city', 80), left(payload->>'address', 300),
+          left(payload->>'notes', 500), lines, sub, ship, sub + ship, coalesce(payload->>'lang', 'ar'))
+  returning order_number into num;
+  return jsonb_build_object('order_number', num, 'total', sub + ship);
+end $$;
+grant execute on function public.create_order(jsonb) to anon, authenticated;
+
+-- ---------- row level security ----------
+alter table public.products enable row level security;
+alter table public.orders enable row level security;
+alter table public.restock_requests enable row level security;
+alter table public.messages enable row level security;
+alter table public.settings enable row level security;
+alter table public.admins enable row level security;
+
+drop policy if exists "read active products" on public.products;
+create policy "read active products" on public.products for select using (active or public.is_admin());
+drop policy if exists "admin products" on public.products;
+create policy "admin products" on public.products for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "admin orders" on public.orders;
+create policy "admin orders" on public.orders for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "anyone can ask for restock" on public.restock_requests;
+create policy "anyone can ask for restock" on public.restock_requests for insert with check (true);
+drop policy if exists "admin restock" on public.restock_requests;
+create policy "admin restock" on public.restock_requests for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "anyone can send a message" on public.messages;
+create policy "anyone can send a message" on public.messages for insert with check (true);
+drop policy if exists "admin messages" on public.messages;
+create policy "admin messages" on public.messages for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "read settings" on public.settings;
+create policy "read settings" on public.settings for select using (true);
+drop policy if exists "admin settings" on public.settings;
+create policy "admin settings" on public.settings for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "admins see themselves" on public.admins;
+create policy "admins see themselves" on public.admins for select using (user_id = auth.uid());
+
+-- ---------- storage for product images ----------
+insert into storage.buckets (id, name, public) values ('products', 'products', true) on conflict (id) do nothing;
+drop policy if exists "public read product images" on storage.objects;
+create policy "public read product images" on storage.objects for select using (bucket_id = 'products');
+drop policy if exists "admin upload product images" on storage.objects;
+create policy "admin upload product images" on storage.objects for insert with check (bucket_id = 'products' and public.is_admin());
+drop policy if exists "admin delete product images" on storage.objects;
+create policy "admin delete product images" on storage.objects for delete using (bucket_id = 'products' and public.is_admin());
+
+-- ---------- starting content (edit from the admin panel later) ----------
+insert into public.settings (key, value) values
+  ('announcement', '{"ar":["خصم لفترة محدودة على الطقم الكامل","الدفع عند الاستلام","اطلب على واتساب في أي وقت"],"en":["Limited-time discount on the complete kit","Cash on delivery","Order on WhatsApp anytime"]}'),
+  ('offer', '{"active":true,"title_ar":"عرض الشتاء","title_en":"Winter offer","text_ar":"خصم على الطقم الكامل لحد نهاية الشهر.","text_en":"A discount on the complete kit until the end of the month.","ends_at":null,"product_slug":"complete-kit-case"}'),
+  ('effects', '{"snow":"off","sale_rain":false}'),
+  ('shipping_fee', '75')
+on conflict (key) do nothing;
+
+insert into public.products (slug, sort, featured, category, badge, stock, name_ar, name_en, desc_ar, desc_en, price, old_price, images, specs) values
+ ('fastening-tool-yellow', 1, true, 'fastening', 'new', 25, 'مسدس تثبيت — أصفر', 'Fastening Tool — Yellow',
+  'جسم أصفر بقبضة مطاطية مضلعة، يجي في شنطة حماية مع نظارة أمان وإكسسوارات التنظيف وقطع الغيار.',
+  'Yellow body with a ribbed rubber grip, supplied in a protective case with safety glasses, cleaning accessories and spare parts.',
+  1450, 1750, '{/img/yellow-1200.webp,/img/flatlay-cut.webp,/img/kit-black-cut.webp}',
+  '[{"k_ar":"اللون","k_en":"Color","v_ar":"أصفر / أسود","v_en":"Yellow / black"},{"k_ar":"بلد الصنع","k_en":"Made in","v_ar":"الصين","v_en":"China"}]'),
+ ('fastening-tool-orange', 2, true, 'fastening', '', 18, 'مسدس تثبيت — برتقالي', 'Fastening Tool — Orange',
+  'نفس التصميم بلون برتقالي، قبضة مطاطية مضلعة وطرف معدني.', 'The same design in orange, with a ribbed rubber grip and metal tip.',
+  1450, null, '{/img/orange-1200.webp}',
+  '[{"k_ar":"اللون","k_en":"Color","v_ar":"برتقالي / أسود","v_en":"Orange / black"},{"k_ar":"بلد الصنع","k_en":"Made in","v_ar":"الصين","v_en":"China"}]'),
+ ('fastening-tool-red', 3, true, 'fastening', 'new', 15, 'مسدس تثبيت — أحمر', 'Fastening Tool — Red',
+  'جسم أحمر وماسورة معدنية، بقبضة مطاطية مضلعة.', 'Red body with a metal barrel and a ribbed rubber grip.',
+  1450, null, '{/img/red-1200.webp}',
+  '[{"k_ar":"اللون","k_en":"Color","v_ar":"أحمر / معدني","v_en":"Red / metal"},{"k_ar":"بلد الصنع","k_en":"Made in","v_ar":"الصين","v_en":"China"}]'),
+ ('complete-kit-case', 4, true, 'kits', 'sale', 10, 'الطقم الكامل في شنطة', 'Complete kit in case',
+  'كل اللي تحتاجه في شنطة واحدة: المسدس ونظارة الأمان والإكسسوارات وقطع الغيار.',
+  'Everything in one case: the tool, safety glasses, accessories and spare parts.',
+  1650, 1950, '{/img/kit-red-cut.webp,/img/case-red-cut.webp}',
+  '[{"k_ar":"الشنطة","k_en":"Case","v_ar":"شنطة بلاستيك صلبة بمقبض","v_en":"Hard plastic case with handle"}]'),
+ -- الأسعار والمخزون اللي جاية أمثلة — عدّليها من لوحة التحكم
+ ('yellow-kit-black-case', 5, true, 'kits', 'new', 12, 'طقم المسدس الأصفر في شنطة', 'Yellow Tool Kit in Case',
+  'المسدس الأصفر مع نظارة الأمان وأطراف التنظيف والفرشاة والزيت وقطع الغيار، في شنطة سودا.', 'The yellow tool with safety glasses, cleaning tips, brush, oil and spare parts, in a black case.',
+  1550, null, '{/img/kit-black-cut.webp,/img/flatlay-cut.webp}', '[]'),
+ ('safety-glasses', 6, false, 'safety', '', 40, 'نظارة أمان', 'Safety Glasses', 'نظارة أمان بعدسة شفافة وإطار أزرق.', 'Safety glasses with a clear lens and a blue frame.', 150, null, '{/img/glasses-cut.webp}', '[]'),
+ ('spare-parts-pack', 7, false, 'accessories', '', 40, 'كيس سوست وقطع غيار', 'Springs & Spare Parts Pack', 'سوست وجلب معدنية ومسامير في كيس.', 'Springs, metal sleeves and screws in a bag.', 120, null, '{/img/parts2-cut.webp}', '[]'),
+ ('cleaning-brush', 8, false, 'accessories', '', 40, 'فرشاة تنظيف', 'Cleaning Brush', 'فرشاة بسلك معدني لتنظيف المسدس.', 'A wire-handled brush for cleaning the tool.', 60, null, '{/img/brush-cut.webp}', '[]'),
+ ('oil-bottle', 9, false, 'accessories', '', 40, 'زجاجة زيت', 'Oil Bottle', 'زجاجة بلاستيك ببزبوز، زي اللي جوه الطقم.', 'A plastic bottle with a nozzle, like the one in the kit.', 40, null, '{/img/bottle-cut.webp}', '[]')
+on conflict (slug) do nothing;
+
+-- ---------- make yourself admin (after creating the user in Authentication → Users) ----------
+-- insert into public.admins (user_id) select id from auth.users where email = 'YOUR-EMAIL@example.com';

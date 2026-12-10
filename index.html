@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ماستر تولز | MASTER TOOLS — Precision &amp; Power</title>
+    <meta name="description" content="متجر ماستر تولز الرسمي: مسدسات تثبيت وأطقم كاملة في شنطة مع نظارة أمان وإكسسوارات. الدفع عند الاستلام والتوصيل لكل محافظات مصر." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/png" href="/img/icon-32.png" />
+    <link rel="apple-touch-icon" href="/img/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MASTER TOOLS" />
+    <meta property="og:title" content="ماستر تولز | MASTER TOOLS" />
+    <meta property="og:description" content="Precision & Power — أدوات تثبيت احترافية. الدفع عند الاستلام." />
+    <meta property="og:image" content="/img/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/video/master-tools-poster.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/img/logo-320.webp" />
+    <script>try{var th=JSON.parse(localStorage.getItem('mt-theme')||'null')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=th;var l=JSON.parse(localStorage.getItem('mt-lang')||'"ar"');document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl'}catch(e){}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"MASTER TOOLS","logo":"/img/logo-512.webp","slogan":"Precision & Power"}</script>
+  </head>
+  <body>
+    <!-- شاشة التحميل: اللوجو وحواليه ترس أحمر بيلف — بتظهر أول زيارة بس في كل جلسة -->
+    <div id="pl" aria-hidden="true">
+      <style>
+        #pl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b1120;transition:opacity .6s ease,visibility .6s}
+        #pl.out{opacity:0;visibility:hidden}
+        #pl .pl-in{position:relative;width:180px;height:180px;display:grid;place-items:center}
+        #pl img{width:132px;height:auto;animation:plPop .9s cubic-bezier(.2,.8,.2,1) both}
+        #pl svg{position:absolute;inset:0;animation:plSpin 2.4s linear infinite}
+        #pl .pl-bar{position:absolute;left:50%;bottom:-34px;width:140px;height:3px;translate:-50% 0;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+        #pl .pl-bar i{position:absolute;inset:0;background:#f42c37;transform-origin:left;animation:plBar 1.2s ease-in-out infinite}
+        @keyframes plSpin{to{transform:rotate(360deg)}}
+        @keyframes plPop{from{opacity:0;transform:scale(.7)}}
+        @keyframes plBar{0%{transform:scaleX(0)}60%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+        @media (prefers-reduced-motion:reduce){#pl svg,#pl img,#pl .pl-bar i{animation:none}}
+      </style>
+      <div class="pl-in">
+        <svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="84" stroke="rgba(244,44,55,.25)" stroke-width="2"/><circle cx="90" cy="90" r="84" stroke="#f42c37" stroke-width="3" stroke-linecap="round" stroke-dasharray="70 460"/><g fill="#f42c37">
+          <rect x="87" y="0" width="6" height="10" rx="2"/><rect x="87" y="170" width="6" height="10" rx="2"/><rect x="0" y="87" width="10" height="6" rx="2"/><rect x="170" y="87" width="10" height="6" rx="2"/></g></svg>
+        <img src="/img/logo-320.webp" alt="" width="320" height="255" />
+        <div class="pl-bar"><i></i></div>
+      </div>
+    </div>
+    <script>(function(){var pl=document.getElementById('pl');try{if(sessionStorage.getItem('mt-pl')){pl.remove();return}sessionStorage.setItem('mt-pl','1')}catch(e){}var t0=Date.now(),done=false;function hide(){if(done)return;done=true;var w=Math.max(0,900-(Date.now()-t0));setTimeout(function(){pl.classList.add('out');setTimeout(function(){pl.remove()},700)},w)}window.addEventListener('load',hide);setTimeout(hide,2600)})()</script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

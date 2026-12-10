@@ -1,0 +1,121 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useLang } from '../lib/i18n'
+import { useCart, isCutout } from '../lib/store'
+
+/* ───────── الأيقونات (نفس مجموعة نسيان) ───────── */
+const ICONS = {
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3', bag: 'M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2',
+  heart: 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z', close: 'M6 6l12 12M18 6L6 18', chev: 'M9 6l6 6-6 6',
+  down: 'M6 9l6 6 6-6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', menu: 'M4 7h16M4 12h16M4 17h16',
+  flip: 'M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4', filter: 'M4 6h16M7 12h10M10 18h4',
+  truck: 'M3 6h11v9H3zM14 9h4l3 3v3h-7zM7 18a2 2 0 100-4 2 2 0 000 4zM17 18a2 2 0 100-4 2 2 0 000 4z',
+  cash: 'M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 10v4M18 10v4', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4',
+  chat: 'M4 5h16v11H8l-4 4V5zM8 10h8M8 13h5', phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',
+  check: 'M5 12l5 5L20 7', up: 'M12 19V5M6 11l6-6 6 6',
+  moon: 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z', sun: 'M12 7a5 5 0 100 10 5 5 0 000-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
+  share: 'M18 8a3 3 0 10-2.8-4M6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+}
+export function Icon({ name, size = 20, className = '', fill }) {
+  return (
+    <svg className={`ic ${className}`} width={size} height={size} viewBox="0 0 24 24" fill={fill || 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICONS[name] || ''} />
+    </svg>
+  )
+}
+
+export const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/* ───────── الظهور مع السكرول ───────── */
+export function useReveal(deps = []) {
+  useEffect(() => {
+    const els = [...document.querySelectorAll('[data-reveal]:not(.in)')]
+    if (reducedMotion() || !('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return }
+    const io = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { rootMargin: '0px 0px -8% 0px' })
+    els.forEach((e) => io.observe(e))
+    return () => io.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+}
+
+/* ───────── صورة المنتج بتطير للسلة ───────── */
+export function flyToCart(img) {
+  const target = document.querySelector('#cartBtn')
+  if (!img || !target || reducedMotion()) return
+  const a = img.getBoundingClientRect(), b = target.getBoundingClientRect()
+  const f = img.cloneNode(); f.className = 'fly'
+  Object.assign(f.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' })
+  document.body.append(f)
+  requestAnimationFrame(() => Object.assign(f.style, { left: b.left + 'px', top: b.top + 'px', width: '24px', height: '24px', opacity: '.3' }))
+  setTimeout(() => f.remove(), 850)
+}
+
+export function Price({ p }) {
+  const { money } = useLang()
+  return <span className="price">{money(p.price)}{p.old_price ? <> <del>{money(p.old_price)}</del></> : null}</span>
+}
+
+/* ───────── كارت المنتج (بيتقلب للصورة التانية — زي نسيان) ───────── */
+export function ProductCard({ p, i = 0 }) {
+  const { t, tx } = useLang()
+  const { add, wish, toggleWish } = useCart()
+  const [flip, setFlip] = useState(false)
+  const [done, setDone] = useState(false)
+  const media = useRef(null)
+  const out = p.stock != null && p.stock <= 0
+  const off = p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0
+  const [front, back] = p.images || []
+  const liked = wish.includes(p.id)
+  const quick = (e) => {
+    e.preventDefault(); add(p); setDone(true); setTimeout(() => setDone(false), 1400)
+    flyToCart(media.current?.querySelector('.pc-front'))
+  }
+  const tilt = (e) => {
+    const m = media.current; if (!m || matchMedia('(hover: none)').matches || reducedMotion()) return
+    const r = m.getBoundingClientRect()
+    m.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -6}deg`)
+    m.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 6}deg`)
+  }
+  const untilt = () => { media.current?.style.setProperty('--rx', '0deg'); media.current?.style.setProperty('--ry', '0deg') }
+  return (
+    <article className={`pcard ${flip ? 'is-flipped' : ''}`} style={{ '--i': i }} data-reveal onMouseMove={tilt} onMouseLeave={untilt}>
+      <Link to={`/p/${p.slug}`} className="pc-media" ref={media} aria-label={tx(p, 'name')}>
+        <div className="pc-badges">
+          {p.badge === 'new' && <span className="bdg">{t('new')}</span>}
+          {off > 0 && <span className="bdg gold" dir="ltr">-{off}%</span>}
+          {out && <span className="bdg red">{t('out')}</span>}
+        </div>
+        <div className="pc-flip">
+          <img className={`pc-front ${isCutout(front) ? '' : 'photo'}`} src={front} alt="" loading="lazy" decoding="async"
+            style={isCutout(front) ? undefined : { inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'none' }} />
+          {back && <img className="pc-back photo" src={back} alt="" loading="lazy" decoding="async" />}
+        </div>
+        <span className="pc-shine" />
+        {!out && <button type="button" className="pc-quick" onClick={quick}>{done ? t('added') : t('addToCart')}</button>}
+      </Link>
+      <button type="button" className={`pc-wish ${liked ? 'on' : ''}`} onClick={() => toggleWish(p.id)} aria-label={t('wishlist')} aria-pressed={liked}>
+        <Icon name="heart" size={18} fill={liked ? 'currentColor' : 'none'} />
+      </button>
+      {back && <button type="button" className="pc-flipbtn" onClick={() => setFlip(!flip)} aria-label={t('flip')}><Icon name="flip" size={16} /></button>}
+      <div className="pc-body">
+        <p className="pc-fam">{t(['kits', 'safety', 'accessories'].includes(p.category) ? p.category : 'fastening')}</p>
+        <h3 className="pc-name"><Link to={`/p/${p.slug}`}>{tx(p, 'name')}</Link></h3>
+        <Price p={p} />
+      </div>
+    </article>
+  )
+}
+
+/* ───────── شريط متحرك ───────── */
+export function Marquee({ children, speed = 40 }) {
+  return (
+    <div className="mq" style={{ '--mq': `${speed}s` }}>
+      <div className="mq-track">
+        <div className="mq-group">{children}</div>
+        <div className="mq-group" aria-hidden="true">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+export function useTitle(title) { useEffect(() => { if (title) document.title = title }, [title]) }
