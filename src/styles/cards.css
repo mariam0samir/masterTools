@@ -1,0 +1,97 @@
+/* ═══════════════ أشكال كروت المنتجات (cs-*) — الشكل بيتحدد من DEFAULT_CARD في data/hero.js ═══════════════
+   كل كارت عنده --tone = لون المنتج (أصفر / أحمر / برتقالي / أزرق / رمادي). */
+.es-grid { --cbg: #fff; --cink: #111827; --cmut: #6b7280; }
+[data-theme='dark'] .es-grid { --cbg: #1f2937; --cink: #f9fafb; --cmut: #9ca3af; }
+.es-card .ec-body { position: relative; display: grid; gap: 2px; align-content: start; }
+.es-card .ec-cat, .es-card .ec-new { display: none; }
+.es-card .ec-go { all: unset; box-sizing: border-box; display: none; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; place-items: center; background: var(--cink); color: var(--cbg); transition: transform .3s var(--ease), background .3s; }
+.es-card .ec-go:hover { transform: scale(1.1) rotate(90deg); }
+.es-card .ec-go.ok { background: #16a34a; color: #fff; transform: none; }
+.es-card .ec-go:focus-visible { outline: 2px solid var(--es-red); outline-offset: 3px; }
+.es-grid:not(.cs-classic) .es-card-add { display: none; }
+.es-grid:not(.cs-classic) .es-card .ec-cat { display: block; font-size: 12px; color: var(--cmut); }
+.es-grid:not(.cs-classic) .es-card .ec-new { display: block; position: absolute; top: 12px; inset-inline-end: 12px; z-index: 4; padding: 3px 10px; border-radius: 999px; background: var(--cink); color: var(--cbg); font: 600 11px/1.5 var(--body); font-style: normal; }
+.es-grid:not(.cs-classic) .es-card-price { font-size: 16px; font-weight: 700; color: var(--cink); }
+.es-grid:not(.cs-classic) .es-card-price del { font-weight: 400; color: var(--cmut); }
+
+/* ── 1. خلفية بلون المنتج ── */
+.cs-tint .es-card { padding: 0; gap: 0; border-radius: 22px; background: color-mix(in srgb, var(--tone) 15%, var(--cbg)); color: var(--cink); box-shadow: none; }
+.cs-tint .es-card-img { aspect-ratio: 1 / 1; margin: 0; background: radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--tone) 38%, transparent) 0 34%, transparent 34.5%); }
+.cs-tint .ec-body { padding: 0 18px 18px; padding-inline-end: 64px; }
+.cs-tint .ec-go { display: grid; position: absolute; bottom: 16px; inset-inline-end: 16px; }
+.cs-tint .es-card b { font-size: 16px; }
+
+/* ── 2. بطاقة سعر (تيكيت) ── */
+.cs-tag .es-card { padding: 0; gap: 0; border-radius: 16px; background: var(--cbg); color: var(--cink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 0 0 1px var(--es-line); }
+.cs-tag .es-card-img { margin: 0; border-radius: 16px 16px 0 0; background: color-mix(in srgb, var(--tone) 10%, var(--cbg)); }
+.cs-tag .ec-body { padding: 16px 18px 18px; padding-inline-end: 64px; border-top: 2px dashed var(--es-line); }
+.cs-tag .ec-body::before, .cs-tag .ec-body::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--es-bg); box-shadow: inset 0 0 0 1px var(--es-line); }
+.cs-tag .ec-body::before { inset-inline-start: -12px; clip-path: inset(0 0 0 50%); }
+.cs-tag .ec-body::after { inset-inline-end: -12px; clip-path: inset(0 50% 0 0); }
+[dir='rtl'] .cs-tag .ec-body::before { clip-path: inset(0 50% 0 0); }
+[dir='rtl'] .cs-tag .ec-body::after { clip-path: inset(0 0 0 50%); }
+.cs-tag .es-card-price { order: -1; font-size: 22px !important; color: var(--es-red) !important; margin-bottom: 4px; }
+.cs-tag .ec-go { display: grid; position: absolute; bottom: 18px; inset-inline-end: 16px; border-radius: 12px; background: var(--es-red); color: #fff; }
+
+/* ── 3. لوح معدني غامق (غامق في الوضعين) ── */
+.cs-plate .es-card { --cink: #fff; --cmut: #9ca3af; --cbg: #161b24; padding: 12px; border-radius: 14px; color: #fff; border: 1px solid rgba(255, 255, 255, .08);
+  background: radial-gradient(circle at 12px 12px, #4b5563 0 2.5px, transparent 3px), radial-gradient(circle at calc(100% - 12px) 12px, #4b5563 0 2.5px, transparent 3px), linear-gradient(160deg, #2a3140, #10151d); box-shadow: none; transition: transform .3s var(--ease), box-shadow .4s; }
+.cs-plate .es-card:hover { box-shadow: 0 0 0 1px var(--tone), 0 24px 44px -18px var(--tone); }
+.cs-plate .es-card-img { border-radius: 10px; margin: 10px 0 14px; background: radial-gradient(ellipse 60% 45% at 50% 62%, color-mix(in srgb, var(--tone) 38%, transparent), transparent 70%), #0b0f16; }
+.cs-plate .ec-body { padding-inline-end: 52px; }
+.cs-plate .ec-cat { color: color-mix(in srgb, var(--tone) 60%, #fff) !important; }
+.cs-plate .ec-go { display: grid; position: absolute; bottom: 0; inset-inline-end: 0; background: var(--tone); color: #111827; }
+.cs-plate .ec-new { background: #fff; color: #111827; }
+
+/* ── 4. صورة كاملة ولوحة زجاج ── */
+.cs-glass .es-card { padding: 0; aspect-ratio: 3 / 4; border-radius: 22px; background: color-mix(in srgb, var(--tone) 16%, #eef0f3); color: #111827; box-shadow: none; }
+[data-theme='dark'] .cs-glass .es-card { background: color-mix(in srgb, var(--tone) 20%, #1f2937); }
+.cs-glass .es-card-img { position: absolute; inset: 0 0 30%; aspect-ratio: auto; margin: 0; background: transparent; }
+.cs-glass .ec-body { position: absolute; inset-inline: 10px; bottom: 10px; z-index: 3; padding: 12px 14px; padding-inline-end: 60px; border-radius: 16px; background: rgba(255, 255, 255, .66); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .75); --cink: #111827; --cmut: #4b5563; --cbg: #fff; transition: transform .35s var(--ease); }
+[data-theme='dark'] .cs-glass .ec-body { background: rgba(17, 24, 39, .62); border-color: rgba(255, 255, 255, .12); --cink: #fff; --cmut: #cbd5e1; --cbg: #111827; color: #fff; }
+.cs-glass .es-card:hover .ec-body { transform: translateY(-4px); }
+.cs-glass .ec-go { display: grid; position: absolute; top: 50%; margin-top: -20px; inset-inline-end: 12px; }
+
+/* ── 5. بدون إطار — المنتج طاير ── */
+.cs-float .es-card { padding: 0; background: transparent; box-shadow: none !important; color: var(--es-text); text-align: center; overflow: visible; }
+.cs-float .es-card::after { display: none; }
+.cs-float .es-card:hover { transform: none; }
+.cs-float .es-card-img { aspect-ratio: 1 / 1; overflow: visible; background: radial-gradient(ellipse 34% 5% at 50% 86%, rgba(0, 0, 0, .22), transparent 70%), radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--tone) 20%, transparent) 0 40%, transparent 40.5%); transition: background-size .4s; }
+[data-theme='dark'] .cs-float .es-card-img { background: radial-gradient(ellipse 34% 5% at 50% 86%, rgba(0, 0, 0, .6), transparent 70%), radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--tone) 26%, transparent) 0 40%, transparent 40.5%); }
+.cs-float .es-card-img img { transition: translate .5s var(--ease) !important; }
+.cs-float .es-card:hover .es-card-img img { translate: 0 -12px; }
+.cs-float .ec-body { justify-items: center; }
+.cs-float .es-card-price { color: var(--es-red) !important; }
+.cs-float .ec-go { display: grid; position: absolute; top: -52px; inset-inline-end: 6px; z-index: 4; opacity: 0; transition: opacity .3s, transform .3s var(--ease); }
+.cs-float .es-card:hover .ec-go, .cs-float .ec-go:focus-visible, .cs-float .ec-go.ok { opacity: 1; }
+@media (hover: none) { .cs-float .ec-go { opacity: 1; } }
+.cs-float .ec-new { inset-inline-end: 8px; top: 8px; }
+
+/* ── 6. بنتو — أول منتج كبير ── */
+.cs-bento { grid-auto-flow: dense; }
+.cs-bento .es-card { display: flex; flex-direction: column; padding: 0; border-radius: 20px; background: color-mix(in srgb, var(--tone) 11%, var(--cbg)); color: var(--cink); box-shadow: none; }
+.cs-bento .es-card-img { flex: 1; aspect-ratio: auto; min-height: 170px; margin: 0; background: transparent; }
+.cs-bento .ec-body { padding: 0 18px 18px; padding-inline-end: 64px; }
+.cs-bento .ec-go { display: grid; position: absolute; bottom: 16px; inset-inline-end: 16px; }
+.cs-bento .es-card:first-child { grid-column: span 2; grid-row: span 2; background: color-mix(in srgb, var(--tone) 22%, var(--cbg)); }
+.cs-bento .es-card:first-child .es-card-img img.cut { width: 82%; }
+.cs-bento .es-card:first-child b { font-size: clamp(20px, 2.2vw, 28px); }
+.cs-bento .es-card:first-child .ec-body { padding: 0 26px 26px; padding-inline-end: 80px; }
+.cs-bento .es-card:first-child .es-card-price { font-size: 20px; }
+@media (max-width: 900px) { .cs-bento .es-card:first-child { grid-row: span 1; } .cs-bento .es-card:first-child .es-card-img { min-height: 240px; } }
+
+/* زرار اختيار شكل الكروت (فوق زرار الهيدر) */
+.hxp.hxp-cards { bottom: 70px; }
+
+/* موبايل: الزرار ينزل تحت الكلام بدل ما يضيّق عليه */
+@media (max-width: 600px) {
+  .es-grid:not(.cs-classic):not(.cs-float) .ec-body { padding-inline-end: 14px !important; padding-bottom: 14px !important; }
+  .cs-plate .ec-body { padding-inline-end: 0 !important; padding-bottom: 0 !important; }
+  .es-grid:not(.cs-classic):not(.cs-float) .ec-go { position: static; width: 36px; height: 36px; margin-top: 8px; }
+  .cs-tag .ec-go { justify-self: stretch; width: auto !important; }
+  .cs-tag .es-card-price { font-size: 18px !important; }
+  .cs-glass .es-card { aspect-ratio: auto; display: flex; flex-direction: column; }
+  .cs-glass .es-card-img { position: relative; inset: auto; aspect-ratio: 1 / 1; }
+  .cs-glass .ec-body { position: relative; inset: auto; margin: -34px 8px 8px; }
+  .es-grid:not(.cs-classic) .es-card b { font-size: 14px; }
+}
