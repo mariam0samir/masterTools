@@ -12,7 +12,7 @@ import DarkReveal from './DarkReveal'
 import Builder from './Builder'
 import { HEROES, HeroPicker } from './Heroes'
 import { DEFAULT_HERO } from '../data/hero'
-import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, Faq, CtaBand } from './NesyanSections'
+import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, CtaBand } from './NesyanSections'
 
 const L = (ar, en) => ({ ar, en })
 const pick = (lang, o) => (typeof o === 'string' ? o : o[lang])
@@ -162,22 +162,6 @@ function OfferBanner() {
       img="/img/kit-red-cut.webp" to={`/p/${p.slug}`} btn={t('deal.cta')} />
   )
 }
-function NewBanner() {
-  const { lang, tx, t } = useLang()
-  const all = useProducts()
-  const p = [...all].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))[0]
-  if (!p) return null
-  return (
-    <Banner tone="green"
-      small={lang === 'ar' ? 'الإصدار الجديد' : 'New edition'}
-      big={lang === 'ar' ? ['وصل', 'حديثًا'] : ['JUST', 'ARRIVED']}
-      date={null}
-      kicker={lang === 'ar' ? 'جديد في المتجر' : 'New in store'}
-      head={tx(p, 'name')}
-      text={tx(p, 'desc')}
-      img={p.images?.[0] || '/img/orange-1200.webp'} to={`/p/${p.slug}`} btn={t('shopNow')} />
-  )
-}
 
 /* ───────── منتجاتنا ───────── */
 function ECard({ p, i }) {
@@ -325,7 +309,6 @@ export default function Home() {
       <Tagline />
       <OfferBanner />
       <Showcase />
-      <NewBanner />
       <RedVideo />
       <Fasten />
       <Story />
@@ -335,7 +318,6 @@ export default function Home() {
       <DarkReveal />
       <Gallery />
       <Why />
-      <Faq />
       <CtaBand />
       <Brands />
     </div>
