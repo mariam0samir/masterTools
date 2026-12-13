@@ -827,3 +827,24 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 .es-home .story-cap h3 { font-weight: 700; }
 .es-home .story-dots i.on { background: var(--es-red); }
 @media (max-width: 700px) { .es-home .story-img { width: 90vw; } .es-home .story-pin { padding-top: 84px; } }
+
+/* ═══════════════ «محتاج مساعدة تختار؟» — العنوان على جنب والفورم جنبه ═══════════════ */
+.es-home .cta-band.cta-form { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(24px, 4vw, 56px); align-items: center; text-align: start; padding: clamp(28px, 4vw, 56px); }
+.cta-copy h2 { font-size: clamp(28px, 3.4vw, 46px); font-weight: 800; line-height: 1.15; }
+.cta-copy p { margin: 10px 0 20px; max-width: 34ch; }
+.cta-f { position: relative; z-index: 1; display: grid; gap: 12px; padding: clamp(18px, 2.4vw, 26px); border-radius: 20px; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); backdrop-filter: blur(6px); }
+.cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cta-f label { display: grid; gap: 6px; }
+.cta-f label span { font-size: 13px; font-weight: 600; color: #fff; }
+.cta-f input, .cta-f textarea { width: 100%; box-sizing: border-box; border: 0; border-radius: 12px; padding: 12px 14px; font: 500 15px var(--body); color: #111827; background: #fff; outline: none; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); transition: box-shadow .2s; resize: vertical; }
+.cta-f input::placeholder, .cta-f textarea::placeholder { color: #9ca3af; }
+.cta-f input:focus, .cta-f textarea:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .55); }
+.cta-f .es-btn { justify-self: start; min-height: 46px; padding: 0 30px; font-size: 15px; }
+.cta-f .es-btn:disabled { opacity: .7; cursor: wait; }
+.cta-msg { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+.cta-msg.good { background: #ecfdf5; color: #065f46; }
+.cta-msg.bad { background: #fff1f2; color: #9f1239; }
+[data-theme='dark'] .cta-f input, [data-theme='dark'] .cta-f textarea { background: #fff; color: #111827; }
+@media (max-width: 860px) { .es-home .cta-band.cta-form { grid-template-columns: 1fr; } .cta-row { grid-template-columns: 1fr; } .cta-copy p { margin-bottom: 8px; } }
+.es-home .cta-band .cta-msg.good { color: #065f46; }
+.es-home .cta-band .cta-msg.bad { color: #9f1239; }

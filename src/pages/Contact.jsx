@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLang } from '../lib/i18n'
-import { sb, sbReady, waLink } from '../lib/store'
+import { waLink } from '../lib/store'
+import { sendMessage } from '../lib/sendMessage'
 import { CONFIG } from '../lib/config'
 import { Icon, useReveal, useTitle } from '../components/ui'
 
@@ -20,9 +21,7 @@ export default function Contact() {
     if (!/^01[0125]\d{8}$/.test(phone)) return setErr(t('err.phone'))
     setErr(''); setState('sending')
     try {
-      if (sbReady()) await sb('/rest/v1/messages', { method: 'POST', body: { name: f.name.trim(), phone, message: f.message.trim() }, headers: { Prefer: 'return=minimal' } })
-      else if (CONFIG.WHATSAPP) window.open(waLink(`${f.name}\n${phone}\n\n${f.message}`), '_blank')
-      else throw new Error('no backend')
+      await sendMessage({ name: f.name.trim(), phone, message: f.message.trim(), source: 'contact page' })
       setState('ok'); setF({ name: '', phone: '', message: '' })
     } catch { setState('err') }
   }

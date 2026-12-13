@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useProducts, useSettings, isCutout, waLink } from '../lib/store'
 import { CONFIG } from '../lib/config'
+import { sendMessage } from '../lib/sendMessage'
 import { Icon, Marquee, reducedMotion } from '../components/ui'
 
 /* ───────── الجملة الذهبية ───────── */
@@ -203,15 +204,40 @@ export function Faq() {
 
 /* ───────── شريط المساعدة ───────── */
 export function CtaBand() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
+  const ar = lang === 'ar'
+  const [f, setF] = useState({ name: '', phone: '', email: '', message: '' })
+  const [state, setState] = useState('') // '' | sending | ok | err
+  const [err, setErr] = useState('')
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const send = async (e) => {
+    e.preventDefault()
+    const phone = f.phone.replace(/\D/g, '')
+    if (!f.name.trim() || !f.message.trim()) return setErr(t('err.req'))
+    if (!/^01[0125]\d{8}$/.test(phone)) return setErr(t('err.phone'))
+    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return setErr(ar ? 'اكتب إيميل صحيح أو سيبه فاضي.' : 'Enter a valid email or leave it empty.')
+    setErr(''); setState('sending')
+    try { await sendMessage({ name: f.name.trim(), phone, email: f.email.trim(), message: f.message.trim(), source: 'home — help form' }); setState('ok'); setF({ name: '', phone: '', email: '', message: '' }) } catch { setState('err') }
+  }
   return (
     <section className="wrap" style={{ paddingBottom: 'clamp(48px, 6vw, 88px)' }}>
-      <div className="cta-band" data-reveal="zoom">
-        <div><h2>{t('cta.title')}</h2><p>{t('cta.p')}</p></div>
-        <div className="btns">
-          <Link to="/contact" className="btn btn-light">{t('contact')}</Link>
-          {CONFIG.WHATSAPP && <a className="btn btn-wa" href={waLink('')} target="_blank" rel="noopener noreferrer">{t('ct.wa')}</a>}
+      <div className="cta-band cta-form" data-reveal="zoom">
+        <div className="cta-copy">
+          <h2>{t('cta.title')}</h2><p>{t('cta.p')}</p>
+          {CONFIG.WHATSAPP && <a className="btn btn-light" href={waLink('')} target="_blank" rel="noopener noreferrer">{t('ct.wa')}</a>}
         </div>
+        <form className="cta-f" onSubmit={send} noValidate>
+          <div className="cta-row">
+            <label><span>{t('name')} *</span><input value={f.name} onChange={set('name')} autoComplete="name" required /></label>
+            <label><span>{t('phone')} *</span><input value={f.phone} onChange={set('phone')} type="tel" inputMode="numeric" placeholder="01xxxxxxxxx" autoComplete="tel" dir="ltr" required /></label>
+          </div>
+          <label><span>{ar ? 'الإيميل (اختياري)' : 'Email (optional)'}</span><input value={f.email} onChange={set('email')} type="email" autoComplete="email" dir="ltr" /></label>
+          <label><span>{t('ct.message')} *</span><textarea value={f.message} onChange={set('message')} rows="3" required /></label>
+          {err && <p className="cta-msg bad" role="alert">{err}</p>}
+          {state === 'ok' && <p className="cta-msg good" role="status">{t('ct.ok')}</p>}
+          {state === 'err' && <p className="cta-msg bad" role="alert">{t('ct.err')}</p>}
+          <button className="es-btn white" disabled={state === 'sending'}>{state === 'sending' ? t('ct.sending') : t('ct.send')}</button>
+        </form>
       </div>
     </section>
   )
