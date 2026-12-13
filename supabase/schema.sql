@@ -149,12 +149,12 @@ insert into public.settings (key, value) values
 on conflict (key) do nothing;
 
 insert into public.products (slug, sort, featured, category, badge, stock, name_ar, name_en, desc_ar, desc_en, price, old_price, images, specs) values
- ('fastening-tool-yellow', 1, true, 'fastening', 'new', 25, 'مسدس تثبيت — أصفر', 'Fastening Tool — Yellow',
-  'جسم أصفر بقبضة مطاطية مضلعة، يجي في شنطة حماية مع نظارة أمان وإكسسوارات التنظيف وقطع الغيار.',
-  'Yellow body with a ribbed rubber grip, supplied in a protective case with safety glasses, cleaning accessories and spare parts.',
-  1450, 1750, '{/img/yellow-1200.webp,/img/flatlay-cut.webp,/img/kit-black-cut.webp}',
-  '[{"k_ar":"اللون","k_en":"Color","v_ar":"أصفر / أسود","v_en":"Yellow / black"},{"k_ar":"بلد الصنع","k_en":"Made in","v_ar":"الصين","v_en":"China"}]'),
- ('fastening-tool-orange', 2, true, 'fastening', '', 18, 'مسدس تثبيت — برتقالي', 'Fastening Tool — Orange',
+ ('fastening-tool-yellow', 2, true, 'fastening', 'new', 25, 'مسدس تثبيت قلب معدن — أصفر', 'Metal-Core Fastening Tool — Yellow',
+  'مسدس قلبه معدن، بييجي في شنطة ومعاه طقم إصلاح ونظارة أمان وفرشاة وزجاجة زيت و10 مسامير.',
+  'A fastening tool with a metal core. Comes in a case with a repair kit, safety glasses, a brush, an oil bottle and 10 nails.',
+  500, null, '{/img/yellow-1200.webp,/img/kit-black-cut.webp,/img/flatlay-cut.webp}',
+  '[{"k_ar":"الخامة","k_en":"Material","v_ar":"قلب معدن","v_en":"Metal core"},{"k_ar":"محتويات العلبة","k_en":"In the box","v_ar":"المسدس، الشنطة، طقم إصلاح، نظارة أمان، فرشاة، زجاجة زيت، 10 مسامير","v_en":"Tool, case, repair kit, safety glasses, brush, oil bottle, 10 nails"},{"k_ar":"اللون","k_en":"Colour","v_ar":"أصفر / أسود","v_en":"Yellow / black"},{"k_ar":"بلد الصنع","k_en":"Made in","v_ar":"الصين","v_en":"China"}]'),
+ ('fastening-tool-orange', 3, true, 'fastening', '', 18, 'مسدس تثبيت — برتقالي', 'Fastening Tool — Orange',
   'نفس التصميم بلون برتقالي، قبضة مطاطية مضلعة وطرف معدني.', 'The same design in orange, with a ribbed rubber grip and metal tip.',
   1450, null, '{/img/orange-1200.webp}',
   '[{"k_ar":"اللون","k_en":"Color","v_ar":"برتقالي / أسود","v_en":"Orange / black"},{"k_ar":"بلد الصنع","k_en":"Made in","v_ar":"الصين","v_en":"China"}]'),
@@ -169,7 +169,7 @@ insert into public.products (slug, sort, featured, category, badge, stock, name_
   '[{"k_ar":"الشنطة","k_en":"Case","v_ar":"شنطة بلاستيك صلبة بمقبض","v_en":"Hard plastic case with handle"}]'),
  -- الأسعار والمخزون اللي جاية أمثلة — عدّليها من لوحة التحكم
  ('yellow-kit-black-case', 5, true, 'kits', 'new', 12, 'طقم المسدس الأصفر في شنطة', 'Yellow Tool Kit in Case',
-  'المسدس الأصفر مع نظارة الأمان وأطراف التنظيف والفرشاة والزيت وقطع الغيار، في شنطة سودا.', 'The yellow tool with safety glasses, cleaning tips, brush, oil and spare parts, in a black case.',
+  'المسدس الأصفر مع نظارة الأمان و10 مسامير والفرشاة والزيت وقطع الغيار، في شنطة سودا.', 'The yellow tool with safety glasses, 10 nails, brush, oil and spare parts, in a black case.',
   1550, null, '{/img/kit-black-cut.webp,/img/flatlay-cut.webp}', '[]'),
  ('safety-glasses', 6, false, 'safety', '', 40, 'نظارة أمان', 'Safety Glasses', 'نظارة أمان بعدسة شفافة وإطار أزرق.', 'Safety glasses with a clear lens and a blue frame.', 150, null, '{/img/glasses-cut.webp}', '[]'),
  ('spare-parts-pack', 7, false, 'accessories', '', 40, 'كيس سوست وقطع غيار', 'Springs & Spare Parts Pack', 'سوست وجلب معدنية ومسامير في كيس.', 'Springs, metal sleeves and screws in a bag.', 120, null, '{/img/parts2-cut.webp}', '[]'),
