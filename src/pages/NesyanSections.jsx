@@ -203,10 +203,19 @@ export function Faq() {
 }
 
 /* ───────── شريط المساعدة ───────── */
+const TOPICS = [['price', 'السعر', 'Price'], ['specs', 'المواصفات', 'Specs'], ['delivery', 'التوصيل', 'Delivery'], ['other', 'حاجة تانية', 'Other']]
+const FI = {
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',
+  mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  msg: 'M4 5h16v11H8l-4 4V5z',
+}
+const Fi = ({ d }) => <svg className="hf-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 export function CtaBand() {
   const { t, lang } = useLang()
   const ar = lang === 'ar'
   const [f, setF] = useState({ name: '', phone: '', email: '', message: '' })
+  const [topic, setTopic] = useState('price')
   const [state, setState] = useState('') // '' | sending | ok | err
   const [err, setErr] = useState('')
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
@@ -217,27 +226,64 @@ export function CtaBand() {
     if (!/^01[0125]\d{8}$/.test(phone)) return setErr(t('err.phone'))
     if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return setErr(ar ? 'اكتب إيميل صحيح أو سيبه فاضي.' : 'Enter a valid email or leave it empty.')
     setErr(''); setState('sending')
-    try { await sendMessage({ name: f.name.trim(), phone, email: f.email.trim(), message: f.message.trim(), source: 'home — help form' }); setState('ok'); setF({ name: '', phone: '', email: '', message: '' }) } catch { setState('err') }
+    const tp = TOPICS.find((x) => x[0] === topic)
+    try {
+      await sendMessage({ name: f.name.trim(), phone, email: f.email.trim(), message: `[${tp[1]}] ${f.message.trim()}`, source: 'home — help form' })
+      setState('ok'); setF({ name: '', phone: '', email: '', message: '' })
+    } catch { setState('err') }
   }
+  const field = (k, label, icon, props = {}) => (
+    <label className={`hf-field ${props.as === 'textarea' ? 'is-area' : ''}`}>
+      <Fi d={icon} />
+      {props.as === 'textarea'
+        ? <textarea value={f[k]} onChange={set(k)} placeholder=" " rows="3" required />
+        : <input value={f[k]} onChange={set(k)} placeholder=" " {...props} />}
+      <span>{label}</span>
+    </label>
+  )
   return (
-    <section className="wrap" style={{ paddingBottom: 'clamp(48px, 6vw, 88px)' }}>
-      <div className="cta-band cta-form" data-reveal="zoom">
-        <div className="cta-copy">
-          <h2>{t('cta.title')}</h2><p>{t('cta.p')}</p>
-          {CONFIG.WHATSAPP && <a className="btn btn-light" href={waLink('')} target="_blank" rel="noopener noreferrer">{t('ct.wa')}</a>}
+    <section className="hf-sec">
+      <div className="hf" data-reveal="zoom">
+        <div className="hf-side">
+          <p className="hf-kicker">MASTER TOOLS</p>
+          <h2>{t('cta.title')}</h2>
+          <p className="hf-sub">{t('cta.p')}</p>
+          <ul className="hf-points">
+            <li><Icon name="cash" size={18} />{t('cod')}</li>
+            <li><Icon name="truck" size={18} />{t('sv.ship')}</li>
+            <li><Icon name="chat" size={18} />{ar ? 'بنرد عليك بنفسنا' : 'A real person replies'}</li>
+          </ul>
+          {CONFIG.WHATSAPP && <a className="hf-wa" href={waLink('')} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={18} />{t('ct.wa')}</a>}
         </div>
-        <form className="cta-f" onSubmit={send} noValidate>
-          <div className="cta-row">
-            <label><span>{t('name')} *</span><input value={f.name} onChange={set('name')} autoComplete="name" required /></label>
-            <label><span>{t('phone')} *</span><input value={f.phone} onChange={set('phone')} type="tel" inputMode="numeric" placeholder="01xxxxxxxxx" autoComplete="tel" dir="ltr" required /></label>
-          </div>
-          <label><span>{ar ? 'الإيميل (اختياري)' : 'Email (optional)'}</span><input value={f.email} onChange={set('email')} type="email" autoComplete="email" dir="ltr" /></label>
-          <label><span>{t('ct.message')} *</span><textarea value={f.message} onChange={set('message')} rows="3" required /></label>
-          {err && <p className="cta-msg bad" role="alert">{err}</p>}
-          {state === 'ok' && <p className="cta-msg good" role="status">{t('ct.ok')}</p>}
-          {state === 'err' && <p className="cta-msg bad" role="alert">{t('ct.err')}</p>}
-          <button className="es-btn white" disabled={state === 'sending'}>{state === 'sending' ? t('ct.sending') : t('ct.send')}</button>
-        </form>
+        <div className="hf-main">
+          {state === 'ok' ? (
+            <div className="hf-done" role="status">
+              <svg viewBox="0 0 52 52" width="76" height="76" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
+              <h3>{ar ? 'وصلتنا رسالتك' : 'Message received'}</h3>
+              <p>{t('ct.ok')}</p>
+              <button type="button" className="hf-again" onClick={() => setState('')}>{ar ? 'ابعت رسالة تانية' : 'Send another'}</button>
+            </div>
+          ) : (
+            <form className="hf-form" onSubmit={send} noValidate>
+              <p className="hf-q">{ar ? 'بتسأل عن إيه؟' : 'What is it about?'}</p>
+              <div className="hf-topics" role="radiogroup" aria-label={ar ? 'نوع السؤال' : 'Topic'}>
+                {TOPICS.map(([k, a, en]) => <button key={k} type="button" role="radio" aria-checked={topic === k} className={topic === k ? 'on' : ''} onClick={() => setTopic(k)}>{ar ? a : en}</button>)}
+              </div>
+              <div className="hf-row">
+                {field('name', `${t('name')} *`, FI.user, { autoComplete: 'name', required: true })}
+                {field('phone', `${t('phone')} *`, FI.phone, { type: 'tel', inputMode: 'numeric', autoComplete: 'tel', dir: 'ltr', required: true })}
+              </div>
+              {field('email', ar ? 'الإيميل (اختياري)' : 'Email (optional)', FI.mail, { type: 'email', autoComplete: 'email', dir: 'ltr' })}
+              {field('message', `${t('ct.message')} *`, FI.msg, { as: 'textarea' })}
+              {err && <p className="hf-err" role="alert">{err}</p>}
+              {state === 'err' && <p className="hf-err" role="alert">{t('ct.err')}</p>}
+              <button className="hf-send" disabled={state === 'sending'}>
+                <span>{state === 'sending' ? t('ct.sending') : t('ct.send')}</span>
+                <i aria-hidden="true">{state === 'sending' ? <b className="hf-spin" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>}</i>
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </section>
   )
