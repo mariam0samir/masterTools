@@ -10,6 +10,8 @@ import Unpack from './Unpack'
 import Corridor from './Corridor'
 import DarkReveal from './DarkReveal'
 import Builder from './Builder'
+import { HEROES, HeroPicker } from './Heroes'
+import { DEFAULT_HERO } from '../data/hero'
 import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, Faq, CtaBand } from './NesyanSections'
 
 const L = (ar, en) => ({ ar, en })
@@ -308,15 +310,32 @@ function useScrollZoom(deps) {
   }, deps)
 }
 
+// الهيدر: ?hero=... في اللينك، أو اللي اخترتيه من زرار «الهيدر» (في وضع التطوير)، أو DEFAULT_HERO
+const DEV = !!(import.meta.env && import.meta.env.DEV)
+function useHeroChoice() {
+  const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
+  const canPick = DEV || qs.has('pick')
+  const [hero, setHero] = useState(() => {
+    const q = qs.get('hero'); if (q) return q
+    if (canPick) { try { const v = localStorage.getItem('mt-hero'); if (v) return v } catch { /* */ } }
+    return DEFAULT_HERO
+  })
+  const choose = (k) => { setHero(k); try { localStorage.setItem('mt-hero', k) } catch { /* */ } }
+  return [hero, choose, canPick]
+}
+
 export default function Home() {
   const { t, lang } = useLang()
+  const [hero, setHero, canPick] = useHeroChoice()
+  const HeroTop = HEROES[hero]
   useTitle(`MASTER TOOLS | ${t('home')}`)
   const products = useProducts()
   useReveal([lang, products])
   useScrollZoom([lang, products])
   return (
     <div className="es-home">
-      <VideoIntro />
+      {HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
+      {canPick && <HeroPicker value={HEROES[hero] ? hero : 'video'} onChange={setHero} />}
       <Ticker />
       <Hero />
       <Services />
