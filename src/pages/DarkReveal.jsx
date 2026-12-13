@@ -14,7 +14,7 @@ const ITEMS = [
   { img: '/img/case-red-cut.webp', ar: 'الشنطة', en: 'The case', x: 84, y: 76, w: 14, r: 4 },
 ]
 
-export default function DarkReveal() {
+export default function DarkReveal({ hero = false }) {
   const { lang } = useLang()
   const ar = lang === 'ar'
   const box = useRef(null)
@@ -34,19 +34,19 @@ export default function DarkReveal() {
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave) }
   }, [])
   return (
-    <section className="dr" ref={box} aria-label={ar ? 'دوّر في الضلمة' : 'Search in the dark'}>
+    <section className={`dr ${hero ? 'dr-hero' : ''}`} ref={box} aria-label={ar ? 'دوّر في الضلمة' : 'Search in the dark'}>
       <div className="dr-items" aria-hidden="true">
         {ITEMS.map((it, i) => (
           <figure key={i} style={{ left: `${it.x}%`, top: `${it.y}%`, width: `${it.w}%`, '--r': `${it.r}deg` }}>
-            <img src={it.img} alt="" loading="lazy" draggable="false" />
+            <img src={it.img} alt="" loading={hero ? 'eager' : 'lazy'} draggable="false" />
             <figcaption>{it[lang] || it.ar}</figcaption>
           </figure>
         ))}
       </div>
       <div className="dr-dark" aria-hidden="true" />
       <div className="dr-txt">
-        <p>{ar ? 'حرّكي الماوس' : 'Move your mouse'}</p>
-        <h2>{ar ? 'دوّر في الضلمة' : 'Search in the dark'}</h2>
+        <p>{ar ? 'حرّك الماوس' : 'Move your mouse'}</p>
+        {hero ? <h1>{ar ? 'دوّر في الضلمة' : 'Search in the dark'}</h1> : <h2>{ar ? 'دوّر في الضلمة' : 'Search in the dark'}</h2>}
         <Link to="/shop" className="es-btn">{ar ? 'شوف كل القطع' : 'See every part'}</Link>
       </div>
     </section>

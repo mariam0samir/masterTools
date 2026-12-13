@@ -1,6 +1,7 @@
 // ═══════════════ 7 أفكار للهيدر (أول سكشن في الهوم) ═══════════════
 // كلهم بالصور المقصوصة + كود، مفيش فيديو، فبيفضلوا حادين على أي شاشة.
 // اختيار الهيدر: من ملف src/data/hero.js — وفي وضع التطوير فيه زرار «الهيدر» تحت عشان تقلّبي بينهم.
+import DarkReveal from './DarkReveal'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
@@ -263,7 +264,8 @@ export function HeroWord() {
 }
 
 export const HERO_LIST = [
-  ['video', 'الفيديو (الحالي)'],
+  ['torch', 'الكشاف في الضلمة'],
+  ['video', 'الفيديو'],
   ['giant', '١. المسدس العملاق'],
   ['colors', '٢. سلايدر الألوان'],
   ['case', '٣. الشنطة بتتفتح'],
@@ -272,7 +274,7 @@ export const HERO_LIST = [
   ['tak', '٦. «طَق» دق المسمار'],
   ['word', '٧. الكلام الضخم'],
 ]
-export const HEROES = { giant: HeroGiant, colors: HeroColors, case: HeroCase, parallax: HeroParallax, split: HeroSplit, tak: HeroTak, word: HeroWord }
+export const HEROES = { torch: () => <DarkReveal hero />, giant: HeroGiant, colors: HeroColors, case: HeroCase, parallax: HeroParallax, split: HeroSplit, tak: HeroTak, word: HeroWord }
 
 /* زرار «الهيدر» عشان تقلّبي بين الأفكار — بيظهر في وضع التطوير (npm run dev) أو لو اللينك فيه ?pick */
 export function HeroPicker({ value, onChange }) {

@@ -7,7 +7,6 @@ import { useCart, useProducts, useSettings } from '../lib/store'
 import { Icon, Marquee, useReveal, useTitle, reducedMotion, flyToCart } from '../components/ui'
 import Fasten from './Fasten'
 import Unpack from './Unpack'
-import DarkReveal from './DarkReveal'
 import Builder from './Builder'
 import { HEROES, HeroPicker } from './Heroes'
 import { DEFAULT_HERO, DEFAULT_CARD, CARD_STYLES } from '../data/hero'
@@ -305,10 +304,10 @@ function useHeroChoice() {
   const canPick = DEV || qs.has('pick')
   const [hero, setHero] = useState(() => {
     const q = qs.get('hero'); if (q) return q
-    if (canPick) { try { const v = localStorage.getItem('mt-hero'); if (v) return v } catch { /* */ } }
+    if (canPick) { try { const v = localStorage.getItem('mt-hero2'); if (v) return v } catch { /* */ } }
     return DEFAULT_HERO
   })
-  const choose = (k) => { setHero(k); try { localStorage.setItem('mt-hero', k) } catch { /* */ } }
+  const choose = (k) => { setHero(k); try { localStorage.setItem('mt-hero2', k) } catch { /* */ } }
   return [hero, choose, canPick]
 }
 
@@ -339,7 +338,6 @@ export default function Home() {
       <Unpack />
       <Builder />
       <Spotlight />
-      <DarkReveal />
       <Gallery />
       <Why />
       <CtaBand />
