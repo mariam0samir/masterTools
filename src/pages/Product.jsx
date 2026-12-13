@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useCart, useProducts, isCutout, sb, sbReady, waLink } from '../lib/store'
 import { CONFIG } from '../lib/config'
-import { Icon, ProductCard, flyToCart, useReveal, useTitle, SITE_URL } from '../components/ui'
+import { Icon, flyToCart, useReveal, useTitle, SITE_URL } from '../components/ui'
+import ECard from '../components/ECard'
 import NotFound from './NotFound'
 
 export default function Product() {
@@ -163,7 +164,7 @@ export default function Product() {
       )}
       <section className="sec related"><div className="wrap">
         <div className="sec-head is-center"><h2 className="sec-title">{t('related')}</h2></div>
-        <div className="pgrid">{related.map((x, k) => <ProductCard key={x.slug} p={x} i={k} />)}</div>
+        <div className="es-grid cs-tint">{related.map((x, k) => <ECard key={x.slug} p={x} i={k} />)}</div>
       </div></section>
     </>
   )

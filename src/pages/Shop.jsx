@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useCart, useProducts } from '../lib/store'
-import { Icon, ProductCard, useReveal, useTitle } from '../components/ui'
+import { Icon, useReveal, useTitle } from '../components/ui'
+import ECard from '../components/ECard'
 
 const CATS = [['all', 'shop.all'], ['fastening', 'fastening'], ['kits', 'kits'], ['safety', 'safety'], ['accessories', 'accessories']]
 
@@ -49,8 +50,8 @@ export default function Shop() {
             <label className="sort"><span>{t('shop.sort')}</span>
               <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="default">{t('sort.default')}</option><option value="low">{t('sort.low')}</option><option value="high">{t('sort.high')}</option></select></label>
           </div>
-          <div className={`pgrid ${list.length <= 3 ? 'few' : ''}`}>
-            {list.length ? list.map((p, k) => <ProductCard key={p.slug} p={p} i={k} />) : <p className="empty" style={{ gridColumn: '1/-1' }}>{t('shop.none')}</p>}
+          <div className="es-grid cs-tint shop-cards">
+            {list.length ? list.map((p, k) => <ECard key={p.slug} p={p} i={k} />) : <p className="empty" style={{ gridColumn: '1/-1' }}>{t('shop.none')}</p>}
           </div>
         </div>
       </div>

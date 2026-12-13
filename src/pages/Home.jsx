@@ -8,7 +8,8 @@ import { Icon, Marquee, useReveal, useTitle, reducedMotion, flyToCart } from '..
 import Fasten from './Fasten'
 import Unpack from './Unpack'
 import Builder from './Builder'
-import { DEFAULT_HERO, DEFAULT_CARD, CARD_STYLES } from '../data/hero'
+import { DEFAULT_HERO } from '../data/hero'
+import ECard from '../components/ECard'
 import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, CtaBand } from './NesyanSections'
 
 const L = (ar, en) => ({ ar, en })
@@ -155,52 +156,17 @@ function OfferBanner() {
 }
 
 /* ───────── منتجاتنا ───────── */
-// لون كل منتج — بيستخدمه شكل «خلفية بلون المنتج» والأشكال التانية
-const TONE = [['yellow', '#f5c400'], ['red', '#e3262f'], ['orange', '#f57c00'], ['glasses', '#2563eb']]
-const toneOf = (slug = '') => (TONE.find(([k]) => slug.includes(k)) || [, '#9ca3af'])[1]
-const CAT_KEY = { accessories: 'cat.parts' }
-
-function ECard({ p, i }) {
-  const { t, tx, money, lang } = useLang()
-  const { add } = useCart()
-  const [done, setDone] = useState(false)
-  const out = p.stock != null && p.stock <= 0
-  const off = p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0
-  const src0 = p.images?.[0] || ''
-  const cut = /-1200\.webp$/.test(src0)
-  const flat = /-cut\.webp$/.test(src0)
-  const buy = (e) => { e.preventDefault(); e.stopPropagation(); add(p); setDone(true); setTimeout(() => setDone(false), 1400); flyToCart(e.currentTarget.closest('.es-card')?.querySelector('img')) }
-  return (
-    <Link to={`/p/${p.slug}`} className="es-card" data-reveal style={{ '--i': i % 4, '--tone': toneOf(p.slug) }}>
-      <div className="es-card-img">
-        <img src={p.images?.[0]} alt={tx(p, 'name')} loading="lazy" decoding="async" className={cut ? 'cut' : flat ? 'flat' : 'photo'} />
-        {off > 0 && <em dir="ltr">-{off}%</em>}
-        {p.badge === 'new' && <i className="ec-new">{lang === 'ar' ? 'جديد' : 'New'}</i>}
-        {!out && <button type="button" className="es-card-add" onClick={buy}>{done ? t('added') : t('addToCart')}</button>}
-      </div>
-      <div className="ec-body">
-        <small className="ec-cat">{t(CAT_KEY[p.category] || `cat.${p.category}`)}</small>
-        <b>{tx(p, 'name')}</b>
-        <span className="es-card-price">{money(p.price)}{off > 0 && <del>{money(p.old_price)}</del>}</span>
-        {!out && (
-          <button type="button" className={`ec-go ${done ? 'ok' : ''}`} onClick={buy} aria-label={t('addToCart')}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{done ? <path d="M5 12l5 5 9-10" /> : <path d="M12 5v14M5 12h14" />}</svg>
-          </button>
-        )}
-      </div>
-    </Link>
-  )
-}
-function Products({ cardStyle = 'classic' }) {
+function Products() {
   const { t, lang } = useLang()
   const all = useProducts()
-  const [tab, setTab] = useState('new')
+  const [tab, setTab] = useState('all')
   const tabs = {
+    all: [...all].sort((a, b) => (a.sort ?? 99) - (b.sort ?? 99)),
     new: [...all].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))),
     best: [...all].sort((a, b) => (b.sold || 0) - (a.sold || 0)),
     sale: all.filter((p) => p.old_price > p.price),
   }
-  const list = tabs[tab].slice(0, 12)
+  const list = tab === 'all' ? tabs.all : tabs[tab].slice(0, 12)
   useReveal([tab])
   // المنتجات تحت بعض في شبكة، وكل كارت بيظهر بحركة «سحرية» وإنتي نازلة (مش سلايدر)
   return (
@@ -208,9 +174,9 @@ function Products({ cardStyle = 'classic' }) {
       <div className="es-wrap">
         <div className="es-head" data-reveal><h2>{t('tabs.title')}</h2><p>{lang === 'ar' ? 'اكتشف مجموعتنا' : 'Explore our collection'}</p></div>
         <div className="es-tabs" role="tablist">
-          {[['new', 'tabs.new'], ['best', 'tabs.best'], ['sale', 'tabs.sale']].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
+          {[['all', 'tabs.all'], ['new', 'tabs.new'], ['best', 'tabs.best'], ['sale', 'tabs.sale']].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
         </div>
-        <div className={`es-grid es-magic cs-${cardStyle}`} key={tab + cardStyle}>
+        <div className="es-grid es-magic cs-tint" key={tab}>
           {list.length ? list.map((p, k) => <ECard key={p.slug} p={p} i={k} />) : <p className="empty">{t('tabs.none')}</p>}
         </div>
         <div className="es-center"><Link to="/shop" className="es-btn">{t('viewAll')}</Link></div>
@@ -254,28 +220,6 @@ function useScrollZoom(deps) {
 
 // الهيدر: ?hero=... في اللينك، أو اللي اخترتيه من زرار «الهيدر» (في وضع التطوير)، أو DEFAULT_HERO
 const DEV = !!(import.meta.env && import.meta.env.DEV)
-function useCardChoice() {
-  const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
-  const canPick = DEV || qs.has('pick')
-  const [v, setV] = useState(() => {
-    const q = qs.get('cards'); if (q) return q
-    if (canPick) { try { const x = localStorage.getItem('mt-cards'); if (x) return x } catch { /* */ } }
-    return DEFAULT_CARD
-  })
-  const choose = (k) => { setV(k); try { localStorage.setItem('mt-cards', k) } catch { /* */ } }
-  return [v, choose]
-}
-function CardPicker({ value, onChange }) {
-  const [open, setOpen] = useState(false)
-  const pick = (k) => { onChange(k); setOpen(false); document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' }) }
-  return (
-    <div className={`hxp hxp-cards ${open ? 'open' : ''}`}>
-      <button type="button" className="hxp-btn" onClick={() => setOpen(!open)} aria-expanded={open}>الكروت: {CARD_STYLES.find(([k]) => k === value)?.[1] || CARD_STYLES[0][1]}</button>
-      {open && <ul>{CARD_STYLES.map(([k, l]) => <li key={k}><button type="button" className={k === value ? 'on' : ''} onClick={() => pick(k)}>{l}</button></li>)}</ul>}
-    </div>
-  )
-}
-
 function useHeroChoice() {
   const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
   const canPick = DEV || qs.has('pick')
@@ -291,7 +235,6 @@ function useHeroChoice() {
 export default function Home() {
   const { t, lang } = useLang()
   const [hero, setHero, canPick] = useHeroChoice()
-  const [cardStyle, setCardStyle] = useCardChoice()
   // أفكار الهيدر التانية بتتحمّل بس لو محتاجينها — عشان الصفحة تفتح أسرع
   const [hx, setHx] = useState(null)
   useEffect(() => { if ((hero !== 'video' || canPick) && !hx) import('./Heroes').then(setHx) }, [hero, canPick, hx])
@@ -304,8 +247,7 @@ export default function Home() {
   return (
     <div className="es-home">
       {waiting ? <div className="hx-wait" aria-hidden="true" /> : HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
-      <Products cardStyle={CARD_STYLES.some(([k]) => k === cardStyle) ? cardStyle : DEFAULT_CARD} />
-      {canPick && <CardPicker value={cardStyle} onChange={setCardStyle} />}
+      <Products />
       {canPick && hx && <hx.HeroPicker value={hx.HEROES[hero] ? hero : 'video'} onChange={setHero} />}
       <Ticker />
       <Hero />
