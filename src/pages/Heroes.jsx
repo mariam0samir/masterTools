@@ -264,8 +264,8 @@ export function HeroWord() {
 }
 
 export const HERO_LIST = [
-  ['torch', 'الكشاف في الضلمة'],
   ['video', 'الفيديو'],
+  ['torch', 'الكشاف في الضلمة'],
   ['giant', '١. المسدس العملاق'],
   ['colors', '٢. سلايدر الألوان'],
   ['case', '٣. الشنطة بتتفتح'],

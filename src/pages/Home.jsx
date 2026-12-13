@@ -30,9 +30,9 @@ function VideoIntro() {
   const togglePlay = () => { const el = v.current; if (!el) return; if (el.paused) { el.play().catch(() => {}); setPlaying(true) } else { el.pause(); setPlaying(false) } }
   return (
     <section className="es-intro">
-      <video ref={v} autoPlay muted loop playsInline preload="auto" poster="/video/hero-red-poster.jpg" aria-hidden="true">
-        <source src="/video/hero-red.webm" type="video/webm" />
-        <source src="/video/hero-red.mp4" type="video/mp4" />
+      <video ref={v} autoPlay muted loop playsInline preload="auto" poster="/video/hero-poster.jpg" aria-hidden="true">
+        <source src="/video/hero.webm" type="video/webm" />
+        <source src="/video/hero.mp4" type="video/mp4" />
       </video>
       <div className="es-wrap es-intro-in">
         <p>MASTER TOOLS</p>
@@ -220,28 +220,6 @@ function Products({ cardStyle = 'classic' }) {
   )
 }
 
-/* ───────── فيديو المسدس الأحمر (في نص الصفحة) ───────── */
-function RedVideo() {
-  const { lang } = useLang()
-  const v = useRef(null)
-  useEffect(() => {
-    const el = v.current; if (!el) return
-    if (reducedMotion()) { el.pause(); return }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) el.play().catch(() => {}); else el.pause() }, { threshold: 0.25 })
-    io.observe(el); return () => io.disconnect()
-  }, [])
-  return (
-    <section className="es-rv">
-      <div className="es-rv-media">
-        <video ref={v} muted loop playsInline preload="metadata" poster="/video/hero-red-poster.jpg" aria-label={lang === 'ar' ? 'فيديو مسدس التثبيت الأحمر' : 'Red fastening tool video'}>
-          <source src="/video/hero-red.webm" type="video/webm" />
-          <source src="/video/hero-red.mp4" type="video/mp4" />
-        </video>
-      </div>
-    </section>
-  )
-}
-
 /* ───────── شريط اللوجوهات ───────── */
 function Brands() {
   const items = ['MASTER TOOLS', 'PRECISION & POWER', 'MASTER TOOLS', 'PRECISION & POWER']
@@ -304,10 +282,10 @@ function useHeroChoice() {
   const canPick = DEV || qs.has('pick')
   const [hero, setHero] = useState(() => {
     const q = qs.get('hero'); if (q) return q
-    if (canPick) { try { const v = localStorage.getItem('mt-hero2'); if (v) return v } catch { /* */ } }
+    if (canPick) { try { const v = localStorage.getItem('mt-hero3'); if (v) return v } catch { /* */ } }
     return DEFAULT_HERO
   })
-  const choose = (k) => { setHero(k); try { localStorage.setItem('mt-hero2', k) } catch { /* */ } }
+  const choose = (k) => { setHero(k); try { localStorage.setItem('mt-hero3', k) } catch { /* */ } }
   return [hero, choose, canPick]
 }
 
@@ -332,7 +310,6 @@ export default function Home() {
       <Tagline />
       <OfferBanner />
       <Showcase />
-      <RedVideo />
       <Fasten />
       <Story />
       <Unpack />

@@ -545,24 +545,6 @@ main.page.is-home { position: static; z-index: auto; }
   .es-bn-img img, .es-banner.green .es-bn-img img { width: 92%; height: 100%; }
 }
 
-/* ═══════════════ فيديو المسدس الأحمر — خلفية السكشن نفس لون خلفية الفيديو عشان يندمج ═══════════════ */
-.es-rv { background: radial-gradient(ellipse at 50% 55%, #0d1622 0%, #050c14 60%); color: #fff; padding-block: 70px 60px; overflow: hidden; }
-.es-rv-head { text-align: center; }
-.es-rv-head p { margin: 0 0 8px; color: #fdc62e; font-weight: 600; letter-spacing: .06em; }
-.es-rv-head h2 { font-size: clamp(30px, 4vw, 52px); font-weight: 800; }
-/* الفيديو 360p في الأصل، فبيتعرض لحد 960px بس عشان ما يبكسلش، وأطرافه بتختفي في الخلفية */
-.es-rv-media { position: relative; width: min(960px, 100%); margin: 10px auto 0; scale: calc(1.25 - var(--zp, 1) * .25); }
-.es-rv-media video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%); }
-.es-rv-sound { all: unset; cursor: pointer; position: absolute; bottom: 14%; inset-inline-end: 12%; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); transition: background .25s; }
-.es-rv-sound:hover { background: var(--es-red); }
-.es-rv-cta { display: flex; justify-content: center; margin-top: 8px; }
-@media (prefers-reduced-motion: reduce) { .es-rv-media { scale: 1 !important; } }
-.es-rv-media { width: min(900px, 100%); scale: calc(1.12 - var(--zp, 1) * .12); }
-/* الفيديو بعرض السكشن كله، من غير عنوان ولا كلام */
-.es-rv { padding: 0; background: #050c14; }
-.es-rv-media { width: 100%; margin: 0; scale: 1; }
-.es-rv-media video { width: 100%; height: auto; max-height: 100svh; aspect-ratio: 16 / 9; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
-.es-rv-sound { bottom: 22px; inset-inline-end: 22px; }
 
 /* ═══════════════ «ثبّتها في ثانية» — دق المسمار مع السكرول ═══════════════ */
 .fx { position: relative; height: 260vh; --surf: 68%; }
