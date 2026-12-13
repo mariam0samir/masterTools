@@ -55,7 +55,7 @@ export default function Checkout() {
               'طريقة الدفع': 'الدفع عند الاستلام',
             },
           })
-        } catch (ex) { console.error('[MT] order email failed', ex); if (!sbReady()) throw ex }
+        } catch (ex) { console.error('[MT] order email failed:', ex.message) } // لو فشل → الطلب بيروح واتساب تحت عشان ما يضيعش
       }
       if (!sbReady() && !mailed) {
         if (CONFIG.WHATSAPP) window.open(waLink(text()), '_blank')

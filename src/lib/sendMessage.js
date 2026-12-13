@@ -38,7 +38,7 @@ export async function sendMessage({ name, phone, email = '', message, source = '
       subject: `رسالة جديدة من موقع MASTER TOOLS — ${name}`,
       fields: { 'الاسم': name, 'الموبايل': phone, ...(email ? { 'الإيميل': email } : {}), 'الرسالة': message, 'من صفحة': source },
       replyTo: email,
-    })
+    }).catch((e) => { console.error('[MT] email failed:', e.message); return false })
   }
   if (sbReady()) {
     try { await sb('/rest/v1/messages', { method: 'POST', body: { name, phone, message: email ? `${message}\n\n${email}` : message }, headers: { Prefer: 'return=minimal' } }); sent = true }
