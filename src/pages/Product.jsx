@@ -73,7 +73,7 @@ export default function Product() {
   // «اشتري معاه»: الإكسسوارات للمسدسات والأطقم
   // الطقم اللي فيه نفس المسدس + الشنطة — بيظهر أول اختيار في «اشتري معاه»
   // المسدس الأحمر بييجي أصلًا بالشنطة وكل حاجاتها، فمفيش طقم يتعرض معاه
-  const KIT_FOR = { 'fastening-tool-orange': 'complete-kit-case' }
+  const KIT_FOR = {}
   const kit = KIT_FOR[p.slug] ? products.find((x) => x.slug === KIT_FOR[p.slug]) : null
   const accs = ['fastening', 'kits'].includes(p.category) ? products.filter((x) => ['safety', 'accessories'].includes(x.category) && !(x.stock != null && x.stock <= 0)) : []
   const withList = kit && !(kit.stock != null && kit.stock <= 0) ? [kit, ...accs] : accs
