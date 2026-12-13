@@ -5,7 +5,7 @@ import { useCart, isCutout } from '../lib/store'
 
 /* ───────── الأيقونات (نفس مجموعة نسيان) ───────── */
 const ICONS = {
-  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3', bag: 'M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2',
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3', tag: 'M3 12V4h8l10 10-8 8L3 12zM7.5 8.5h.01', bag: 'M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2',
   heart: 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z', close: 'M6 6l12 12M18 6L6 18', chev: 'M9 6l6 6-6 6',
   down: 'M6 9l6 6 6-6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', menu: 'M4 7h16M4 12h16M4 17h16',
   flip: 'M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4', filter: 'M4 6h16M7 12h10M10 18h4',

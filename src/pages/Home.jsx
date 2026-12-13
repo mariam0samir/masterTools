@@ -225,25 +225,19 @@ function Products({ cardStyle = 'classic' }) {
 function RedVideo() {
   const { lang } = useLang()
   const v = useRef(null)
-  const [muted, setMuted] = useState(true)
   useEffect(() => {
     const el = v.current; if (!el) return
     if (reducedMotion()) { el.pause(); return }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) el.play().catch(() => {}); else el.pause() }, { threshold: 0.25 })
     io.observe(el); return () => io.disconnect()
   }, [])
-  const toggleSound = () => { const el = v.current; if (!el) return; el.muted = !el.muted; setMuted(el.muted); if (!el.muted) el.play().catch(() => {}) }
   return (
     <section className="es-rv">
       <div className="es-rv-media">
-        <video ref={v} muted loop playsInline preload="metadata" poster="/video/red-tool-poster.jpg" aria-label={lang === 'ar' ? 'فيديو مسدس التثبيت الأحمر' : 'Red fastening tool video'}>
-          <source src="/video/red-tool.webm" type="video/webm" />
-          <source src="/video/red-tool.mp4" type="video/mp4" />
+        <video ref={v} muted loop playsInline preload="metadata" poster="/video/hero-red-poster.jpg" aria-label={lang === 'ar' ? 'فيديو مسدس التثبيت الأحمر' : 'Red fastening tool video'}>
+          <source src="/video/hero-red.webm" type="video/webm" />
+          <source src="/video/hero-red.mp4" type="video/mp4" />
         </video>
-        <button type="button" className="es-rv-sound" onClick={toggleSound} aria-label={muted ? (lang === 'ar' ? 'شغّل الصوت' : 'Unmute') : (lang === 'ar' ? 'اقفل الصوت' : 'Mute')}>
-          {muted ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6" /></svg>
-            : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 010 8M19.5 5.5a9 9 0 010 13" /></svg>}
-        </button>
       </div>
     </section>
   )

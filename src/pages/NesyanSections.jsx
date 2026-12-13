@@ -179,13 +179,28 @@ export function Gallery() {
 
 /* ───────── ليه ماستر تولز ───────── */
 export function Why() {
-  const { t } = useLang()
+  const { t, lang, money } = useLang()
+  const ar = lang === 'ar'
+  const guns = useProducts().filter((p) => p.category === 'fastening' && p.price > 0)
+  const min = guns.length ? Math.min(...guns.map((p) => p.price)) : 0
+  const items = [
+    ['bag', ar ? 'شنطة بكل حاجاتها' : 'A case with everything', ar ? 'المسدس الأحمر والأصفر بييجوا في شنطة بكل حاجاتهم.' : 'The red and yellow tools come in a case with everything they need.'],
+    ['shield', t('why.2.t'), ar ? 'نظارة أمان مع المسدس الأحمر والأصفر.' : 'Safety glasses come with the red and yellow tools.'],
+    ['cash', t('why.3.t'), t('why.3.p')],
+    ...(min ? [['tag', ar ? 'مسدس لكل ميزانية' : 'A tool for every budget', ar ? `تبدأ من ${money(min)}.` : `From ${money(min)}.`]] : []),
+  ]
   return (
-    <section className="sec wrap">
+    <section className="sec wrap wy">
       <div className="sec-head is-center" data-reveal><h2 className="sec-title">{t('why.title')}</h2></div>
-      <div className="why">{[['bag', 1], ['shield', 2], ['cash', 3]].map(([ic, n], k) => (
-        <div key={n} className="why-c" data-reveal style={{ '--i': k }}><span><Icon name={ic} size={24} /></span><h3>{t(`why.${n}.t`)}</h3><p>{t(`why.${n}.p`)}</p></div>
-      ))}</div>
+      <ul className="wy-list">
+        {items.map(([ic, h, p], k) => (
+          <li key={ic} data-reveal style={{ '--i': k }}>
+            <span className="wy-ic"><Icon name={ic} size={22} /></span>
+            <h3>{h}</h3>
+            <p>{p}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
