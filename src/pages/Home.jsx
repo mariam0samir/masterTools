@@ -212,38 +212,19 @@ function Products() {
     sale: all.filter((p) => p.old_price > p.price),
   }
   const list = tabs[tab].slice(0, 12)
-  const track = useRef(null)
-  const hold = useRef(false)
   useReveal([tab])
-  // سلايدر أوتوماتيك: بيتحرك كارت كل 3 ثواني، وبيقف لما الماوس عليه
-  const step = (d) => {
-    const el = track.current; if (!el) return
-    const w = (el.firstElementChild?.offsetWidth || 260) + 20
-    const dir = lang === 'ar' ? -1 : 1
-    const end = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 8
-    if (d > 0 && end) el.scrollTo({ left: 0, behavior: 'smooth' }); else el.scrollBy({ left: d * w * dir, behavior: 'smooth' })
-  }
-  useEffect(() => {
-    if (reducedMotion()) return
-    const tm = setInterval(() => { if (!hold.current && track.current?.getBoundingClientRect().top < innerHeight) step(1) }, 3000)
-    return () => clearInterval(tm)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, tab])
+  // المنتجات تحت بعض في شبكة، وكل كارت بيظهر بحركة «سحرية» وإنتي نازلة (مش سلايدر)
   return (
-    <section className="es-sec es-prod" id="products" onMouseEnter={() => { hold.current = true }} onMouseLeave={() => { hold.current = false }}>
+    <section className="es-sec es-prod" id="products">
       <div className="es-wrap">
         <div className="es-head" data-reveal><h2>{t('tabs.title')}</h2><p>{lang === 'ar' ? 'اكتشف مجموعتنا' : 'Explore our collection'}</p></div>
         <div className="es-tabs" role="tablist">
           {[['new', 'tabs.new'], ['best', 'tabs.best'], ['sale', 'tabs.sale']].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
         </div>
-      </div>
-      <div className="es-rail" ref={track} key={tab} onTouchStart={() => { hold.current = true }}>
-        {list.length ? list.map((p, k) => <ECard key={p.slug} p={p} i={k} />) : <p className="empty">{t('tabs.none')}</p>}
-      </div>
-      <div className="es-rail-nav">
-        <button type="button" onClick={() => step(-1)} aria-label={t('prev')}><Icon name="chev" size={18} className="flip-x" /></button>
-        <Link to="/shop" className="es-btn">{t('viewAll')}</Link>
-        <button type="button" onClick={() => step(1)} aria-label={t('next')}><Icon name="chev" size={18} /></button>
+        <div className="es-grid es-magic" key={tab}>
+          {list.length ? list.map((p, k) => <ECard key={p.slug} p={p} i={k} />) : <p className="empty">{t('tabs.none')}</p>}
+        </div>
+        <div className="es-center"><Link to="/shop" className="es-btn">{t('viewAll')}</Link></div>
       </div>
     </section>
   )
@@ -335,6 +316,7 @@ export default function Home() {
   return (
     <div className="es-home">
       {HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
+      <Products />
       {canPick && <HeroPicker value={HEROES[hero] ? hero : 'video'} onChange={setHero} />}
       <Ticker />
       <Hero />
@@ -342,7 +324,6 @@ export default function Home() {
       <Corridor />
       <Tagline />
       <OfferBanner />
-      <Products />
       <Showcase />
       <NewBanner />
       <RedVideo />

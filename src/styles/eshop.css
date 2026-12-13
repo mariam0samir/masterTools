@@ -766,3 +766,27 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 .cur-dot[data-mode='label'] { opacity: 0; }
 .cur-ring[data-mode='hide'], .cur-dot[data-mode='hide'] { opacity: 0; }
 .cur-ring.down { scale: .8; }
+
+/* ═══════════════ منتجاتنا: شبكة + ظهور «سحري» لكل كارت ═══════════════ */
+.es-prod { padding-top: 70px; }
+.es-magic { perspective: 1200px; }
+.es-home .es-magic .es-card[data-reveal] { opacity: 0; transform: translateY(70px) rotateX(-28deg) scale(.88); filter: blur(12px); transform-origin: 50% 100%; transition: opacity .9s ease, transform 1s cubic-bezier(.2, .9, .25, 1.15), filter .8s ease; transition-delay: calc(var(--i) * 110ms); }
+.es-home .es-magic .es-card[data-reveal].in { opacity: 1; transform: none; filter: none; }
+/* لمعة بتعدّي على الكارت بعد ما يظهر */
+.es-magic .es-card { position: relative; overflow: hidden; }
+.es-magic .es-card::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; z-index: 3; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent); transform: skewX(-18deg) translateX(-120%); }
+.es-magic .es-card.in::after { animation: esShine 1.1s calc(.55s + var(--i) * 110ms) ease-out both; }
+@keyframes esShine { to { transform: skewX(-18deg) translateX(520%); } }
+/* الصورة بتنط جوه الكارت */
+.es-magic .es-card.in .es-card-img img { animation: esPop .9s calc(.35s + var(--i) * 110ms) cubic-bezier(.2, .9, .25, 1.35) both; }
+@keyframes esPop { from { opacity: 0; scale: .55; } }
+/* شرارات صغيرة حوالين الكارت وهو بيظهر */
+.es-magic .es-card-img::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background:
+  radial-gradient(circle at 18% 22%, #fdc62e 0 2px, transparent 3px), radial-gradient(circle at 82% 30%, #f42c37 0 2px, transparent 3px),
+  radial-gradient(circle at 70% 78%, #fdc62e 0 1.5px, transparent 2.5px), radial-gradient(circle at 28% 74%, #fff 0 1.5px, transparent 2.5px),
+  radial-gradient(circle at 50% 12%, #fff 0 1.5px, transparent 2.5px); }
+.es-magic .es-card.in .es-card-img::before { animation: esSpark 1.2s calc(.45s + var(--i) * 110ms) ease-out both; }
+@keyframes esSpark { 0% { opacity: 0; transform: scale(.6); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+@media (min-width: 901px) { .es-magic.es-grid { grid-template-columns: repeat(4, 1fr); justify-content: stretch; } }
+@media (prefers-reduced-motion: reduce) { .es-home .es-magic .es-card[data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; } .es-magic .es-card::after, .es-magic .es-card-img::before { display: none; } }
+.es-card-img img.flat { position: absolute; inset: 7% 8%; width: 84%; height: 86%; object-fit: contain; }
