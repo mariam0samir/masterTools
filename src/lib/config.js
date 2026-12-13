@@ -1,8 +1,15 @@
 // القيم بتتقري من ملف .env (أو من Environment Variables في Vercel)
+// بيحوّل أي صيغة للرقم المصري (01…، +20…، 0020…) لصيغة واتساب الدولية
+function toIntl(n) {
+  const d = String(n).replace(/\D/g, '').replace(/^00/, '')
+  return d.startsWith('0') ? '20' + d.slice(1) : d
+}
+
 export const CONFIG = {
   SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || '',
   SUPABASE_KEY: import.meta.env.VITE_SUPABASE_KEY || '',
-  WHATSAPP: import.meta.env.VITE_WHATSAPP || '',
+  // رقم واتساب بالصيغة الدولية من غير + (01028747266 ← 201028747266)
+  WHATSAPP: toIntl(import.meta.env.VITE_WHATSAPP || '01028747266'),
   // فورم التواصل بيتبعت على إيميل: حطي لينك الخدمة (Web3Forms / Formspree / FormSubmit / سكريبت PHP بتاعك)
   FORM_ENDPOINT: import.meta.env.VITE_FORM_ENDPOINT || '',
   FORM_KEY: import.meta.env.VITE_FORM_KEY || '', // access_key لو بتستخدمي Web3Forms
