@@ -21,7 +21,6 @@ const pick = (lang, o) => (typeof o === 'string' ? o : o[lang])
 function VideoIntro() {
   const { lang, t } = useLang()
   const v = useRef(null)
-  const [muted, setMuted] = useState(true)
   const [playing, setPlaying] = useState(true)
   useEffect(() => {
     const el = v.current; if (!el) return
@@ -30,13 +29,12 @@ function VideoIntro() {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (playing) el.play().catch(() => {}) } else el.pause() }, { threshold: 0.15 })
     io.observe(el); return () => io.disconnect()
   }, [playing])
-  const toggleSound = () => { const el = v.current; if (!el) return; el.muted = !el.muted; setMuted(el.muted); if (!el.muted) { el.play().catch(() => {}); setPlaying(true) } }
   const togglePlay = () => { const el = v.current; if (!el) return; if (el.paused) { el.play().catch(() => {}); setPlaying(true) } else { el.pause(); setPlaying(false) } }
   return (
     <section className="es-intro">
-      <video ref={v} autoPlay muted loop playsInline preload="auto" poster="/video/master-tools-poster.jpg" aria-hidden="true">
-        <source src="/video/master-tools.webm" type="video/webm" />
-        <source src="/video/master-tools.mp4" type="video/mp4" />
+      <video ref={v} autoPlay muted loop playsInline preload="auto" poster="/video/hero-red-poster.jpg" aria-hidden="true">
+        <source src="/video/hero-red.webm" type="video/webm" />
+        <source src="/video/hero-red.mp4" type="video/mp4" />
       </video>
       <div className="es-wrap es-intro-in">
         <p>MASTER TOOLS</p>
@@ -49,10 +47,6 @@ function VideoIntro() {
       <div className="es-video-ctrl">
         <button type="button" onClick={togglePlay} aria-label={playing ? (lang === 'ar' ? 'إيقاف الفيديو' : 'Pause video') : (lang === 'ar' ? 'تشغيل الفيديو' : 'Play video')}>
           {playing ? <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>}
-        </button>
-        <button type="button" onClick={toggleSound} aria-label={muted ? (lang === 'ar' ? 'شغّل الصوت' : 'Unmute') : (lang === 'ar' ? 'اقفل الصوت' : 'Mute')}>
-          {muted ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6" /></svg>
-            : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 010 8M19.5 5.5a9 9 0 010 13" /></svg>}
         </button>
       </div>
       <a href="#products" className="es-intro-down" aria-label={t('products')}><Icon name="down" size={22} /></a>
