@@ -41,6 +41,7 @@ export default function Checkout() {
       if (!num) { const d = new Date(); num = `MT-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}` }
       const em = (n) => `${Number(n || 0).toLocaleString('en-US')} ج.م` // أرقام إنجليزي في الإيميل
       const mail = {
+        type: 'order',
         subject: `طلب جديد ${num} — ${f.name} — ${em(subtotal + ship)}`,
         fields: {
           'رقم الطلب': num,
