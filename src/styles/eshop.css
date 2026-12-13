@@ -726,22 +726,6 @@ main.page.is-home { position: static; z-index: auto; }
 body:has(.sbar.on) :is(.wa-float, .totop) { bottom: 90px; }
 @media (max-width: 600px) { .sbar .stepper { display: none; } .sbar-in > img { width: 44px; height: 40px; } .sbar .es-btn { padding: 0 16px; } }
 
-/* ═══════════════ ممر المسدسات ═══════════════ */
-.cor { position: relative; }
-.cor-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.cor-track { display: flex; height: 100%; width: max-content; will-change: transform; }
-.cor-panel { --d: 0; position: relative; width: 100vw; height: 100%; flex: none; display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 30px; padding: 90px max(24px, calc((100vw - 1120px) / 2)) 40px; background: radial-gradient(ellipse at 35% 50%, var(--c1), var(--c2) 85%); color: var(--ink); overflow: hidden; }
-.cor-word { position: absolute; left: 50%; top: 50%; translate: calc(-50% + var(--d) * 30vw) -50%; font: 900 clamp(120px, 24vw, 360px)/1 'Poppins', sans-serif; color: rgba(255, 255, 255, .28); letter-spacing: -.03em; white-space: nowrap; pointer-events: none; }
-.cor-img { position: relative; z-index: 1; display: grid; place-items: center; }
-.cor-img img { width: 100%; max-width: 760px; transform: scale(calc(1.08 - var(--d) * .45)) rotate(calc(-12deg + var(--d) * 30deg)); opacity: calc(1.15 - var(--d) * 1.2); filter: drop-shadow(0 40px 40px rgba(0, 0, 0, .35)); transition: transform .1s linear; }
-.cor-txt { position: relative; z-index: 1; display: grid; justify-items: start; gap: 10px; opacity: calc(1 - var(--d) * 2.2); translate: 0 calc(var(--d) * 60px); }
-.cor-txt small { font-weight: 700; letter-spacing: .14em; opacity: .7; }
-.cor-txt h3 { font-size: clamp(32px, 4.4vw, 64px); font-weight: 800; line-height: 1.1; }
-.cor-txt p { margin: 0; font-size: 22px; font-weight: 700; }
-.cor-panel:last-child .cor-txt .es-btn { background: #fff; color: var(--es-red); }
-@media (max-width: 800px) { .cor-panel { grid-template-columns: 1fr; text-align: center; padding-top: 80px; } .cor-txt { justify-items: center; } .cor-img img { max-width: 92%; } }
-@media (prefers-reduced-motion: reduce) { .cor { height: auto !important; } .cor-pin { position: relative; height: auto; overflow-x: auto; } .cor-panel { min-height: 90svh; } }
-
 /* ═══════════════ دوّر في الضلمة ═══════════════ */
 .dr { --mx: 50%; --my: 50%; position: relative; height: min(88svh, 760px); overflow: hidden; background: #0a0d14; color: #fff; isolation: isolate; }
 .dr-items figure { position: absolute; margin: 0; translate: -50% -50%; rotate: var(--r); }

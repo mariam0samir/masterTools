@@ -18,7 +18,7 @@ export default function Cursor() {
       const t = e.target
       const r = ring.current; if (!r || !t?.closest) return
       let mode = '', label = ''
-      if (t.closest('.es-card, .pcard, .cor-img, .gal-item, [data-cursor="view"]')) { mode = 'label'; label = view }
+      if (t.closest('.es-card, .pcard, .gal-item, [data-cursor="view"]')) { mode = 'label'; label = view }
       else if (t.closest('.es-rail, .show-track')) { mode = 'label'; label = drag }
       else if (t.closest('a, button, label, summary, [role="button"]')) mode = 'link'
       else if (t.closest('input, textarea, select')) mode = 'hide'

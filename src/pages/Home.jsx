@@ -7,7 +7,6 @@ import { useCart, useProducts, useSettings } from '../lib/store'
 import { Icon, Marquee, useReveal, useTitle, reducedMotion, flyToCart } from '../components/ui'
 import Fasten from './Fasten'
 import Unpack from './Unpack'
-import Corridor from './Corridor'
 import DarkReveal from './DarkReveal'
 import Builder from './Builder'
 import { HEROES, HeroPicker } from './Heroes'
@@ -337,7 +336,6 @@ export default function Home() {
       <Ticker />
       <Hero />
       <Services />
-      <Corridor />
       <Tagline />
       <OfferBanner />
       <Showcase />
