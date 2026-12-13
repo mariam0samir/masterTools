@@ -44,7 +44,7 @@ async function compress(file) {
   return new Promise((res) => c.toBlob(res, 'image/webp', 0.82))
 }
 
-const card = { background: '#fff', border: '1px solid var(--line)', padding: '1.4rem' }
+const card = { background: 'var(--plate)', border: '1px solid var(--line)', padding: '1.4rem' }
 const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }
 const table = { width: '100%', borderCollapse: 'collapse', fontSize: '.92rem' }
 const cell = { padding: '.7rem .5rem', borderBottom: '1px solid var(--line)', textAlign: 'start', verticalAlign: 'top' }

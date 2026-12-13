@@ -71,8 +71,11 @@ export default function Product() {
   ]
   const related = products.filter((x) => x.id !== p.id && x.category === p.category).concat(products.filter((x) => x.id !== p.id && x.category !== p.category)).slice(0, 4)
   // «اشتري معاه»: الإكسسوارات للمسدسات والأطقم
-  const withList = ['fastening', 'kits'].includes(p.category) ? products.filter((x) => ['safety', 'accessories'].includes(x.category) && !(x.stock != null && x.stock <= 0)) : []
-  const kit = p.category === 'fastening' ? products.find((x) => x.slug === 'complete-kit-case') : null
+  // الطقم اللي فيه نفس المسدس + الشنطة — بيظهر أول اختيار في «اشتري معاه»
+  const KIT_FOR = { 'fastening-tool-yellow': 'yellow-kit-black-case', 'fastening-tool-red': 'complete-kit-case', 'fastening-tool-orange': 'complete-kit-case' }
+  const kit = p.category === 'fastening' ? (products.find((x) => x.slug === KIT_FOR[p.slug]) || products.find((x) => x.slug === 'complete-kit-case')) : null
+  const accs = ['fastening', 'kits'].includes(p.category) ? products.filter((x) => ['safety', 'accessories'].includes(x.category) && !(x.stock != null && x.stock <= 0)) : []
+  const withList = kit && !(kit.stock != null && kit.stock <= 0) ? [kit, ...accs] : accs
   const extraTotal = withList.filter((x) => extra.has(x.id)).reduce((a, x) => a + Number(x.price || 0), 0)
   const toggleExtra = (id) => setExtra((s0) => { const n = new Set(s0); n.has(id) ? n.delete(id) : n.add(id); return n })
   const addExtras = () => { withList.filter((x) => extra.has(x.id)).forEach((x) => add(x)); setExtraDone(true); setTimeout(() => { setExtraDone(false); setOpen(true) }, 900) }
@@ -126,17 +129,16 @@ export default function Product() {
                 <h3>{lang === 'ar' ? 'اشتري معاه' : 'Buy it with'}</h3>
                 <div className="bw-list">
                   {withList.map((x) => (
-                    <label key={x.id} className={extra.has(x.id) ? 'on' : ''}>
+                    <label key={x.id} className={`${extra.has(x.id) ? 'on' : ''} ${x.category === 'kits' ? 'is-kit' : ''}`}>
                       <input type="checkbox" checked={extra.has(x.id)} onChange={() => toggleExtra(x.id)} />
                       <img src={x.images?.[0]} alt="" loading="lazy" />
-                      <span>{tx(x, 'name')}</span><b>{money(x.price)}</b><em><Icon name="check" size={13} /></em>
+                      <span>{tx(x, 'name')}{x.category === 'kits' && <small>{lang === 'ar' ? 'الشنطة + النظارة + الإكسسوارات + قطع الغيار' : 'Case + glasses + accessories + spare parts'}</small>}</span><b>{money(x.price)}</b><em><Icon name="check" size={13} /></em>
                     </label>
                   ))}
                 </div>
                 <button type="button" className="es-btn" disabled={!extra.size} onClick={addExtras}>
                   {extraDone ? t('added') : extra.size ? `${lang === 'ar' ? 'أضف' : 'Add'} ${extra.size} — ${money(extraTotal)}` : (lang === 'ar' ? 'اختار اللي محتاجه' : 'Pick what you need')}
                 </button>
-                {kit && <Link to={`/p/${kit.slug}`} className="bw-kit"><img src={kit.images?.[0]} alt="" /><span>{lang === 'ar' ? 'أو خد الطقم الكامل في شنطة' : 'Or get the complete kit in a case'}<b>{money(kit.price)}</b></span><Icon name="chev" size={16} className="flip-rtl" /></Link>}
               </div>
             )}
           </div>

@@ -790,3 +790,26 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 @media (min-width: 901px) { .es-magic.es-grid { grid-template-columns: repeat(4, 1fr); justify-content: stretch; } }
 @media (prefers-reduced-motion: reduce) { .es-home .es-magic .es-card[data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; } .es-magic .es-card::after, .es-magic .es-card-img::before { display: none; } }
 .es-card-img img.flat { position: absolute; inset: 7% 8%; width: 84%; height: 86%; object-fit: contain; }
+
+/* ═══════════════ تباين الألوان في الوضعين ═══════════════ */
+.tabs button.on, [data-theme='dark'] .tabs button.on { background: var(--es-red); border-color: var(--es-red); color: #fff; }
+.tabs button { border-radius: 999px; }
+[data-theme='dark'] .tabs button { color: var(--es-text); border-color: var(--es-line); }
+[data-theme='dark'] .tabs button:hover { border-color: var(--es-muted); }
+.pc-quick, [data-theme='dark'] .pc-quick { background: var(--es-red); color: #fff; border-radius: 999px; }
+.pc-quick:hover, [data-theme='dark'] .pc-quick:hover { background: #c81e28; color: #fff; }
+/* البانر الأخضر: أغمق شوية عشان الكلام الأبيض يتقري */
+.es-banner.green { background: linear-gradient(135deg, #16a34a, #15803d); }
+.es-banner.green .es-btn.white { color: #15803d; }
+.es-card-price del { color: #6b7280; }
+/* صفحة المنتج: الصورة بحجم معقول */
+.pg { grid-template-columns: 76px 1fr; }
+.pg-main { aspect-ratio: 1 / 1; max-height: min(560px, 70vh); border-radius: 18px; background: #f0f0f0; }
+.pg-main > img { width: 88%; height: 80%; }
+.pg-thumbs button { aspect-ratio: 1 / 1; border-radius: 12px; background: #f0f0f0; }
+[data-theme='dark'] .pg-thumbs button.on, .pg-thumbs button.on { border-color: var(--es-red); }
+@media (max-width: 900px) { .pg-main { max-height: none; } }
+/* «اشتري معاه»: الطقم الكامل أول اختيار */
+.bw-list label.is-kit { padding: 10px 12px; background: var(--es-soft); }
+.bw-list label.is-kit img { width: 64px; height: 56px; }
+.bw-list label span small { display: block; font-size: 12px; font-weight: 500; color: var(--es-muted); margin-top: 2px; }
