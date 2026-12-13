@@ -5,6 +5,7 @@ import { useCart, useSettings, sb, sbReady, waLink } from '../lib/store'
 import { CONFIG } from '../lib/config'
 import { GOVERNORATES } from '../data/defaults'
 import { Icon, useTitle } from '../components/ui'
+import { sendEmail, emailReady } from '../lib/sendMessage'
 
 const loadDraft = () => { try { return JSON.parse(sessionStorage.getItem('mt-co') || '{}') } catch { return {} } }
 
@@ -30,13 +31,36 @@ export default function Checkout() {
     const er = check(); setErr(er); if (er) return
     setBusy(true)
     try {
-      let num = '—'
+      let num = ''
       if (sbReady()) {
         // الأسعار بتتحسب في قاعدة البيانات (create_order) — مش من المتصفح
         const r = await sb('/rest/v1/rpc/create_order', { method: 'POST', body: { payload: { ...f, phone, lang, items: items.map((i) => ({ id: i.id, qty: i.qty })) } } })
-        num = r?.order_number ?? r
-      } else if (CONFIG.WHATSAPP) window.open(waLink(text()), '_blank')
-      else throw new Error('no backend')
+        num = String(r?.order_number ?? r ?? '')
+      }
+      // رقم طلب مؤقت لو قاعدة البيانات لسه مش متوصلة
+      if (!num) { const d = new Date(); num = `MT-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}` }
+      const em = (n) => `${Number(n || 0).toLocaleString('en-US')} ج.م` // أرقام إنجليزي في الإيميل
+      let mailed = false
+      if (emailReady()) {
+        try {
+          mailed = await sendEmail({
+            subject: `طلب جديد ${num} — ${f.name} — ${em(subtotal + ship)}`,
+            fields: {
+              'رقم الطلب': num,
+              'المنتجات': items.map((i) => `${i.name_ar || tx(i, 'name')} × ${i.qty} = ${em(i.qty * i.price)}`).join('\n'),
+              'الشحن': em(ship),
+              'الإجمالي': em(subtotal + ship),
+              'الاسم': f.name, 'الموبايل': phone, 'المحافظة': f.governorate, 'المدينة / المنطقة': f.city, 'العنوان': f.address,
+              ...(f.notes ? { 'ملاحظات': f.notes } : {}),
+              'طريقة الدفع': 'الدفع عند الاستلام',
+            },
+          })
+        } catch (ex) { console.error('[MT] order email failed', ex); if (!sbReady()) throw ex }
+      }
+      if (!sbReady() && !mailed) {
+        if (CONFIG.WHATSAPP) window.open(waLink(text()), '_blank')
+        else throw new Error('no backend')
+      }
       clear(); try { sessionStorage.removeItem('mt-co') } catch {}
       setDone({ num, phone }); scrollTo(0, 0)
     } catch (ex) {

@@ -8,12 +8,14 @@ import { resolve, dirname } from 'node:path'
 export default function seo(env = {}) {
   let SITE = ''
   let outDir = 'dist'
+  let root = process.cwd()
   const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   return {
     name: 'mt-seo',
     configResolved(c) {
       const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
       SITE = (env.VITE_SITE_URL || (vercel ? `https://${vercel}` : '') || 'http://localhost:5173').replace(/\/$/, '')
+      root = c.root
       outDir = resolve(c.root, c.build.outDir)
     },
     transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE),
@@ -21,7 +23,7 @@ export default function seo(env = {}) {
       if (!SITE) return
       try {
         // المنتجات من ملف البيانات الاحتياطية (نفس اللي في لوحة التحكم أول مرة)
-        const code = readFileSync(resolve('src/data/defaults.js'), 'utf8')
+        const code = readFileSync(resolve(root, 'src/data/defaults.js'), 'utf8')
         const { FALLBACK_PRODUCTS: products = [] } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
         const live = products.filter((p) => p.active !== false)
         const today = new Date().toISOString().slice(0, 10)
@@ -51,7 +53,7 @@ export default function seo(env = {}) {
         for (const p of live) {
           const url = `${SITE}/p/${p.slug}`
           page(`/p/${p.slug}`, {
-            title: `${p.name_ar} | MASTER TOOLS`, desc: `${p.desc_ar} السعر: ${p.price} ج.م`.slice(0, 160), image: existsSync(resolve(`public/img/og/${p.slug}.jpg`)) ? `/img/og/${p.slug}.jpg` : p.images?.[0], type: 'product',
+            title: `${p.name_ar} | MASTER TOOLS`, desc: `${p.desc_ar} السعر: ${p.price} ج.م`.slice(0, 160), image: existsSync(resolve(root, `public/img/og/${p.slug}.jpg`)) ? `/img/og/${p.slug}.jpg` : p.images?.[0], type: 'product',
             ld: { '@context': 'https://schema.org', '@type': 'Product', name: p.name_ar, description: p.desc_ar, sku: p.slug, url, brand: { '@type': 'Brand', name: 'MASTER TOOLS' },
               image: (p.images || []).map((s) => new URL(s, SITE + '/').href),
               offers: { '@type': 'Offer', url, priceCurrency: 'EGP', price: p.price, itemCondition: 'https://schema.org/NewCondition', availability: p.stock == null || p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' } },

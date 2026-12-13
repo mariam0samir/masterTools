@@ -13,5 +13,7 @@ export const CONFIG = {
   // فورم التواصل بيتبعت على إيميل: حطي لينك الخدمة (Web3Forms / Formspree / FormSubmit / سكريبت PHP بتاعك)
   FORM_ENDPOINT: import.meta.env.VITE_FORM_ENDPOINT || '',
   FORM_KEY: import.meta.env.VITE_FORM_KEY || '', // access_key لو بتستخدمي Web3Forms
+  // الإيميل اللي الفورمز والطلبات بتوصله (FormSubmit) — مش محتاج مفتاح
+  FORM_EMAIL: import.meta.env.VITE_FORM_EMAIL || '',
   CURRENCY: { ar: 'ج.م', en: 'EGP' },
 }
