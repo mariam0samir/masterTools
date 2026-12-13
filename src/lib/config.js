@@ -6,6 +6,7 @@ function toIntl(n) {
 }
 
 export const CONFIG = {
+  get PHONE() { return this.WHATSAPP.startsWith('20') ? '0' + this.WHATSAPP.slice(2) : '+' + this.WHATSAPP }, // الرقم زي ما بيتكتب في مصر (01…)
   SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || '',
   SUPABASE_KEY: import.meta.env.VITE_SUPABASE_KEY || '',
   // رقم واتساب بالصيغة الدولية من غير + (01028747266 ← 201028747266)

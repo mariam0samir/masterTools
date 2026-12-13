@@ -73,7 +73,11 @@ export default function Checkout() {
       <span className="done-ic"><Icon name="check" size={34} /></span>
       <h1>{t('ok.t')}</h1>
       <p className="muted">{t('ok.p', { n: done.num, p: done.phone })}</p>
-      <div className="done-btns"><Link className="btn btn-dark" to="/shop">{t('continue')}</Link></div>
+      {CONFIG.WHATSAPP && <p className="muted done-help">{ar ? 'عندك سؤال عن طلبك؟ كلّمنا على ' : 'Questions about your order? Call us on '}<a href={`tel:+${CONFIG.WHATSAPP}`} dir="ltr">{CONFIG.PHONE}</a></p>}
+      <div className="done-btns">
+        <Link className="btn btn-dark" to="/shop">{t('continue')}</Link>
+        {CONFIG.WHATSAPP && <a className="btn btn-wa" href={waLink(ar ? `استفسار عن الطلب ${done.num}` : `About order ${done.num}`)} target="_blank" rel="noopener noreferrer">{ar ? 'كلّمنا على واتساب' : 'WhatsApp us'}</a>}
+      </div>
     </div></div>
   )
   if (!items.length) return (

@@ -48,7 +48,7 @@ export default function Contact() {
           <div className="ct-side">
             <div className="ct-card" data-reveal="right" style={{ '--i': 0 }}>
               <span><Icon name="chat" size={22} /></span>
-              <div><b>{t('ct.wa')}</b><p>{CONFIG.WHATSAPP ? <span dir="ltr">+{CONFIG.WHATSAPP}</span> : t('ct.waP')}</p>
+              <div><b>{t('ct.wa')}</b><p>{CONFIG.WHATSAPP ? <span dir="ltr">{CONFIG.PHONE}</span> : t('ct.waP')}</p>
                 {CONFIG.WHATSAPP && <a className="btn btn-wa" href={waLink('')} target="_blank" rel="noopener noreferrer">{t('ct.waBtn')}</a>}</div>
             </div>
             <div className="ct-card" data-reveal="right" style={{ '--i': 1 }}><span><Icon name="cash" size={22} /></span><div><b>{t('ct.pay')}</b><p>{t('cod')}</p></div></div>

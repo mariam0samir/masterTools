@@ -893,3 +893,6 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 /* مكان فاضي لحد ما الهيدر أو الصفحة تتحمّل (من غير ما الصفحة تتنطّط) */
 .hx-wait { height: calc(100svh - 80px); background: #0b1120; }
 .page-wait { min-height: 70vh; }
+
+.done-help { margin-top: 6px; } .done-help a { color: var(--es-red); font-weight: 700; }
+.done-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

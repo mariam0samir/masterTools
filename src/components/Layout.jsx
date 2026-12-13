@@ -63,7 +63,7 @@ function Footer() {
           <div><h4>{t('quickLinks')}</h4><ul><li><Link to="/p/complete-kit-case">{t('kits')}</Link></li><li><Link to="/shop?cat=fastening">{t('fastening')}</Link></li><li><Link to="/shop?wish=1">{t('wishlist')}</Link></li><li><Link to="/checkout">{t('checkout')}</Link></li></ul></div>
           <div><h4>{t('contact')}</h4><ul className="esf-contact">
             <li><Icon name="truck" size={17} /><span>{t('sv.ship')}</span></li>
-            {wa ? <li><Icon name="phone" size={17} /><a href={`https://wa.me/${wa}`} dir="ltr">+{wa}</a></li> : <li><Icon name="chat" size={17} /><Link to="/contact">{t('sv.wa')}</Link></li>}
+            {wa ? <li><Icon name="phone" size={17} /><a href={`https://wa.me/${wa}`} dir="ltr">{CONFIG.PHONE}</a></li> : <li><Icon name="chat" size={17} /><Link to="/contact">{t('sv.wa')}</Link></li>}
           </ul></div>
         </div>
         <div className="es-wrap esf-bottom"><p>© {new Date().getFullYear()} MASTER TOOLS. {t('ftr.rights')}.</p></div>
