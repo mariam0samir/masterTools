@@ -111,49 +111,31 @@ export function Showcase() {
   )
 }
 
-/* ───────── «كل تفصيلة محسوبة»: الكلام على جنب، والمسدس الأحمر في مسرح لوحده —
-   ومع السكرول الكاميرا بتقرّب على الجزء اللي بيتكلم عنه (القبضة ← البوز ← الشعار) ───────── */
-const FOCUS = [{ x: 82, y: 62 }, { x: 14, y: 30 }, { x: 55, y: 30 }] // أماكن الأجزاء على صورة red-1200
+/* ───────── سكشن السكرول: المنتج بيكبر ويلف والكلام بيتغير ───────── */
 export function Story() {
   const { t, lang } = useLang()
   const ref = useRef(null)
-  const [step, setStep] = useState(-1)
+  const [step, setStep] = useState(0)
   useEffect(() => {
     const el = ref.current; if (!el) return
     let raf = 0
     const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const r = el.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))
-      el.style.setProperty('--p', p.toFixed(3))
-      setStep(p < 0.12 ? -1 : p < 0.42 ? 0 : p < 0.72 ? 1 : 2)
+      const e = (x) => x * x * (3 - 2 * x); const a = e(Math.min(1, p / 0.45)), b = e(Math.max(0, (p - 0.55) / 0.45)); const d = lang === 'ar' ? -1 : 1
+      el.style.setProperty('--p', p.toFixed(3)); el.style.setProperty('--r', ((-16 + 16 * a + 8 * b) * d).toFixed(2))
+      el.style.setProperty('--s', (0.62 + 0.38 * a - 0.15 * b).toFixed(3)); el.style.setProperty('--x', ((12 - 12 * a - 8 * b) * d).toFixed(2))
+      setStep(p < 0.34 ? 0 : p < 0.67 ? 1 : 2)
     }) }
     on(); addEventListener('scroll', on, { passive: true }); return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf) }
   }, [lang])
-  const go = (k) => { const el = ref.current; if (!el) return; const top = el.getBoundingClientRect().top + scrollY; const h = el.offsetHeight - innerHeight; scrollTo({ top: top + h * [0.27, 0.57, 0.86][k], behavior: 'smooth' }) }
-  const f = FOCUS[Math.max(0, step)]
   return (
     <section className="story" ref={ref}>
       <div className="story-pin">
-        <div className="story-side">
-          <p className="eyebrow">MASTER TOOLS</p>
-          <h2 className="sec-title">{t('story.title')}</h2>
-          <ol className="story-list">
-            {[1, 2, 3].map((n, k) => (
-              <li key={n} className={step === k ? 'on' : ''}>
-                <button type="button" onClick={() => go(k)}>
-                  <b>{t(`story.${n}.t`)}</b>
-                  <span>{t(`story.${n}.p`)}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="story-bar"><i /></div>
-        </div>
-        <div className="story-stage" aria-hidden="true">
-          <div className={`story-box ${step >= 0 ? 'zoom' : ''}`} style={{ '--fx': `${f.x}%`, '--fy': `${f.y}%` }}>
-            <img src="/img/red-1200.webp" alt="" loading="lazy" width="1200" height="399" />
-            <span className={`story-ring ${step >= 0 ? 'on' : ''}`} key={step} />
-          </div>
-        </div>
+        <div className="story-title"><p className="eyebrow">MASTER TOOLS</p><h2 className="sec-title">{t('story.title')}</h2></div>
+        <span className="story-ring" />
+        <div className="story-img"><img src="/img/red-1200.webp" alt="" loading="lazy" /></div>
+        <div className="story-caps">{[1, 2, 3].map((n, k) => <div key={n} className={`story-cap ${step === k ? 'on' : ''}`}><h3>{t(`story.${n}.t`)}</h3><p>{t(`story.${n}.p`)}</p></div>)}</div>
+        <div className="story-dots">{[0, 1, 2].map((k) => <i key={k} className={step === k ? 'on' : ''} />)}</div>
       </div>
     </section>
   )
