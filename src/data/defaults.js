@@ -79,9 +79,9 @@ export const FALLBACK_PRODUCTS = [
   {
     id: 'demo-parts', slug: 'spare-parts-pack', sort: 7, created_at: '2026-12-04', sold: 55, active: true, featured: false,
     category: 'accessories', badge: '', stock: 40,
-    name_ar: 'كيس سوست وقطع غيار', name_en: 'Springs & Spare Parts Pack',
-    desc_ar: 'سوست وجلب معدنية ومسامير في كيس.', desc_en: 'Springs, metal sleeves and screws in a bag.',
-    price: 120, old_price: null, images: ['/img/parts2-cut.webp'], specs: [],
+    name_ar: 'طقم إصلاح — كيس قطع غيار', name_en: 'Repair Kit — Spare Parts Bag',
+    desc_ar: 'كيس فيه قطع الغيار بس، زي ما في الصورة. المسدس والإكسسوارات مش معاه.', desc_en: 'A bag of spare parts only, as shown. The tool and accessories are not included.',
+    price: 90, old_price: null, images: ['/img/parts2-cut.webp'], specs: [],
   },
   {
     id: 'demo-brush', slug: 'cleaning-brush', sort: 8, created_at: '2026-12-03', sold: 35, active: true, featured: false,

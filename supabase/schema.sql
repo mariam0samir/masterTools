@@ -172,7 +172,7 @@ insert into public.products (slug, sort, featured, category, badge, stock, name_
   'المسدس الأصفر مع نظارة الأمان و10 مسامير والفرشاة والزيت وقطع الغيار، في شنطة سودا.', 'The yellow tool with safety glasses, 10 nails, brush, oil and spare parts, in a black case.',
   1550, null, '{/img/kit-black-cut.webp,/img/flatlay-cut.webp}', '[]'),
  ('safety-glasses', 6, false, 'safety', '', 40, 'نظارة أمان', 'Safety Glasses', 'نظارة أمان بعدسة شفافة وإطار أزرق.', 'Safety glasses with a clear lens and a blue frame.', 150, null, '{/img/glasses-cut.webp}', '[]'),
- ('spare-parts-pack', 7, false, 'accessories', '', 40, 'كيس سوست وقطع غيار', 'Springs & Spare Parts Pack', 'سوست وجلب معدنية ومسامير في كيس.', 'Springs, metal sleeves and screws in a bag.', 120, null, '{/img/parts2-cut.webp}', '[]'),
+ ('spare-parts-pack', 7, false, 'accessories', '', 40, 'طقم إصلاح — كيس قطع غيار', 'Repair Kit — Spare Parts Bag', 'كيس فيه قطع الغيار بس، زي ما في الصورة. المسدس والإكسسوارات مش معاه.', 'A bag of spare parts only, as shown. The tool and accessories are not included.', 90, null, '{/img/parts2-cut.webp}', '[]'),
  ('cleaning-brush', 8, false, 'accessories', '', 40, 'فرشاة تنظيف', 'Cleaning Brush', 'فرشاة بسلك معدني لتنظيف المسدس.', 'A wire-handled brush for cleaning the tool.', 60, null, '{/img/brush-cut.webp}', '[]'),
  ('oil-bottle', 9, false, 'accessories', '', 40, 'زجاجة زيت', 'Oil Bottle', 'زجاجة بلاستيك ببزبوز، زي اللي جوه الطقم.', 'A plastic bottle with a nozzle, like the one in the kit.', 40, null, '{/img/bottle-cut.webp}', '[]')
 on conflict (slug) do nothing;
