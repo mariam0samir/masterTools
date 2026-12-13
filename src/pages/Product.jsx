@@ -72,8 +72,9 @@ export default function Product() {
   const related = products.filter((x) => x.id !== p.id && x.category === p.category).concat(products.filter((x) => x.id !== p.id && x.category !== p.category)).slice(0, 4)
   // «اشتري معاه»: الإكسسوارات للمسدسات والأطقم
   // الطقم اللي فيه نفس المسدس + الشنطة — بيظهر أول اختيار في «اشتري معاه»
-  const KIT_FOR = { 'fastening-tool-yellow': 'yellow-kit-black-case', 'fastening-tool-red': 'complete-kit-case', 'fastening-tool-orange': 'complete-kit-case' }
-  const kit = p.category === 'fastening' ? (products.find((x) => x.slug === KIT_FOR[p.slug]) || products.find((x) => x.slug === 'complete-kit-case')) : null
+  // المسدس الأحمر بييجي أصلًا بالشنطة وكل حاجاتها، فمفيش طقم يتعرض معاه
+  const KIT_FOR = { 'fastening-tool-yellow': 'yellow-kit-black-case', 'fastening-tool-orange': 'complete-kit-case' }
+  const kit = KIT_FOR[p.slug] ? products.find((x) => x.slug === KIT_FOR[p.slug]) : null
   const accs = ['fastening', 'kits'].includes(p.category) ? products.filter((x) => ['safety', 'accessories'].includes(x.category) && !(x.stock != null && x.stock <= 0)) : []
   const withList = kit && !(kit.stock != null && kit.stock <= 0) ? [kit, ...accs] : accs
   const extraTotal = withList.filter((x) => extra.has(x.id)).reduce((a, x) => a + Number(x.price || 0), 0)
