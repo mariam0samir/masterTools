@@ -9,7 +9,12 @@ import { sb, sbReady, waLink } from './store'
 export const emailReady = () => !!(CONFIG.FORM_KEY || CONFIG.FORM_EMAIL || CONFIG.FORM_ENDPOINT)
 
 // fields: { 'الاسم': '…', 'الموبايل': '…' } — بيظهروا في الإيميل كجدول
-export async function sendEmail({ subject, fields, replyTo = '' }) {
+export async function sendEmail(args, tries = 2) {
+  try { return await sendEmailOnce(args) }
+  catch (e) { if (tries > 1) { await new Promise((r) => setTimeout(r, 1500)); return sendEmail(args, tries - 1) } throw e }
+}
+
+async function sendEmailOnce({ subject, fields, replyTo = '' }) {
   if (!emailReady()) return false
   const body = { ...fields }
   let url, opts
@@ -23,7 +28,7 @@ export async function sendEmail({ subject, fields, replyTo = '' }) {
     url = CONFIG.FORM_ENDPOINT
     Object.assign(body, { subject, _subject: subject, _template: 'table', _captcha: 'false' })
   }
-  opts = { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }
+  opts = { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }
   const res = await fetch(url, opts)
   if (!res.ok) throw new Error(`email ${res.status}`)
   const j = await res.json().catch(() => ({}))
@@ -31,7 +36,9 @@ export async function sendEmail({ subject, fields, replyTo = '' }) {
   return true
 }
 
-export async function sendMessage({ name, phone, email = '', message, source = 'website' }) {
+// background = true: الفورم بيقول «اتبعت» على طول، والإرسال بيكمل في الخلفية (من غير ما يفتح واتساب لوحده)
+export const canSendInBackground = () => emailReady() || sbReady()
+export async function sendMessage({ name, phone, email = '', message, source = 'website' }, { background = false } = {}) {
   let sent = false
   if (emailReady()) {
     sent = await sendEmail({
@@ -45,6 +52,6 @@ export async function sendMessage({ name, phone, email = '', message, source = '
     catch (e) { if (!sent) throw e }
   }
   if (sent) return 'email'
-  if (CONFIG.WHATSAPP) { window.open(waLink(`${name}\n${phone}\n\n${message}`), '_blank'); return 'wa' }
+  if (CONFIG.WHATSAPP && !background) { window.open(waLink(`${name}\n${phone}\n\n${message}`), '_blank'); return 'wa' }
   throw new Error('no backend')
 }

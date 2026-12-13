@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useProducts, useSettings, isCutout, waLink } from '../lib/store'
 import { CONFIG } from '../lib/config'
-import { sendMessage } from '../lib/sendMessage'
+import { sendMessage, canSendInBackground } from '../lib/sendMessage'
 import { Icon, Marquee, reducedMotion } from '../components/ui'
 
 /* ───────── الجملة الذهبية ───────── */
@@ -240,12 +240,16 @@ export function CtaBand() {
     if (!f.name.trim() || !f.message.trim()) return setErr(t('err.req'))
     if (!/^01[0125]\d{8}$/.test(phone)) return setErr(t('err.phone'))
     if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return setErr(ar ? 'اكتب إيميل صحيح أو سيبه فاضي.' : 'Enter a valid email or leave it empty.')
-    setErr(''); setState('sending')
+    setErr('')
     const tp = TOPICS.find((x) => x[0] === topic)
-    try {
-      await sendMessage({ name: f.name.trim(), phone, email: f.email.trim(), message: `[${tp[1]}] ${f.message.trim()}`, source: 'home — help form' })
-      setState('ok'); setF({ name: '', phone: '', email: '', message: '' })
-    } catch { setState('err') }
+    const msg = { name: f.name.trim(), phone, email: f.email.trim(), message: `[${tp[1]}] ${f.message.trim()}`, source: 'home — help form' }
+    if (canSendInBackground()) {
+      const keep = f; setState('ok'); setF({ name: '', phone: '', email: '', message: '' })
+      sendMessage(msg, { background: true }).catch(() => { setF(keep); setState('err') })
+      return
+    }
+    setState('sending')
+    try { await sendMessage(msg); setState('ok'); setF({ name: '', phone: '', email: '', message: '' }) } catch { setState('err') }
   }
   const field = (k, label, icon, props = {}) => (
     <label className={`hf-field ${props.as === 'textarea' ? 'is-area' : ''}`}>

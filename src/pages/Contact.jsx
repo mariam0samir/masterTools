@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLang } from '../lib/i18n'
 import { waLink } from '../lib/store'
-import { sendMessage } from '../lib/sendMessage'
+import { sendMessage, canSendInBackground } from '../lib/sendMessage'
 import { CONFIG } from '../lib/config'
 import { Icon, useReveal, useTitle } from '../components/ui'
 
@@ -19,11 +19,16 @@ export default function Contact() {
     const phone = f.phone.replace(/\D/g, '')
     if (!f.name.trim() || !f.message.trim()) return setErr(t('err.req'))
     if (!/^01[0125]\d{8}$/.test(phone)) return setErr(t('err.phone'))
-    setErr(''); setState('sending')
-    try {
-      await sendMessage({ name: f.name.trim(), phone, message: f.message.trim(), source: 'contact page' })
-      setState('ok'); setF({ name: '', phone: '', message: '' })
-    } catch { setState('err') }
+    setErr('')
+    const msg = { name: f.name.trim(), phone, message: f.message.trim(), source: 'contact page' }
+    if (canSendInBackground()) {
+      // «اتبعت» بتظهر على طول، والإيميل بيتبعت في الخلفية — لو فشل بنرجّع الكلام ونطلع رسالة
+      const keep = f; setState('ok'); setF({ name: '', phone: '', message: '' })
+      sendMessage(msg, { background: true }).catch(() => { setF(keep); setState('err') })
+      return
+    }
+    setState('sending')
+    try { await sendMessage(msg); setState('ok'); setF({ name: '', phone: '', message: '' }) } catch { setState('err') }
   }
 
   return (

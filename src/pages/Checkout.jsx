@@ -40,29 +40,30 @@ export default function Checkout() {
       // رقم طلب مؤقت لو قاعدة البيانات لسه مش متوصلة
       if (!num) { const d = new Date(); num = `MT-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}` }
       const em = (n) => `${Number(n || 0).toLocaleString('en-US')} ج.م` // أرقام إنجليزي في الإيميل
-      let mailed = false
-      if (emailReady()) {
-        try {
-          mailed = await sendEmail({
-            subject: `طلب جديد ${num} — ${f.name} — ${em(subtotal + ship)}`,
-            fields: {
-              'رقم الطلب': num,
-              'المنتجات': items.map((i) => `${i.name_ar || tx(i, 'name')} × ${i.qty} = ${em(i.qty * i.price)}`).join('\n'),
-              'الشحن': em(ship),
-              'الإجمالي': em(subtotal + ship),
-              'الاسم': f.name, 'الموبايل': phone, 'المحافظة': f.governorate, 'المدينة / المنطقة': f.city, 'العنوان': f.address,
-              ...(f.notes ? { 'ملاحظات': f.notes } : {}),
-              'طريقة الدفع': 'الدفع عند الاستلام',
-            },
-          })
-        } catch (ex) { console.error('[MT] order email failed:', ex.message) } // لو فشل → الطلب بيروح واتساب تحت عشان ما يضيعش
+      const mail = {
+        subject: `طلب جديد ${num} — ${f.name} — ${em(subtotal + ship)}`,
+        fields: {
+          'رقم الطلب': num,
+          'المنتجات': items.map((i) => `${i.name_ar || tx(i, 'name')} × ${i.qty} = ${em(i.qty * i.price)}`).join('\n'),
+          'الشحن': em(ship),
+          'الإجمالي': em(subtotal + ship),
+          'الاسم': f.name, 'الموبايل': phone, 'المحافظة': f.governorate, 'المدينة / المنطقة': f.city, 'العنوان': f.address,
+          ...(f.notes ? { 'ملاحظات': f.notes } : {}),
+          'طريقة الدفع': 'الدفع عند الاستلام',
+        },
       }
-      if (!sbReady() && !mailed) {
-        if (CONFIG.WHATSAPP) window.open(waLink(text()), '_blank')
+      const wa = text()
+      if (!sbReady() && !emailReady()) {
+        if (CONFIG.WHATSAPP) window.open(waLink(wa), '_blank')
         else throw new Error('no backend')
       }
+      // صفحة «شكرًا» بتظهر على طول، والإيميل بيتبعت في الخلفية.
+      // لو الإيميل فشل (ومفيش قاعدة بيانات) بيظهر زرار يبعت الطلب على واتساب عشان ما يضيعش.
+      if (emailReady()) {
+        sendEmail(mail).catch((ex) => { console.error('[MT] order email failed:', ex.message); if (!sbReady()) setDone((d) => d && { ...d, failed: true }) })
+      }
       clear(); try { sessionStorage.removeItem('mt-co') } catch {}
-      setDone({ num, phone }); scrollTo(0, 0)
+      setDone({ num, phone, wa }); scrollTo(0, 0)
     } catch (ex) {
       console.error('[MT] order failed', ex); setErr(t('err.send'))
     } finally { setBusy(false) }
@@ -73,6 +74,12 @@ export default function Checkout() {
       <span className="done-ic"><Icon name="check" size={34} /></span>
       <h1>{t('ok.t')}</h1>
       <p className="muted">{t('ok.p', { n: done.num, p: done.phone })}</p>
+      {done.failed && CONFIG.WHATSAPP && (
+        <div className="done-warn" role="alert">
+          <p>{ar ? 'الطلب ما وصلناش بسبب مشكلة في الاتصال. ابعته على واتساب عشان نأكده:' : 'Your order didn’t reach us because of a connection problem. Send it on WhatsApp so we can confirm it:'}</p>
+          <a className="btn btn-wa" href={waLink(done.wa)} target="_blank" rel="noopener noreferrer">{t('sendWa')}</a>
+        </div>
+      )}
       {CONFIG.WHATSAPP && <p className="muted done-help">{ar ? 'عندك سؤال عن طلبك؟ كلّمنا على ' : 'Questions about your order? Call us on '}<a href={`tel:+${CONFIG.WHATSAPP}`} dir="ltr">{CONFIG.PHONE}</a></p>}
       <div className="done-btns">
         <Link className="btn btn-dark" to="/shop">{t('continue')}</Link>

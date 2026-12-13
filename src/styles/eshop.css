@@ -896,3 +896,7 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 
 .done-help { margin-top: 6px; } .done-help a { color: var(--es-red); font-weight: 700; }
 .done-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.done-warn { margin: 14px 0 4px; padding: 14px 16px; border-radius: 12px; background: #fef2f2; color: #991b1b; display: grid; gap: 10px; justify-items: center; }
+[data-theme='dark'] .done-warn { background: #3b1219; color: #fecaca; }
+.done-warn p { margin: 0; }
