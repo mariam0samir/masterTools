@@ -80,6 +80,9 @@ async function viaEmailJS({ type = 'message', subject, fields, replyTo = '' }) {
         subject, html: htmlTable(fields, type === 'order' ? 'طلب جديد من الموقع' : 'رسالة جديدة من الموقع'),
         text: Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n'),
         name: fields['الاسم'] || '', phone: fields['الموبايل'] || '', reply_to: replyTo,
+        // نفس البيانات بأسماء قالب «Contact Us» الجاهز في EmailJS، عشان التفاصيل تظهر حتى لو القالب ما اتعدّلش
+        title: subject, message: Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n'), email: replyTo || fields['الموبايل'] || '',
+        time: new Date().toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }),
       },
     }),
   })
