@@ -16,7 +16,7 @@ export default function Checkout() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(null)
-  useTitle(`${t('co.title')} | MASTER TOOLS`)
+  useTitle(`${t('co.title')} | MASTER TOOLS`, { noindex: true })
 
   const set = (k) => (e) => { const n = { ...f, [k]: e.target.value }; setF(n); try { sessionStorage.setItem('mt-co', JSON.stringify(n)) } catch {} }
   const phone = (f.phone || '').replace(/\D/g, '')

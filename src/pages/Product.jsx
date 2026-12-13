@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useCart, useProducts, isCutout, sb, sbReady, waLink } from '../lib/store'
 import { CONFIG } from '../lib/config'
-import { Icon, ProductCard, flyToCart, useReveal } from '../components/ui'
+import { Icon, ProductCard, flyToCart, useReveal, useTitle, SITE_URL } from '../components/ui'
 import NotFound from './NotFound'
 
 export default function Product() {
@@ -32,15 +32,16 @@ export default function Product() {
   })
   useReveal([slug, lang])
 
-  // SEO: العنوان والوصف وبيانات المنتج لجوجل
+  // SEO: العنوان والوصف وصورة المشاركة، وبيانات المنتج لجوجل (Product schema)
+  useTitle(p ? `${tx(p, 'name')} | MASTER TOOLS` : '', p ? { desc: `${tx(p, 'desc')} ${lang === 'ar' ? 'السعر' : 'Price'}: ${money(p.price)}`, image: p.images?.[0] } : { noindex: true })
   useEffect(() => {
     if (!p) return
-    document.title = `${tx(p, 'name')} | MASTER TOOLS`
-    document.querySelector('meta[name="description"]')?.setAttribute('content', tx(p, 'desc').slice(0, 155))
+    const abs = (u) => new URL(u, SITE_URL + '/').href
     const ld = document.createElement('script'); ld.type = 'application/ld+json'
-    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: tx(p, 'name'), description: tx(p, 'desc'), sku: p.slug,
-      image: (p.images || []).map((s) => new URL(s, location.origin).href), brand: { '@type': 'Brand', name: 'MASTER TOOLS' },
-      offers: { '@type': 'Offer', priceCurrency: 'EGP', price: p.price, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' } })
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: tx(p, 'name'), description: tx(p, 'desc'), sku: p.slug, url: abs(`/p/${p.slug}`),
+      image: (p.images || []).map(abs), brand: { '@type': 'Brand', name: 'MASTER TOOLS' },
+      offers: { '@type': 'Offer', url: abs(`/p/${p.slug}`), priceCurrency: 'EGP', price: p.price, itemCondition: 'https://schema.org/NewCondition', availability: p.stock == null || p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', seller: { '@type': 'Organization', name: 'MASTER TOOLS' } } })
+    document.getElementById('ld-product')?.remove() // النسخة الثابتة من وقت الـ build
     document.head.append(ld)
     return () => ld.remove()
   }, [p, tx])

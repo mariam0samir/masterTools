@@ -10,7 +10,7 @@ export default function Contact() {
   const [f, setF] = useState({ name: '', phone: '', message: '' })
   const [state, setState] = useState('') // '' | sending | ok | err
   const [err, setErr] = useState('')
-  useTitle(`${t('ct.title')} | MASTER TOOLS`)
+  useTitle(`${t('ct.title')} | MASTER TOOLS`, { desc: lang === 'ar' ? 'تواصل مع ماستر تولز: اسأل عن الأسعار والمواصفات والتوصيل، أو ابعتلنا على واتساب.' : 'Contact MASTER TOOLS about prices, specs and delivery, or message us on WhatsApp.' })
   useReveal([lang])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 

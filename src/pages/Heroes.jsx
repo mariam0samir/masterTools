@@ -2,6 +2,7 @@
 // كلهم بالصور المقصوصة + كود، مفيش فيديو، فبيفضلوا حادين على أي شاشة.
 // اختيار الهيدر: من ملف src/data/hero.js — وفي وضع التطوير فيه زرار «الهيدر» تحت عشان تقلّبي بينهم.
 import DarkReveal from './DarkReveal'
+import '../styles/heroes.css'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'

@@ -86,7 +86,7 @@ export function ProductCard({ p, i = 0 }) {
           {out && <span className="bdg red">{t('out')}</span>}
         </div>
         <div className="pc-flip">
-          <img className={`pc-front ${isCutout(front) ? '' : 'photo'}`} src={front} alt="" loading="lazy" decoding="async"
+          <img className={`pc-front ${isCutout(front) ? '' : 'photo'}`} src={front} alt={tx(p, 'name')} loading="lazy" decoding="async"
             style={isCutout(front) ? undefined : { inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'none' }} />
           {back && <img className="pc-back photo" src={back} alt="" loading="lazy" decoding="async" />}
         </div>
@@ -118,4 +118,24 @@ export function Marquee({ children, speed = 40 }) {
   )
 }
 
-export function useTitle(title) { useEffect(() => { if (title) document.title = title }, [title]) }
+// SEO لكل صفحة: العنوان والوصف والرابط الأصلي (canonical) وبيانات المشاركة على السوشيال
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || (typeof location !== 'undefined' ? location.origin : '')).replace(/\/$/, '')
+const setMeta = (attr, key, val) => {
+  if (val == null) return
+  let m = document.head.querySelector(`meta[${attr}="${key}"]`)
+  if (!m) { m = document.createElement('meta'); m.setAttribute(attr, key); document.head.append(m) }
+  m.setAttribute('content', val)
+}
+export function useTitle(title, { desc, image, noindex = false } = {}) {
+  useEffect(() => {
+    if (title) { document.title = title; setMeta('property', 'og:title', title); setMeta('name', 'twitter:title', title) }
+    if (desc) { const d = desc.slice(0, 160); setMeta('name', 'description', d); setMeta('property', 'og:description', d); setMeta('name', 'twitter:description', d) }
+    if (image) { const abs = new URL(image, SITE_URL + '/').href; setMeta('property', 'og:image', abs); setMeta('name', 'twitter:image', abs) }
+    const url = SITE_URL + (location.pathname.replace(/\/+$/, '') || '/')
+    setMeta('property', 'og:url', url)
+    let c = document.head.querySelector('link[rel="canonical"]')
+    if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.append(c) }
+    c.href = url
+    setMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow')
+  }, [title, desc, image, noindex])
+}

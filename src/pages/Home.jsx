@@ -8,7 +8,6 @@ import { Icon, Marquee, useReveal, useTitle, reducedMotion, flyToCart } from '..
 import Fasten from './Fasten'
 import Unpack from './Unpack'
 import Builder from './Builder'
-import { HEROES, HeroPicker } from './Heroes'
 import { DEFAULT_HERO, DEFAULT_CARD, CARD_STYLES } from '../data/hero'
 import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, CtaBand } from './NesyanSections'
 
@@ -174,7 +173,7 @@ function ECard({ p, i }) {
   return (
     <Link to={`/p/${p.slug}`} className="es-card" data-reveal style={{ '--i': i % 4, '--tone': toneOf(p.slug) }}>
       <div className="es-card-img">
-        <img src={p.images?.[0]} alt="" loading="lazy" className={cut ? 'cut' : flat ? 'flat' : 'photo'} />
+        <img src={p.images?.[0]} alt={tx(p, 'name')} loading="lazy" decoding="async" className={cut ? 'cut' : flat ? 'flat' : 'photo'} />
         {off > 0 && <em dir="ltr">-{off}%</em>}
         {p.badge === 'new' && <i className="ec-new">{lang === 'ar' ? 'جديد' : 'New'}</i>}
         {!out && <button type="button" className="es-card-add" onClick={buy}>{done ? t('added') : t('addToCart')}</button>}
@@ -293,17 +292,21 @@ export default function Home() {
   const { t, lang } = useLang()
   const [hero, setHero, canPick] = useHeroChoice()
   const [cardStyle, setCardStyle] = useCardChoice()
-  const HeroTop = HEROES[hero]
-  useTitle(`MASTER TOOLS | ${t('home')}`)
+  // أفكار الهيدر التانية بتتحمّل بس لو محتاجينها — عشان الصفحة تفتح أسرع
+  const [hx, setHx] = useState(null)
+  useEffect(() => { if ((hero !== 'video' || canPick) && !hx) import('./Heroes').then(setHx) }, [hero, canPick, hx])
+  const HeroTop = hx?.HEROES[hero]
+  const waiting = hero !== 'video' && !hx
+  useTitle(lang === 'ar' ? 'ماستر تولز | مسدسات تثبيت وأطقم — الدفع عند الاستلام' : 'MASTER TOOLS | Fastening tools and kits — cash on delivery', { desc: lang === 'ar' ? 'متجر ماستر تولز الرسمي: مسدسات تثبيت معدن بشنطة وطقم إصلاح ونظارة أمان، وإكسسوارات وقطع غيار. الدفع عند الاستلام والشحن لكل محافظات مصر.' : 'The official MASTER TOOLS store: metal fastening tools with a case, repair kit and safety glasses, plus accessories and spare parts. Cash on delivery across Egypt.', image: '/img/og.jpg' })
   const products = useProducts()
   useReveal([lang, products])
   useScrollZoom([lang, products])
   return (
     <div className="es-home">
-      {HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
+      {waiting ? <div className="hx-wait" aria-hidden="true" /> : HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
       <Products cardStyle={CARD_STYLES.some(([k]) => k === cardStyle) ? cardStyle : DEFAULT_CARD} />
       {canPick && <CardPicker value={cardStyle} onChange={setCardStyle} />}
-      {canPick && <HeroPicker value={HEROES[hero] ? hero : 'video'} onChange={setHero} />}
+      {canPick && hx && <hx.HeroPicker value={hx.HEROES[hero] ? hero : 'video'} onChange={setHero} />}
       <Ticker />
       <Hero />
       <Services />

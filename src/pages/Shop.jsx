@@ -7,7 +7,7 @@ import { Icon, ProductCard, useReveal, useTitle } from '../components/ui'
 const CATS = [['all', 'shop.all'], ['fastening', 'fastening'], ['kits', 'kits'], ['safety', 'safety'], ['accessories', 'accessories']]
 
 export default function Shop() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const products = useProducts()
   const { wish } = useCart()
   const [qs, setQs] = useSearchParams()
@@ -16,7 +16,7 @@ export default function Shop() {
   const q = (qs.get('q') || '').trim().toLowerCase()
   const [sort, setSort] = useState('default')
   const [open, setOpen] = useState(false)
-  useTitle(`${t('shop.title')} | MASTER TOOLS`)
+  useTitle(`${t('shop.title')} | MASTER TOOLS`, { desc: lang === 'ar' ? 'كل منتجات ماستر تولز: مسدسات تثبيت وأطقم في شنطة ونظارات أمان وقطع غيار وإكسسوارات، بالأسعار. الدفع عند الاستلام.' : 'All MASTER TOOLS products: fastening tools, kits in a case, safety glasses, spare parts and accessories, with prices. Cash on delivery.' })
 
   const set = (k, v) => { const n = new URLSearchParams(qs); if (v) n.set(k, v); else n.delete(k); setQs(n, { replace: true }) }
   let list = products.filter((p) => (cat === 'all' || p.category === cat) && (!onlyWish || wish.includes(p.id)))

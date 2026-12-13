@@ -136,52 +136,47 @@ body { background: var(--es-bg); color: var(--es-text); font-family: var(--body)
 }
 
 /* ═══════════════ الكروت الملونة ═══════════════ */
-.es-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; padding-block: 34px 10px; }
-.es-cat { position: relative; overflow: hidden; border-radius: 16px; min-height: 320px; padding: 28px 22px; display: flex; align-items: center; color: #fff; isolation: isolate; transition: transform .35s var(--ease), box-shadow .35s; }
-.es-cat:hover { transform: translateY(-6px); box-shadow: 0 24px 40px -22px rgba(0, 0, 0, .55); }
-.es-cat.wide { grid-column: span 2; }
-.es-cat-txt { position: relative; z-index: 2; display: grid; justify-items: start; }
-.es-cat-txt small { font-size: 13px; opacity: .55; margin-bottom: 4px; }
-.es-cat-txt b { font-size: 22px; font-weight: 700; }
-.es-cat-txt strong { font-size: clamp(34px, 3.6vw, 50px); font-weight: 800; line-height: 1.15; opacity: .4; margin-bottom: 14px; white-space: nowrap; }
-.es-cat-btn { display: inline-flex; align-items: center; min-height: 34px; padding: 0 22px; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; transition: transform .25s; }
-.es-cat:hover .es-cat-btn { transform: scale(1.06); }
-.es-cat-img { position: absolute; z-index: 1; inset-block: 0; inset-inline-end: -14%; width: 74%; display: grid; place-items: center; }
-.es-cat-img img { width: 100%; transform: rotate(-12deg); filter: drop-shadow(0 20px 22px rgba(0, 0, 0, .35)); transition: transform .6s var(--ease); }
-[dir='rtl'] .es-cat-img img { transform: rotate(-12deg); }
-.es-cat:hover .es-cat-img img { transform: rotate(-6deg) scale(1.08); }
-[dir='rtl'] .es-cat:hover .es-cat-img img { transform: rotate(-6deg) scale(1.08); }
-.es-cat.wide .es-cat-img { inset-inline-end: -2%; width: 58%; }
-.es-cat-img.duo img { position: absolute; width: 100%; }
-.es-cat-img.duo img:first-child { translate: 4% -22%; }
-.es-cat-img.duo img:last-child { translate: -4% 22%; }
-.c-black { background: var(--es-black); }
-.c-black .es-cat-txt strong { opacity: 1; background: linear-gradient(90deg, #9ca3af, #4b5563); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.c-black .es-cat-btn { background: var(--es-red); color: #fff; }
-[data-theme='dark'] .c-black { box-shadow: inset 0 0 0 1px #1f2937; }
-.c-yellow { background: linear-gradient(135deg, #fdc62e, #f9a61b); }
-.c-yellow .es-cat-btn { color: #f9a61b; }
-.c-red { background: linear-gradient(135deg, #f42c37, #e01d29); }
-.c-red .es-cat-btn { color: var(--es-red); }
-.c-gray { background: linear-gradient(135deg, #e5e7eb, #cfd3da); color: #fff; }
-.c-gray .es-cat-txt small, .c-gray .es-cat-txt b { color: #6b7280; opacity: 1; }
-.c-gray .es-cat-txt strong { color: #fff; opacity: .9; }
-.c-gray .es-cat-btn { background: var(--es-red); color: #fff; }
-.c-gray .es-cat-img img { transform: none; width: 92%; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .22)); }
-[dir='rtl'] .c-gray .es-cat-img img { transform: none; }
-.c-gray:hover .es-cat-img img, [dir='rtl'] .c-gray:hover .es-cat-img img { transform: scale(1.05); }
-.c-green { background: linear-gradient(135deg, #2dcc6f, #1fb35c); }
-.c-green .es-cat-btn { color: #1fb35c; }
-.c-blue { background: linear-gradient(135deg, #1376f4, #0f5fd0); }
-.c-blue .es-cat-btn { color: var(--es-blue); }
-.c-yellow .es-cat-img img, .c-green .es-cat-img img { transform: rotate(-8deg); width: 110%; }
-@media (max-width: 1000px) { .es-cats { grid-template-columns: repeat(2, 1fr); gap: 18px; } .es-cat.wide { grid-column: span 2; } }
-@media (max-width: 560px) {
-  .es-cats { grid-template-columns: 1fr; }
-  .es-cat.wide { grid-column: auto; }
-  .es-cat { min-height: 230px; }
-  .es-cat-img, .es-cat.wide .es-cat-img { width: 62%; inset-inline-end: -8%; }
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ═══════════════ المميزات ═══════════════ */
 .es-serv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding-block: 56px; }
@@ -195,7 +190,7 @@ body { background: var(--es-bg); color: var(--es-text); font-family: var(--body)
 /* ═══════════════ البانرات (العرض الأحمر / الأخضر) ═══════════════ */
 .es-banner { position: relative; display: grid; grid-template-columns: 1fr 1.1fr 1fr; align-items: center; gap: 20px; min-height: 270px; padding: 34px clamp(24px, 5vw, 64px); border-radius: 18px; color: #fff; margin-block: 64px; }
 .es-banner.red { background: var(--es-red); }
-.es-banner.green { background: var(--es-green); }
+
 .es-bn-a small { display: block; font-size: 13px; font-weight: 500; }
 .es-bn-a strong { display: block; font-size: clamp(44px, 6vw, 86px); font-weight: 800; line-height: 1; margin: 8px 0 6px; }
 .es-bn-a .es-bn-date { font-size: 13px; opacity: .9; }
@@ -204,8 +199,8 @@ body { background: var(--es-bg); color: var(--es-text); font-family: var(--body)
 .es-banner:hover .es-bn-img img { rotate: -4deg; scale: 1.05; }
 .es-bn-b b { display: block; font-size: clamp(18px, 2vw, 26px); font-weight: 700; margin-bottom: 10px; }
 .es-bn-b p { font-size: 13px; line-height: 1.6; margin-bottom: 16px; max-width: 34ch; }
-.es-banner.green .es-btn.white { color: var(--es-green); }
-.es-banner.green .es-bn-img img { width: 120%; }
+
+
 @media (max-width: 800px) {
   .es-banner { grid-template-columns: 1fr; text-align: center; padding: 30px 22px; margin-block: 40px; gap: 6px; }
   .es-bn-img { min-height: 190px; order: -1; }
@@ -245,16 +240,16 @@ body { background: var(--es-bg); color: var(--es-text); font-family: var(--body)
 @media (max-width: 900px) { .es-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
 
 /* ═══════════════ من جوه الشنطة (زي Recent News) ═══════════════ */
-.es-news { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.es-news-i { display: grid; align-content: start; }
-.es-news-img { overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 9; margin-bottom: 12px; }
-.es-news-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
-.es-news-i:hover .es-news-img img { transform: scale(1.08); }
-.es-news-i small { font-size: 11px; color: var(--es-muted); }
-.es-news-i b { font-size: 17px; font-weight: 700; margin: 2px 0 4px; transition: color .2s; }
-.es-news-i:hover b { color: var(--es-red); }
-.es-news-i p { font-size: 13px; color: var(--es-muted); line-height: 1.6; margin: 0; }
-@media (max-width: 800px) { .es-news { grid-template-columns: 1fr; } }
+
+
+
+
+
+
+
+
+
+
 
 /* ═══════════════ شريط اللوجوهات ═══════════════ */
 .es-brands { background: var(--es-band); padding-block: 26px; margin-top: 50px; }
@@ -289,11 +284,11 @@ body { background: var(--es-bg); color: var(--es-text); font-family: var(--body)
 }
 
 /* إصلاحات: الصور بتاخد ارتفاعها الطبيعي، وكلام البانر فوق الصورة */
-.es-hero-img img, .es-cat-img img, .es-bn-img img { height: auto; }
+.es-hero-img img, .es-bn-img img { height: auto; }
 .es-bn-a, .es-bn-b { position: relative; z-index: 2; }
 .es-bn-img { z-index: 1; }
 .es-bn-img img { width: 112%; }
-.es-banner.green .es-bn-img img { width: 108%; }
+
 @media (min-width: 901px) { .es-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 252px)); justify-content: center; } }
 .es-hero-img:not(.duo) img { width: 135%; }
 body { overflow-x: clip; }
@@ -329,7 +324,7 @@ body { overflow-x: clip; }
 .es-bn-a .es-bn-date { font-size: 15px; }
 .es-bn-img { align-self: stretch; margin-block: -40px; }
 .es-bn-img img { width: 118%; }
-.es-banner.green .es-bn-img img { width: 112%; }
+
 .es-bn-b { display: grid; justify-items: start; }
 .es-bn-b small { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
 .es-bn-b b { font-size: clamp(30px, 3.3vw, 44px); line-height: 1.15; margin-bottom: 12px; }
@@ -344,7 +339,7 @@ body { overflow-x: clip; }
   .es-bn-b { justify-items: center; }
   .es-bn-b p { margin-inline: auto; }
 }
-.es-bn-img img { width: 104%; } .es-banner.green .es-bn-img img { width: 104%; }
+.es-bn-img img { width: 104%; } 
 
 /* لوجو البراند مكان الاسم */
 .esn-logo { display: inline-flex; align-items: center; }
@@ -355,26 +350,26 @@ body { overflow-x: clip; }
 /* الصور ما تتقلبش في العربي عشان الكتابة اللي على المسدس */
 .es-hero-img.duo img:first-child { transform: translate(6%, -26%) rotate(-8deg); }
 .es-hero-img.duo img:last-child { transform: translate(-6%, 22%) rotate(-16deg); }
-.esn-logo img { height: 64px; } .esn-bar { min-height: 80px; } .es-banner.green .es-bn-b b { font-size: clamp(26px, 2.8vw, 36px); }
+.esn-logo img { height: 64px; } .esn-bar { min-height: 80px; } 
 
 /* ═══════════════ فيديو البراند ═══════════════ */
-.es-video { position: relative; overflow: hidden; border-radius: 24px; aspect-ratio: 16 / 9; max-height: 640px; width: 100%; background: #0b1120; isolation: isolate; }
-.es-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.es-video::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 14, 24, .78) 0%, rgba(10, 14, 24, .35) 45%, transparent 70%), linear-gradient(0deg, rgba(10, 14, 24, .55), transparent 40%); }
-[dir='rtl'] .es-video::before { background: linear-gradient(270deg, rgba(10, 14, 24, .78) 0%, rgba(10, 14, 24, .35) 45%, transparent 70%), linear-gradient(0deg, rgba(10, 14, 24, .55), transparent 40%); }
-.es-video-txt { position: absolute; inset-inline-start: clamp(24px, 5vw, 64px); bottom: clamp(28px, 6vw, 72px); max-width: 560px; color: #fff; }
-.es-video-txt p { margin: 0 0 8px; font: 600 14px/1 'Poppins', sans-serif; letter-spacing: .2em; color: #fdc62e; animation: esUp .8s .2s var(--ease) both; }
-.es-video-txt h1 { font-size: clamp(34px, 5vw, 66px); font-weight: 800; line-height: 1.1; margin-bottom: 24px; animation: esUp .8s .35s var(--ease) both; }
+
+
+
+
+
+
+
 .es-video-btns { display: flex; gap: 12px; flex-wrap: wrap; animation: esUp .8s .5s var(--ease) both; }
 .es-btn.ghost { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); backdrop-filter: blur(6px); }
 .es-btn.ghost:hover { background: #fff; color: var(--es-red); }
 .es-video-ctrl { position: absolute; bottom: 20px; inset-inline-end: 20px; display: flex; gap: 8px; }
 .es-video-ctrl button { all: unset; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, .4); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); transition: background .25s; }
 .es-video-ctrl button:hover { background: var(--es-red); }
-.es-video + * { margin-top: 0; }
+
 @media (max-width: 700px) {
-  .es-video { aspect-ratio: 4 / 5; border-radius: 18px; }
-  .es-video-txt { inset-inline: 20px; bottom: 78px; text-align: start; }
+  
+  
   .es-video-ctrl { bottom: 16px; inset-inline-end: 16px; }
 }
 
@@ -394,21 +389,21 @@ body { overflow-x: clip; }
 .hs, [data-theme='dark'] .hs { background: #111827; color: #fff; box-shadow: 0 0 0 0 rgba(244, 44, 55, .7); }
 .hs:hover, .hs.on, [data-theme='dark'] .hs.on { background: var(--es-red); color: #fff; }
 .kit-list li.on::before, [data-theme='dark'] .kit-list li.on::before { background: var(--es-red); border-color: var(--es-red); color: #fff; }
-.es-home .cta-band { background: var(--es-red); color: #fff; }
-[data-theme='dark'] .es-home .cta-band { background: var(--es-red); border: 0; }
-.es-home .cta-band::before { background: radial-gradient(circle, rgba(255, 255, 255, .22), transparent 65%); }
-.es-home .cta-band p { color: rgba(255, 255, 255, .85); }
-.es-home .cta-band .btn-light { color: var(--es-red); }
-.es-home .cta-band .btn-light:hover { color: #fff; }
-.es-home .cta-band .btn-light::before { background: #111827; }
+
+
+
+
+
+
+
 .es-home .spot-ring { border-color: rgba(244, 44, 55, .35); }
 
 /* ═══════════════ الفيديو خلفية للهوم كله ═══════════════ */
-.es-bgv { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #0b1120; }
-.es-bgv video { width: 100%; height: 100%; object-fit: cover; }
+
+
 /* أول شاشة: تغميق خفيف عشان الكلام الأبيض. ومع السكرول طبقة بلون الموقع بتغطي الفيديو تدريجيًا */
-.es-bgv-ov { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 14, 24, .55), rgba(10, 14, 24, .25) 40%, rgba(10, 14, 24, .7)); }
-.es-bgv-ov::after { content: ""; position: absolute; inset: 0; background: var(--es-bg); opacity: calc(var(--k, 0) * .86); }
+
+
 main.page.is-home, .esf, .es-brands { position: relative; z-index: 1; }
 main.page.is-home { animation: none; }
 .esf { background: var(--es-bg); }
@@ -471,14 +466,14 @@ main.page.is-home { animation: none; }
 [data-theme='dark'] .gal-item.is-cut { background: linear-gradient(145deg, #273244, #1a2232); }
 .gal-item.is-cut img { width: 78%; height: 78%; object-fit: contain; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .3)); }
 .gal-item { border-radius: 14px; }
-.es-news-img.is-cut { background: linear-gradient(145deg, #eef0f3, #d6dae1); display: grid; place-items: center; }
-[data-theme='dark'] .es-news-img.is-cut { background: linear-gradient(145deg, #273244, #1a2232); }
-.es-news-img.is-cut img { width: 70%; height: 82%; object-fit: contain; }
+
+
+
 .gal .gal-item.is-cut img { width: 80%; height: 80%; max-width: 80%; object-fit: contain; }
 .gal .gal-item.is-white { background: #fff; } .gal .gal-item.is-white img { object-fit: contain; }
 
 /* ═══════════════ الفيديو في أول سكشن بس ═══════════════ */
-.es-bgv { display: none; }
+
 main.page.is-home { position: static; z-index: auto; }
 .es-intro { position: relative; isolation: isolate; overflow: hidden; margin-top: -80px; min-height: 100svh; padding-top: 80px; background: #0b1120; }
 .es-intro > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
@@ -517,11 +512,11 @@ main.page.is-home { position: static; z-index: auto; }
 .es-rail::-webkit-scrollbar { display: none; }
 .es-rail .es-card { flex: 0 0 clamp(220px, 22vw, 262px); scroll-snap-align: start; }
 .es-rail .empty { width: 100%; text-align: center; color: var(--es-muted); }
-.es-rail-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
-.es-rail-nav button { all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--es-text); box-shadow: inset 0 0 0 1px var(--es-line); transition: .25s; }
-.es-rail-nav button:hover { background: var(--es-red); color: #fff; box-shadow: none; }
-[dir='rtl'] .es-rail-nav .ic { transform: scaleX(-1); }
-[dir='rtl'] .es-rail-nav .flip-x { transform: none; }
+
+
+
+
+
 
 /* ═══════════════ زوم أوت مع السكرول (data-zoom) ═══════════════ */
 [data-zoom] { --zp: 1; }
@@ -529,20 +524,20 @@ main.page.is-home { position: static; z-index: auto; }
 .kit-img[data-zoom] { overflow: hidden; }
 .kit-img[data-zoom] img { scale: calc(1.5 - var(--zp) * .5); transform-origin: 50% 40%; }
 .spot-art[data-zoom] { scale: calc(1.3 - var(--zp) * .3); }
-.es-news-img[data-zoom] img { scale: calc(1.35 - var(--zp) * .35); }
+
 @media (prefers-reduced-motion: reduce) { [data-zoom], [data-zoom] img { scale: 1 !important; } }
 
 /* اللوجو: من غير الإطار الأحمر لما يتداس عليه بالماوس */
 .esn-logo:focus:not(:focus-visible) { outline: none; }
 /* صورة البانر تتظبط جوه العمود من غير ما تغطي الكلام */
-.es-bn-img img, .es-banner.green .es-bn-img img { width: 112%; height: 112%; max-width: none; object-fit: contain; }
-.es-banner.green .es-bn-img img { width: 100%; }
+.es-bn-img img{ width: 112%; height: 112%; max-width: none; object-fit: contain; }
+
 .kit-img[data-zoom] img { scale: 1; }
 .kit-zoom { position: relative; scale: calc(1.5 - var(--zp, 1) * .5); transform-origin: 50% 45%; }
 @media (prefers-reduced-motion: reduce) { .kit-zoom { scale: 1 !important; } }
 @media (max-width: 900px) {
   .es-bn-img { min-height: 250px; margin-block: -70px 6px; }
-  .es-bn-img img, .es-banner.green .es-bn-img img { width: 92%; height: 100%; }
+  .es-bn-img img{ width: 92%; height: 100%; }
 }
 
 
@@ -692,11 +687,11 @@ main.page.is-home { position: static; z-index: auto; }
 .bw-list em { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--es-line); color: transparent; flex: none; transition: .2s; }
 .bw-list label.on em { background: var(--es-red); box-shadow: none; color: #fff; }
 .bw .es-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
-.bw-kit { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--es-soft); transition: .2s; }
-.bw-kit:hover { background: rgba(244, 44, 55, .08); }
-.bw-kit img { width: 54px; height: 46px; object-fit: contain; }
-.bw-kit span { flex: 1; font-size: 14px; font-weight: 600; display: grid; }
-.bw-kit b { color: var(--es-red); font-size: 15px; }
+
+
+
+
+
 .sbar { position: fixed; z-index: 58; inset-inline: 0; bottom: 0; background: var(--es-bg); box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, .35); border-top: 1px solid var(--es-line); translate: 0 110%; transition: translate .4s var(--ease); }
 .sbar.on { translate: 0 0; }
 .sbar-in { display: flex; align-items: center; gap: 14px; min-height: 72px; }
@@ -765,8 +760,8 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 .pc-quick, [data-theme='dark'] .pc-quick { background: var(--es-red); color: #fff; border-radius: 999px; }
 .pc-quick:hover, [data-theme='dark'] .pc-quick:hover { background: #c81e28; color: #fff; }
 /* البانر الأخضر: أغمق شوية عشان الكلام الأبيض يتقري */
-.es-banner.green { background: linear-gradient(135deg, #16a34a, #15803d); }
-.es-banner.green .es-btn.white { color: #15803d; }
+
+
 .es-card-price del { color: #6b7280; }
 /* صفحة المنتج: الصورة بحجم معقول */
 .pg { grid-template-columns: 76px 1fr; }
@@ -795,25 +790,25 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 @media (max-width: 700px) { .es-home .story-img { width: 90vw; } .es-home .story-pin { padding-top: 84px; } }
 
 /* ═══════════════ «محتاج مساعدة تختار؟» — العنوان على جنب والفورم جنبه ═══════════════ */
-.es-home .cta-band.cta-form { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(24px, 4vw, 56px); align-items: center; text-align: start; padding: clamp(28px, 4vw, 56px); }
-.cta-copy h2 { font-size: clamp(28px, 3.4vw, 46px); font-weight: 800; line-height: 1.15; }
-.cta-copy p { margin: 10px 0 20px; max-width: 34ch; }
-.cta-f { position: relative; z-index: 1; display: grid; gap: 12px; padding: clamp(18px, 2.4vw, 26px); border-radius: 20px; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); backdrop-filter: blur(6px); }
-.cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.cta-f label { display: grid; gap: 6px; }
-.cta-f label span { font-size: 13px; font-weight: 600; color: #fff; }
-.cta-f input, .cta-f textarea { width: 100%; box-sizing: border-box; border: 0; border-radius: 12px; padding: 12px 14px; font: 500 15px var(--body); color: #111827; background: #fff; outline: none; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); transition: box-shadow .2s; resize: vertical; }
-.cta-f input::placeholder, .cta-f textarea::placeholder { color: #9ca3af; }
-.cta-f input:focus, .cta-f textarea:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, .55); }
-.cta-f .es-btn { justify-self: start; min-height: 46px; padding: 0 30px; font-size: 15px; }
-.cta-f .es-btn:disabled { opacity: .7; cursor: wait; }
-.cta-msg { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
-.cta-msg.good { background: #ecfdf5; color: #065f46; }
-.cta-msg.bad { background: #fff1f2; color: #9f1239; }
-[data-theme='dark'] .cta-f input, [data-theme='dark'] .cta-f textarea { background: #fff; color: #111827; }
-@media (max-width: 860px) { .es-home .cta-band.cta-form { grid-template-columns: 1fr; } .cta-row { grid-template-columns: 1fr; } .cta-copy p { margin-bottom: 8px; } }
-.es-home .cta-band .cta-msg.good { color: #065f46; }
-.es-home .cta-band .cta-msg.bad { color: #9f1239; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ═══════════════ فورم «محتاج مساعدة تختار؟» — تصميم جديد ═══════════════ */
 .hf-sec { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding-bottom: clamp(48px, 6vw, 88px); }
@@ -894,3 +889,7 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 .dr-hero .dr-txt h1 { margin: 0; font-size: clamp(36px, 6vw, 84px); font-weight: 800; line-height: 1.1; }
 @media (hover: none) { .dr-txt p { display: none; } }
 @media (max-width: 700px) { .dr-items figure { scale: 1.8; } .dr-items figcaption { font-size: 8px; } }
+
+/* مكان فاضي لحد ما الهيدر أو الصفحة تتحمّل (من غير ما الصفحة تتنطّط) */
+.hx-wait { height: calc(100svh - 80px); background: #0b1120; }
+.page-wait { min-height: 70vh; }
