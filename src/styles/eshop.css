@@ -769,7 +769,12 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 .pg-main > img { width: 88%; height: 80%; }
 .pg-thumbs button { aspect-ratio: 1 / 1; border-radius: 12px; background: #f0f0f0; }
 [data-theme='dark'] .pg-thumbs button.on, .pg-thumbs button.on { border-color: var(--es-red); }
-@media (max-width: 900px) { .pg-main { max-height: none; } }
+@media (max-width: 900px) {
+  /* موبايل: الصورة الكبيرة فوق بعرض الشاشة، والصور الصغيرة تحتها في صف */
+  .pg { grid-template-columns: minmax(0, 1fr); }
+  .pg-main { max-height: none; width: 100%; }
+  .pg-thumbs { grid-auto-flow: column; grid-auto-columns: 70px; grid-template-columns: none; order: 2; }
+}
 /* «اشتري معاه»: الطقم الكامل أول اختيار */
 .bw-list label.is-kit { padding: 10px 12px; background: var(--es-soft); }
 .bw-list label.is-kit img { width: 64px; height: 56px; }
@@ -900,3 +905,7 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 .done-warn { margin: 14px 0 4px; padding: 14px 16px; border-radius: 12px; background: #fef2f2; color: #991b1b; display: grid; gap: 10px; justify-items: center; }
 [data-theme='dark'] .done-warn { background: #3b1219; color: #fecaca; }
 .done-warn p { margin: 0; }
+/* الصور الطويلة (زي زجاجة الزيت) ما تمدّش الكارت — الصورة بتتحط جوه المربع بالظبط */
+.pg-main > img:not(.photo) { position: absolute; inset: 9% 10%; width: 80%; height: 82%; object-fit: contain; }
+.pg-thumbs button { position: relative; overflow: hidden; min-height: 0; }
+.pg-thumbs img:not(.photo) { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; }

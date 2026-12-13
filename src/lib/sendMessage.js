@@ -1,40 +1,98 @@
-// إرسال الفورمز على الإيميل — فورم «محتاج مساعدة تختار؟» وصفحة «تواصل معانا» وإتمام الطلب
-// الترتيب:
-//   1) Google Apps Script (VITE_GOOGLE_SCRIPT): مجاني من جوجل، بيبعت الإيميل من Gmail بتاعك
-//      وبيسجّل كل طلب ورسالة في Google Sheet — الشرح في google-apps-script/README.md
-//   2) لو جوجل فشل أو مش متظبط: FormSubmit (VITE_FORM_EMAIL) أو Web3Forms (VITE_FORM_KEY) أو VITE_FORM_ENDPOINT
+// إرسال الطلبات والرسايل — فورم «محتاج مساعدة تختار؟» وصفحة «تواصل معانا» وإتمام الطلب
+// كل طلب أو رسالة بيروح لحاجتين مع بعض:
+//   1) Google Form (VITE_GFORM): بيتسجّل سطر في Google Sheet + جوجل بيبعت إيميل «رد جديد» — مجاني ومن غير حد
+//   2) إيميل فيه التفاصيل كاملة: EmailJS (أول 200 في الشهر مجانًا)
+//      ولو EmailJS خلص رصيده أو فشل ← FormSubmit (VITE_FORM_EMAIL) احتياطي
+// لو الإيميل فشل، الطلب مش بيضيع لأنه متسجّل في الشيت.
 import { CONFIG } from './config'
 import { sb, sbReady, waLink } from './store'
 
+const emailjsReady = () => !!(CONFIG.EMAILJS_SERVICE && CONFIG.EMAILJS_TEMPLATE && CONFIG.EMAILJS_KEY)
 const otherReady = () => !!(CONFIG.FORM_KEY || CONFIG.FORM_EMAIL || CONFIG.FORM_ENDPOINT)
-export const emailReady = () => !!CONFIG.GOOGLE_SCRIPT || otherReady()
+const gform = parseGForm(CONFIG.GFORM)
+export const emailReady = () => !!gform || emailjsReady() || otherReady()
 
-// type: 'order' | 'message' — fields: { 'الاسم': '…' } بيظهروا في الإيميل كجدول وفي الشيت كأعمدة
+// type: 'order' | 'message' — fields: { 'الاسم': '…' } بيظهروا في الإيميل كجدول
 export async function sendEmail(args, tries = 2) {
-  try { return await sendEmailOnce(args) }
-  catch (e) { if (tries > 1) { await new Promise((r) => setTimeout(r, 1500)); return sendEmail(args, tries - 1) } throw e }
+  const sheet = gform ? toGForm(args).then(() => true, (e) => { console.warn('[MT] google form failed:', e.message); return false }) : Promise.resolve(false)
+  const mail = (async () => {
+    for (let i = 0; i < tries; i++) {
+      try { return await sendMailOnce(args) }
+      catch (e) { console.warn('[MT] email failed:', e.message); if (i < tries - 1) await new Promise((r) => setTimeout(r, 1500)) }
+    }
+    return false
+  })()
+  const [inSheet, mailed] = await Promise.all([sheet, mail])
+  if (!inSheet && !mailed) throw new Error('not delivered')
+  return true
 }
 
-async function sendEmailOnce(args) {
-  if (CONFIG.GOOGLE_SCRIPT) {
-    try { return await viaGoogle(args) }
-    catch (e) { console.warn('[MT] google script failed:', e.message); if (!otherReady()) throw e }
+async function sendMailOnce(args) {
+  if (emailjsReady()) {
+    try { return await viaEmailJS(args) }
+    catch (e) { console.warn('[MT] emailjs failed (ممكن الـ 200 بتوع الشهر خلصوا):', e.message); if (!otherReady()) throw e }
   }
   if (otherReady()) return viaService(args)
   return false
 }
 
-async function viaGoogle({ type = 'message', subject, fields, replyTo = '' }) {
-  // text/plain عشان المتصفح ما يعملش طلب CORS إضافي — جوجل بيقراه JSON عادي
-  const res = await fetch(CONFIG.GOOGLE_SCRIPT, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type, subject, fields, replyTo }) })
-  if (!res.ok) throw new Error(`google ${res.status}`)
-  const j = await res.json().catch(() => null)
-  if (!j || j.ok !== true) throw new Error(j?.error || 'google failed')
+// ─── Google Form ───
+// VITE_GFORM = اللينك اللي بيطلع من «Get pre-filled link» بعد ما تكتبي في كل خانة اسمها الإنجليزي:
+// type, order, name, phone, address, products, total, message
+function parseGForm(link) {
+  try {
+    if (!link) return null
+    const u = new URL(link)
+    const map = {}
+    for (const [k, v] of u.searchParams) if (k.startsWith('entry.')) map[v.trim().toLowerCase()] = k
+    if (!Object.keys(map).length) return null
+    return { action: u.origin + u.pathname.replace(/\/(viewform|edit)$/, '/formResponse'), map }
+  } catch { return null }
+}
+async function toGForm({ type = 'message', fields }) {
+  const f = fields
+  const val = {
+    type: type === 'order' ? 'طلب' : 'رسالة',
+    order: f['رقم الطلب'] || '',
+    name: f['الاسم'] || '',
+    phone: f['الموبايل'] || '',
+    address: [f['المحافظة'], f['المدينة / المنطقة'], f['العنوان'], f['ملاحظات'] && `ملاحظات: ${f['ملاحظات']}`].filter(Boolean).join(' — '),
+    products: [f['المنتجات'], f['الشحن'] && `الشحن: ${f['الشحن']}`].filter(Boolean).join('\n'),
+    total: f['الإجمالي'] || '',
+    message: [f['الرسالة'], f['الإيميل'] && `الإيميل: ${f['الإيميل']}`, f['من صفحة'] && `من: ${f['من صفحة']}`].filter(Boolean).join('\n'),
+  }
+  const body = new URLSearchParams()
+  for (const [slot, entry] of Object.entries(gform.map)) if (val[slot] != null) body.append(entry, val[slot])
+  // جوجل مش بيسمح بقراية الرد (no-cors)، فلو الطلب وصل لجوجل من غير خطأ شبكة بنعتبره اتسجل
+  await fetch(gform.action, { method: 'POST', mode: 'no-cors', keepalive: true, body })
+}
+
+// ─── EmailJS ───
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
+const htmlTable = (fields, title) => `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;color:#111827"><h2 style="margin:0 0 12px;color:#f42c37">${esc(title)}</h2><table style="border-collapse:collapse">${
+  Object.entries(fields).map(([k, v]) => `<tr><th style="text-align:right;padding:8px 12px;background:#f3f4f6;border:1px solid #e5e7eb;white-space:nowrap">${esc(k)}</th><td style="padding:8px 12px;border:1px solid #e5e7eb">${esc(v)}</td></tr>`).join('')}</table></div>`
+async function viaEmailJS({ type = 'message', subject, fields, replyTo = '' }) {
+  const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      service_id: CONFIG.EMAILJS_SERVICE, template_id: CONFIG.EMAILJS_TEMPLATE, user_id: CONFIG.EMAILJS_KEY,
+      template_params: {
+        subject, html: htmlTable(fields, type === 'order' ? 'طلب جديد من الموقع' : 'رسالة جديدة من الموقع'),
+        text: Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n'),
+        name: fields['الاسم'] || '', phone: fields['الموبايل'] || '', reply_to: replyTo,
+      },
+    }),
+  })
+  if (!res.ok) throw new Error(`emailjs ${res.status} ${await res.text().catch(() => '')}`)
   return true
 }
 
+// FormSubmit بيرجّع خطأ 500 لو أسماء الخانات عربي — فبنبعتها بأسماء إنجليزي (القيم نفسها عربي عادي)
+const EN = { 'رقم الطلب': 'Order number', 'المنتجات': 'Products', 'الشحن': 'Shipping', 'الإجمالي': 'Total', 'الاسم': 'Name', 'الموبايل': 'Phone', 'الإيميل': 'Email',
+  'المحافظة': 'Governorate', 'المدينة / المنطقة': 'City', 'العنوان': 'Address', 'ملاحظات': 'Notes', 'طريقة الدفع': 'Payment', 'الرسالة': 'Message', 'من صفحة': 'Page' }
 async function viaService({ subject, fields, replyTo = '' }) {
-  const body = { ...fields }
+  const body = {}
+  for (const [k, v] of Object.entries(fields)) body[EN[k] || k.replace(/[^\w ]/g, '').trim() || 'Field'] = v
   let url
   if (CONFIG.FORM_KEY) {
     url = 'https://api.web3forms.com/submit'
