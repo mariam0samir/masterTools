@@ -33,10 +33,15 @@ export default function Checkout() {
     setBusy(true)
     try {
       let num = ''
+      let saved = false
       if (sbReady()) {
-        // الأسعار بتتحسب في قاعدة البيانات (create_order) — مش من المتصفح
-        const r = await sb('/rest/v1/rpc/create_order', { method: 'POST', body: { payload: { ...f, phone, lang, items: items.map((i) => ({ id: i.id, qty: i.qty })) } } })
-        num = String(r?.order_number ?? r ?? '')
+        // الأسعار بتتحسب في قاعدة البيانات (create_order) — مش من المتصفح.
+        // لو قاعدة البيانات فشلت لأي سبب، الطلب بيكمّل على الإيميل وما يقفش.
+        try {
+          const r = await sb('/rest/v1/rpc/create_order', { method: 'POST', body: { payload: { ...f, phone, lang, items: items.map((i) => ({ id: i.slug || i.id, qty: i.qty })) } } })
+          num = String(r?.order_number ?? '')
+          saved = !!num
+        } catch (ex) { console.error('[MT] create_order failed:', ex.message) }
       }
       // رقم طلب مؤقت لو قاعدة البيانات لسه مش متوصلة
       if (!num) { const d = new Date(); num = `MT-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}` }
@@ -55,14 +60,14 @@ export default function Checkout() {
         },
       }
       const wa = text()
-      if (!sbReady() && !emailReady()) {
+      if (!saved && !emailReady()) {
         if (CONFIG.WHATSAPP) window.open(waLink(wa), '_blank')
         else throw new Error('no backend')
       }
       // صفحة «شكرًا» بتظهر على طول، والإيميل بيتبعت في الخلفية.
       // لو الإيميل فشل (ومفيش قاعدة بيانات) بيظهر زرار يبعت الطلب على واتساب عشان ما يضيعش.
       if (emailReady()) {
-        sendEmail(mail).catch((ex) => { console.error('[MT] order email failed:', ex.message); if (!sbReady()) setDone((d) => d && { ...d, failed: true }) })
+        sendEmail(mail).catch((ex) => { console.error('[MT] order email failed:', ex.message); if (!saved) setDone((d) => d && { ...d, failed: true }) })
       }
       clear(); try { sessionStorage.removeItem('mt-co') } catch {}
       setDone({ num, phone, wa }); scrollTo(0, 0)

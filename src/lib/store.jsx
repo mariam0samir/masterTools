@@ -46,6 +46,21 @@ export function CartProvider({ children }) {
   const [open, setOpen] = useState(false)
   const [bump, setBump] = useState(0)
   useEffect(() => { try { localStorage.setItem('mt-cart', JSON.stringify(items)) } catch {} }, [items])
+  // السلة بتتحدّث بأحدث سعر واسم وصورة من المنتجات (لو السعر اتغيّر بعد ما العميل حط المنتج في السلة)
+  const products = useContext(ContentCtx).products
+  useEffect(() => {
+    setItems((list) => {
+      let changed = false
+      const next = list.map((i) => {
+        const p = products.find((x) => x.slug === i.slug) || products.find((x) => x.id === i.id)
+        if (!p) return i
+        const n = { ...i, id: p.id, slug: p.slug, price: p.price, name_ar: p.name_ar, name_en: p.name_en, image: p.images?.[0] || i.image }
+        if (n.id !== i.id || n.price !== i.price || n.name_ar !== i.name_ar || n.image !== i.image) changed = true
+        return n
+      })
+      return changed ? next : list
+    })
+  }, [products])
   useEffect(() => { try { localStorage.setItem('mt-wish', JSON.stringify(wish)) } catch {} }, [wish])
   const value = useMemo(() => ({
     items, wish, open, setOpen, bump,
