@@ -5,14 +5,14 @@ import { useLang } from '../lib/i18n'
 import { useTheme } from '../lib/theme'
 import { useCart, useProducts } from '../lib/store'
 import { Icon, Price } from './ui'
-import { searchProducts, norm } from '../lib/search'
+import { searchProducts, tooShort } from '../lib/search'
 
 function NavSearch({ onDone }) {
   const { t, tx } = useLang()
   const products = useProducts()
   const [q, setQ] = useState('')
   const nav = useNavigate()
-  const ready = norm(q).length >= 2
+  const ready = !tooShort(q)
   const all = useMemo(() => (ready ? searchProducts(products, q, t) : []), [q, products, ready, t])
   const res = all.slice(0, 5)
   const go = (e) => { e.preventDefault(); if (q.trim()) { nav(`/shop?q=${encodeURIComponent(q.trim())}`); onDone() } }

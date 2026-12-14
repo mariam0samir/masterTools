@@ -12,7 +12,9 @@ export function norm(s = '') {
     .trim()
 }
 // «المسدس» = «مسدس»، «والزيت» = «زيت»
-const stem = (w) => w.replace(/^(وال|بال|فال|لل|ال)(?=..)/, '')
+const stem = (w) => w.replace(/^(وال|بال|فال|لل|ال)(?=.)/, '')
+// الكلام اللي اتكتب لسه مش كفاية للبحث (زي «ال» لوحدها)؟
+export const tooShort = (q) => norm(q).split(' ').filter(Boolean).map(stem).filter((w) => w && !/^(وال|بال|فال|لل|ال)$/.test(w)).join('').length < 2
 
 // كلمات بنفس المعنى — أي كلمة في المجموعة بتلاقي الباقي
 const SYN = [
@@ -49,13 +51,14 @@ function wordHit(token, words) {
 
 // t = دالة الترجمة عشان اسم القسم يدخل في البحث
 export function searchProducts(products, query, t = (k) => k) {
-  const tokens = norm(query).split(' ').filter(Boolean).map(stem)
+  const tokens = norm(query).split(' ').filter(Boolean).map(stem).filter((w) => w && !/^(وال|بال|فال|لل|ال)$/.test(w))
   if (!tokens.length) return products
   const scored = []
   for (const p of products) {
-    const name = norm(`${p.name_ar} ${p.name_en}`).split(' ').map(stem)
-    const rest = norm([p.desc_ar, p.desc_en, p.slug.replace(/-/g, ' '), t(`cat.${p.category}`), p.category,
-      ...(p.specs || []).flatMap((s) => [s.v_ar, s.v_en])].join(' ')).split(' ').map(stem)
+    const both = (txt) => norm(txt).split(' ').flatMap((w) => { const s = stem(w); return s === w ? [w] : [w, s] })
+    const name = both(`${p.name_ar} ${p.name_en}`)
+    const rest = both([p.desc_ar, p.desc_en, p.slug.replace(/-/g, ' '), t(`cat.${p.category}`), p.category,
+      ...(p.specs || []).flatMap((s) => [s.v_ar, s.v_en])].join(' '))
     let score = 0, ok = true
     for (const tok of tokens) {
       let best = 0
