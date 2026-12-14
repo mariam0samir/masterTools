@@ -113,6 +113,7 @@ export const FALLBACK_SETTINGS = {
   contact: { whatsapp: '', email: '', address_ar: '', address_en: '', hours_ar: '', hours_en: '', facebook: '', instagram: '', tiktok: '', youtube: '', maps: '' },
   // الصفحة الرئيسية (لوحة التحكم ← الصفحة الرئيسية)
   home: { hero: '', video_url: '', poster_url: '', hidden: [], order: [], picks: {} },
+  // حيطة العروض: لو ما اتظبطتش منتجات من لوحة التحكم بيظهر دول
   deals: { active: true, items: [] },
   // النصوص اللي اتغيّرت من لوحة التحكم ← النصوص: { ar: { key: 'نص' }, en: {...} }
   texts: { ar: {}, en: {} },
@@ -126,3 +127,10 @@ export const GOVERNORATES = [
   ['أسوان', 'Aswan'], ['البحر الأحمر', 'Red Sea'], ['الوادي الجديد', 'New Valley'], ['مطروح', 'Matrouh'],
   ['شمال سيناء', 'North Sinai'], ['جنوب سيناء', 'South Sinai'],
 ];
+
+// عروض «حيطة العروض» الأساسية (لما مفيش منتجات متختارة من لوحة التحكم)
+export const DEFAULT_DEALS = [
+  { slug: 'complete-kit-case' },
+  { slug: 'fastening-tool-yellow', label_ar: 'معاه شنطة ونظارة و١٠ مسامير', label_en: 'Case, glasses & 10 nails' },
+  { slug: 'fastening-tool-orange', label_ar: 'الأوفر سعرًا', label_en: 'Best price' },
+]

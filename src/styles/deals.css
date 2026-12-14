@@ -83,3 +83,37 @@
   .dl-hang img { max-height: 120px; }
   .dl-prices strong { font-size: 24px; }
 }
+
+/* ═══════ السلم الكهربائي ═══════ */
+.esc { position: relative; height: 600px; overflow: hidden; border-radius: 6px; }
+.esc-rail { position: absolute; transform-origin: 0 0; z-index: 1; pointer-events: none; }
+.esc-glass { position: absolute; inset-inline: 0; bottom: 0; height: 150px; background: linear-gradient(rgba(220, 235, 245, .18), rgba(220, 235, 245, .32)); border-top: 1px solid rgba(255, 255, 255, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.esc-hand { position: absolute; inset-inline: 0; bottom: 146px; height: 12px; border-radius: 6px; background: linear-gradient(#3a3d43, #111317 60%, #2a2d33); box-shadow: 0 4px 8px rgba(0, 0, 0, .35); }
+.esc-steps { position: absolute; inset-inline: 0; top: 0; height: 20px; background-color: #aab1ba;
+  background-image: repeating-linear-gradient(90deg, #5d636c 0 3px, #c9cfd6 3px 6px, #aab1ba 6px 28px), linear-gradient(#e5e7eb, #9aa1ab);
+  background-blend-mode: multiply; box-shadow: 0 -2px 0 #e5e7eb inset; animation: escSteps var(--stepT, .6s) linear infinite; }
+.esc-skirt { position: absolute; inset-inline: 0; top: 20px; height: 90px; background: linear-gradient(#3b3f46, #23262b); box-shadow: inset 0 3px 0 #6b7280; }
+.esc-skirt::after { content: ''; position: absolute; inset: 14px 0 auto; height: 6px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .1) 0 40px, transparent 40px 80px); }
+@keyframes escSteps { to { background-position: -28px 0, 0 0; } }
+
+.esc-lane { list-style: none; margin: 0; padding: 0; }
+.esc-car { position: absolute; z-index: 2; transform: translateY(-100%); animation: escRide var(--T, 24s) linear infinite; }
+.esc-car .dl-tag { width: 100%; margin: 0; left: auto; translate: none; justify-self: auto; transform-origin: 50% 100%; rotate: 0deg; padding-top: 30px; }
+.esc-car .dl-hole { display: none; }
+@keyframes escRide { 0% { translate: 0 0; opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { translate: var(--dx) var(--dy); opacity: 0; } }
+.esc.stop :is(.esc-car, .esc-steps) { animation-play-state: paused; }
+.esc-car:hover { z-index: 5; }
+.esc-car:hover .dl-tag { translate: 0 -6px; }
+.dl-timg { display: grid; place-items: center; width: 100%; height: 110px; }
+.dl-timg img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .2)); }
+.dl-label { max-width: 100%; text-align: center; line-height: 1.35; }
+.esc-btn { position: absolute; z-index: 6; top: 12px; inset-inline-start: 12px; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(17, 19, 23, .82); color: #fff; font: 600 13px var(--body, inherit); cursor: pointer; }
+.esc-btn:hover { background: #f42c37; }
+@media (max-width: 560px) {
+  .esc { height: 540px; }
+  .esc-car .dl-tag { padding: 26px 10px 12px; gap: 5px; }
+  .esc-car .dl-name { font-size: 13.5px; }
+  .esc-car .dl-prices strong { font-size: 21px; }
+  .dl-timg { height: 84px; }
+  .esc-glass { height: 120px; } .esc-hand { bottom: 116px; }
+}

@@ -95,7 +95,7 @@ export function DealsEditor({ deals, setDeals, products, api, msg, reloadProduct
         {F('sub_ar', 'سطر تحت العنوان (عربي)', 'كل تيكيت عليه السعر قبل وبعد، والفرق اللي هتوفّره.')}{F('sub_en', 'سطر تحت العنوان (إنجليزي)', '', true)}
       </div>
       <h3 style={{ marginTop: 8 }}>المنتجات اللي عليها عرض ({items.length.toLocaleString('ar-EG')})</h3>
-      {!items.length && <p className="muted small">مفيش منتجات مختارة، فالسكشن بيعرض تلقائي أي منتج سعره قبل الخصم أعلى من سعره. ولو مفيش ولا منتج عليه خصم، السكشن مش بيظهر.</p>}
+      {!items.length && <p className="muted small">مفيش منتجات مختارة، فالسكشن بيعرض العروض الأساسية (الطقم الكامل، والمسدس الأصفر، والبرتقالي) + أي منتج عليه خصم. أول ما تضيفي منتج هنا، اللي هنا بس هو اللي بيظهر.</p>}
       <div className="a-deals">{items.map((x, i) => {
         const p = products.find((y) => y.slug === x.slug)
         const on = p && p.old_price > p.price
