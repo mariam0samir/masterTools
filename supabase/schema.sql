@@ -120,6 +120,11 @@ create policy "read active products" on public.products for select using (active
 drop policy if exists "admin products" on public.products;
 create policy "admin products" on public.products for all using (public.is_admin()) with check (public.is_admin());
 
+-- لو create_order فشل لأي سبب، الموقع بيسجّل الطلب مباشرة في جدول الطلبات (وعليه «راجعيه»)
+drop policy if exists "anyone can place order" on public.orders;
+create policy "anyone can place order" on public.orders for insert to anon, authenticated
+  with check (status = 'new' and needs_review = true);
+grant insert on public.orders to anon, authenticated;
 drop policy if exists "admin orders" on public.orders;
 create policy "admin orders" on public.orders for all using (public.is_admin()) with check (public.is_admin());
 

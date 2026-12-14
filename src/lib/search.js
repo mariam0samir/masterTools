@@ -55,11 +55,20 @@ export function searchProducts(products, query, t = (k) => k) {
   const tokens = norm(query).split(' ').filter(Boolean).map(stem)
   if (!tokens.length) return products
   const scored = []
+  // حرف أو حرفين: بيدوّر في أسماء المنتجات بس، على الكلمات اللي بتبدأ بيه (من غير «ال»)
+  const oneChar = tokens.join('').length <= 2
   for (const p of products) {
     const both = (txt) => norm(txt).split(' ').flatMap((w) => { const s = stem(w); return s === w ? [w] : [w, s] })
     const name = both(`${p.name_ar} ${p.name_en}`)
     const rest = both([p.desc_ar, p.desc_en, p.slug.replace(/-/g, ' '), t(`cat.${p.category}`), p.category,
       ...(p.specs || []).flatMap((s) => [s.v_ar, s.v_en])].join(' '))
+    if (oneChar) {
+      const t1 = tokens.join('')
+      const words = norm(`${p.name_ar} ${p.name_en}`).split(' ').map(stem)
+      const at = words.findIndex((w) => w.startsWith(t1))
+      if (at >= 0) scored.push([10 - at, p])
+      continue
+    }
     let score = 0, ok = true
     for (const tok of tokens) {
       let best = 0
@@ -69,5 +78,7 @@ export function searchProducts(products, query, t = (k) => k) {
     }
     if (ok) scored.push([score, p])
   }
-  return scored.sort((a, b) => b[0] - a[0] || (a[1].sort ?? 99) - (b[1].sort ?? 99)).map((x) => x[1])
+  // لو فيه منتجات الكلمة في اسمها، منعرضش اللي الكلمة جاية في وصفها بس (عشان النتايج تبقى دقيقة)
+  const best = Math.max(0, ...scored.map((x) => x[0]))
+  return scored.filter((x) => x[0] >= best * 0.5).sort((a, b) => b[0] - a[0] || (a[1].sort ?? 99) - (b[1].sort ?? 99)).map((x) => x[1])
 }

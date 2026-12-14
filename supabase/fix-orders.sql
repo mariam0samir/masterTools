@@ -45,3 +45,9 @@ begin
   return jsonb_build_object('order_number', num, 'total', sub + ship);
 end $$;
 grant execute on function public.create_order(jsonb) to anon, authenticated;
+
+-- لو create_order فشل لأي سبب، الموقع بيسجّل الطلب مباشرة في جدول الطلبات (وعليه «راجعيه»)
+drop policy if exists "anyone can place order" on public.orders;
+create policy "anyone can place order" on public.orders for insert to anon, authenticated
+  with check (status = 'new' and needs_review = true);
+grant insert on public.orders to anon, authenticated;

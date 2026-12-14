@@ -86,7 +86,7 @@ function Orders({ api, msg }) {
     <>
     {backup.length > 0 && (
       <div style={{ ...card, marginBottom: '1rem', borderInlineStart: '4px solid #f59e0b', display: 'grid', gap: '.8rem' }}>
-        <H2>طلبات اتسجلت احتياطي ({backup.length}) — وصلت بس محتاجة تتنقل للطلبات بإيدك</H2>
+        <H2>طلبات وصلت كرسالة ({backup.length})</H2>
         {backup.map((m) => (
           <div key={m.id} style={{ borderTop: '1px solid var(--line)', paddingTop: '.8rem' }}>
             <b>{m.name} — <a href={`tel:${m.phone}`}>{m.phone}</a></b> <span className="muted">{new Date(m.created_at).toLocaleString('ar-EG')}</span>
