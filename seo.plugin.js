@@ -18,7 +18,8 @@ export default function seo(env = {}) {
       root = c.root
       outDir = resolve(c.root, c.build.outDir)
     },
-    transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE),
+    // order: 'pre' = قبل ما Vite يقرا الروابط اللي في الصفحة
+    transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('__SITE_URL__', SITE) },
     async closeBundle() {
       if (!SITE) return
       try {
