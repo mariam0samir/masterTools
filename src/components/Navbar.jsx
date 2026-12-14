@@ -5,23 +5,27 @@ import { useLang } from '../lib/i18n'
 import { useTheme } from '../lib/theme'
 import { useCart, useProducts } from '../lib/store'
 import { Icon, Price } from './ui'
+import { searchProducts, norm } from '../lib/search'
 
 function NavSearch({ onDone }) {
   const { t, tx } = useLang()
   const products = useProducts()
   const [q, setQ] = useState('')
   const nav = useNavigate()
-  const res = useMemo(() => {
-    const s = q.trim().toLowerCase(); if (s.length < 2) return []
-    return products.filter((p) => `${p.name_ar} ${p.name_en} ${p.desc_ar} ${p.desc_en}`.toLowerCase().includes(s)).slice(0, 5)
-  }, [q, products])
+  const ready = norm(q).length >= 2
+  const all = useMemo(() => (ready ? searchProducts(products, q, t) : []), [q, products, ready, t])
+  const res = all.slice(0, 5)
   const go = (e) => { e.preventDefault(); if (q.trim()) { nav(`/shop?q=${encodeURIComponent(q.trim())}`); onDone() } }
   return (
     <form className="nv-search" onSubmit={go} role="search">
       <Icon name="search" size={18} />
       <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} aria-label={t('searchTitle')} />
-      {res.length > 0 && (
-        <ul>{res.map((p) => <li key={p.slug}><Link to={`/p/${p.slug}`} onClick={onDone}><img src={p.images[0]} alt="" /><b>{tx(p, 'name')}</b><Price p={p} /></Link></li>)}</ul>
+      {ready && (
+        <ul aria-live="polite">
+          {res.map((p) => <li key={p.slug}><Link to={`/p/${p.slug}`} onClick={onDone}><img src={p.images[0]} alt="" /><b>{tx(p, 'name')}</b><Price p={p} /></Link></li>)}
+          {!res.length && <li className="nv-none">{t('search.none')}</li>}
+          {all.length > res.length && <li className="nv-all"><button type="submit">{t('search.all', { n: all.length })}</button></li>}
+        </ul>
       )}
     </form>
   )

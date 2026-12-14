@@ -912,3 +912,6 @@ html.has-cursor :is(input, textarea, select) { cursor: auto; }
 .esf-social { display: flex; gap: 8px; margin-top: 14px; }
 .esf-social a { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: inherit; border: 1px solid rgba(255, 255, 255, .18); transition: background .25s, color .25s; }
 .esf-social a:hover { background: var(--es-red); border-color: var(--es-red); color: #fff; }
+.nv-search .nv-none { padding: 14px 12px; border-radius: 10px; background: var(--es-soft, #f3f4f6); color: var(--es-muted, #6b7280); font-size: 14px; }
+.nv-search .nv-all button { all: unset; cursor: pointer; display: block; width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; text-align: center; font-weight: 600; color: #fff; background: var(--es-red); }
+.nv-search .nv-all button:focus-visible { outline: 2px solid var(--es-text); outline-offset: 2px; }

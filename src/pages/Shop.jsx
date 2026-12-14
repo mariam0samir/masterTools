@@ -4,6 +4,7 @@ import { useLang } from '../lib/i18n'
 import { useCart, useProducts } from '../lib/store'
 import { Icon, useReveal, useTitle } from '../components/ui'
 import ECard from '../components/ECard'
+import { searchProducts } from '../lib/search'
 import { T } from '../lib/i18n'
 
 const CATS = [['all', 'shop.all'], ['fastening', 'fastening'], ['kits', 'kits'], ['safety', 'safety'], ['accessories', 'accessories']]
@@ -22,7 +23,7 @@ export default function Shop() {
 
   const set = (k, v) => { const n = new URLSearchParams(qs); if (v) n.set(k, v); else n.delete(k); setQs(n, { replace: true }) }
   let list = products.filter((p) => (cat === 'all' || p.category === cat) && (!onlyWish || wish.includes(p.id)))
-  if (q) list = list.filter((p) => `${p.name_ar} ${p.name_en} ${p.desc_ar} ${p.desc_en}`.toLowerCase().includes(q))
+  if (q) list = searchProducts(list, q, t) // بحث ذكي: من غير تشكيل/همزات، وبيفهم المرادفات
   if (sort === 'low') list = [...list].sort((a, b) => a.price - b.price)
   if (sort === 'high') list = [...list].sort((a, b) => b.price - a.price)
   useReveal([cat, onlyWish, q, sort, list.length])
