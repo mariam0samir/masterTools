@@ -7,8 +7,10 @@ export function toIntl(n) {
 
 export const CONFIG = {
   get PHONE() { return this.WHATSAPP.startsWith('20') ? '0' + this.WHATSAPP.slice(2) : '+' + this.WHATSAPP }, // الرقم زي ما بيتكتب في مصر (01…)
-  SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || '',
-  SUPABASE_KEY: import.meta.env.VITE_SUPABASE_KEY || '',
+  // القيم دي عامة (بتظهر في كود أي موقع بيستخدمها) — متكتبة هنا عشان الموقع يشتغل من غير إعدادات في Vercel.
+  // ⚠️ هنا الـ publishable key بس — أبدًا مفتاح secret / service_role
+  SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || 'https://uoliteimashwdpxalmbt.supabase.co',
+  SUPABASE_KEY: import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_2KDn40HsImyfGeqG21ocOA_u0c3spma',
   // رقم واتساب بالصيغة الدولية من غير + (01028747266 ← 201028747266)
   WHATSAPP: toIntl(import.meta.env.VITE_WHATSAPP || '01028747266'),
   // فورم التواصل بيتبعت على إيميل: حطي لينك الخدمة (Web3Forms / Formspree / FormSubmit / سكريبت PHP بتاعك)
@@ -17,10 +19,10 @@ export const CONFIG = {
   // Google Form: اللينك اللي بيطلع من «Get pre-filled link» (الشرح في FORMS-SETUP.md)
   GFORM: import.meta.env.VITE_GFORM || '',
   // EmailJS: من لوحة EmailJS (Email Services / Email Templates / Account → Public Key)
-  EMAILJS_SERVICE: import.meta.env.VITE_EMAILJS_SERVICE || '',
-  EMAILJS_TEMPLATE: import.meta.env.VITE_EMAILJS_TEMPLATE || '',
-  EMAILJS_KEY: import.meta.env.VITE_EMAILJS_KEY || '',
+  EMAILJS_SERVICE: import.meta.env.VITE_EMAILJS_SERVICE || 'service_mastertools',
+  EMAILJS_TEMPLATE: import.meta.env.VITE_EMAILJS_TEMPLATE || 'template_ecj7r9g',
+  EMAILJS_KEY: import.meta.env.VITE_EMAILJS_KEY || 'SVGerpSTozxcGQDKd', // Public Key بس
   // الإيميل اللي الفورمز والطلبات بتوصله (FormSubmit) — مش محتاج مفتاح
-  FORM_EMAIL: import.meta.env.VITE_FORM_EMAIL || '',
+  FORM_EMAIL: import.meta.env.VITE_FORM_EMAIL || 'mastertools012@gmail.com',
   CURRENCY: { ar: 'ج.م', en: 'EGP' },
 }

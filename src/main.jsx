@@ -16,6 +16,7 @@ import './styles/extra.css'
 import './styles/dark.css'
 import './styles/eshop.css'
 import './styles/cards.css'
+import './styles/fit.css'
 
 // لوحة التحكم بتتحمّل لوحدها عشان ما تتقّلش الموقع
 const AdminApp = lazy(() => import('./admin/AdminApp'))
