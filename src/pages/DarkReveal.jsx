@@ -3,15 +3,16 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { reducedMotion } from '../components/ui'
+import { T } from '../lib/i18n'
 
 const ITEMS = [
-  { img: '/img/red-1200.webp', ar: 'المسدس الأحمر', en: 'Red tool', x: 14, y: 22, w: 30, r: -12 },
-  { img: '/img/yellow-1200.webp', ar: 'المسدس الأصفر', en: 'Yellow tool', x: 58, y: 62, w: 30, r: 10 },
-  { img: '/img/glasses-cut.webp', ar: 'نظارة الأمان', en: 'Safety glasses', x: 64, y: 14, w: 20, r: 8 },
-  { img: '/img/parts2-cut.webp', ar: 'السوست وقطع الغيار', en: 'Springs and parts', x: 12, y: 64, w: 18, r: -6 },
-  { img: '/img/brush-cut.webp', ar: 'فرشاة التنظيف', en: 'Cleaning brush', x: 36, y: 44, w: 20, r: 18 },
-  { img: '/img/bottle-cut.webp', ar: 'زجاجة الزيت', en: 'Oil bottle', x: 88, y: 46, w: 4, r: -8 },
-  { img: '/img/case-red-cut.webp', ar: 'الشنطة', en: 'The case', x: 84, y: 76, w: 14, r: 4 },
+  { img: '/img/red-1200.webp', tk: 'dark.i1', x: 14, y: 22, w: 30, r: -12 },
+  { img: '/img/yellow-1200.webp', tk: 'dark.i2', x: 58, y: 62, w: 30, r: 10 },
+  { img: '/img/glasses-cut.webp', tk: 'dark.i3', x: 64, y: 14, w: 20, r: 8 },
+  { img: '/img/parts2-cut.webp', tk: 'dark.i4', x: 12, y: 64, w: 18, r: -6 },
+  { img: '/img/brush-cut.webp', tk: 'dark.i5', x: 36, y: 44, w: 20, r: 18 },
+  { img: '/img/bottle-cut.webp', tk: 'dark.i6', x: 88, y: 46, w: 4, r: -8 },
+  { img: '/img/case-red-cut.webp', tk: 'dark.i7', x: 84, y: 76, w: 14, r: 4 },
 ]
 
 export default function DarkReveal({ hero = false }) {
@@ -34,20 +35,20 @@ export default function DarkReveal({ hero = false }) {
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave) }
   }, [])
   return (
-    <section className={`dr ${hero ? 'dr-hero' : ''}`} ref={box} aria-label={ar ? 'دوّر في الضلمة' : 'Search in the dark'}>
+    <section className={`dr ${hero ? 'dr-hero' : ''}`} ref={box} aria-label={T('dark.x1')}>
       <div className="dr-items" aria-hidden="true">
         {ITEMS.map((it, i) => (
           <figure key={i} style={{ left: `${it.x}%`, top: `${it.y}%`, width: `${it.w}%`, '--r': `${it.r}deg` }}>
             <img src={it.img} alt="" loading={hero ? 'eager' : 'lazy'} draggable="false" />
-            <figcaption>{it[lang] || it.ar}</figcaption>
+            <figcaption>{T(it.tk)}</figcaption>
           </figure>
         ))}
       </div>
       <div className="dr-dark" aria-hidden="true" />
       <div className="dr-txt">
-        <p>{ar ? 'حرّك الماوس' : 'Move your mouse'}</p>
-        {hero ? <h1>{ar ? 'دوّر في الضلمة' : 'Search in the dark'}</h1> : <h2>{ar ? 'دوّر في الضلمة' : 'Search in the dark'}</h2>}
-        <Link to="/shop" className="es-btn">{ar ? 'شوف كل القطع' : 'See every part'}</Link>
+        <p>{T('dark.x2')}</p>
+        {hero ? <h1>{T('dark.x1')}</h1> : <h2>{T('dark.x1')}</h2>}
+        <Link to="/shop" className="es-btn">{T('dark.x3')}</Link>
       </div>
     </section>
   )

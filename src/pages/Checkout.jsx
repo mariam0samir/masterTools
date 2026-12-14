@@ -6,6 +6,7 @@ import { CONFIG } from '../lib/config'
 import { GOVERNORATES } from '../data/defaults'
 import { Icon, useTitle } from '../components/ui'
 import { sendEmail, emailReady } from '../lib/sendMessage'
+import { T } from '../lib/i18n'
 
 const loadDraft = () => { try { return JSON.parse(sessionStorage.getItem('mt-co') || '{}') } catch { return {} } }
 
@@ -77,14 +78,14 @@ export default function Checkout() {
       <p className="muted">{t('ok.p', { n: done.num, p: done.phone })}</p>
       {done.failed && CONFIG.WHATSAPP && (
         <div className="done-warn" role="alert">
-          <p>{ar ? 'الطلب ما وصلناش بسبب مشكلة في الاتصال. ابعته على واتساب عشان نأكده:' : 'Your order didn’t reach us because of a connection problem. Send it on WhatsApp so we can confirm it:'}</p>
+          <p>{T('checkout.x1')}</p>
           <a className="btn btn-wa" href={waLink(done.wa)} target="_blank" rel="noopener noreferrer">{t('sendWa')}</a>
         </div>
       )}
-      {CONFIG.WHATSAPP && <p className="muted done-help">{ar ? 'عندك سؤال عن طلبك؟ كلّمنا على ' : 'Questions about your order? Call us on '}<a href={`tel:+${CONFIG.WHATSAPP}`} dir="ltr">{CONFIG.PHONE}</a></p>}
+      {CONFIG.WHATSAPP && <p className="muted done-help">{T('checkout.x2')}<a href={`tel:+${CONFIG.WHATSAPP}`} dir="ltr">{CONFIG.PHONE}</a></p>}
       <div className="done-btns">
         <Link className="btn btn-dark" to="/shop">{t('continue')}</Link>
-        {CONFIG.WHATSAPP && <a className="btn btn-wa" href={waLink(ar ? `استفسار عن الطلب ${done.num}` : `About order ${done.num}`)} target="_blank" rel="noopener noreferrer">{ar ? 'كلّمنا على واتساب' : 'WhatsApp us'}</a>}
+        {CONFIG.WHATSAPP && <a className="btn btn-wa" href={waLink(ar ? `استفسار عن الطلب ${done.num}` : `About order ${done.num}`)} target="_blank" rel="noopener noreferrer">{T('checkout.x3')}</a>}
       </div>
     </div></div>
   )

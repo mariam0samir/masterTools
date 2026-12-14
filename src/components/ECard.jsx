@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useCart } from '../lib/store'
 import { flyToCart } from './ui'
+import { T } from '../lib/i18n'
 
 // لون كل منتج — بيستخدمه شكل «خلفية بلون المنتج» والأشكال التانية
 const TONE = [['yellow', '#f5c400'], ['red', '#e3262f'], ['orange', '#f57c00'], ['glasses', '#2563eb']]
@@ -25,7 +26,7 @@ export default function ECard({ p, i = 0 }) {
       <div className="es-card-img">
         <img src={p.images?.[0]} alt={tx(p, 'name')} loading="lazy" decoding="async" className={cut ? 'cut' : flat ? 'flat' : 'photo'} />
         {off > 0 && <em dir="ltr">-{off}%</em>}
-        {p.badge === 'new' && <i className="ec-new">{lang === 'ar' ? 'جديد' : 'New'}</i>}
+        {p.badge === 'new' && <i className="ec-new">{T('card.x1')}</i>}
         {!out && <button type="button" className="es-card-add" onClick={buy}>{done ? t('added') : t('addToCart')}</button>}
       </div>
       <div className="ec-body">

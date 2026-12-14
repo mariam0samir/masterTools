@@ -6,6 +6,7 @@ import { useProducts, useSettings, isCutout, waLink } from '../lib/store'
 import { CONFIG } from '../lib/config'
 import { sendMessage, canSendInBackground } from '../lib/sendMessage'
 import { Icon, Marquee, reducedMotion } from '../components/ui'
+import { T } from '../lib/i18n'
 
 /* ───────── الجملة الذهبية ───────── */
 export function Tagline() {
@@ -60,14 +61,14 @@ export function Ticker() {
 /* ───────── سلايدر العرض الغامق (سحب + ماوس + تلقائي) ───────── */
 // كل الشرايح صور مقصوصة على خلفية بألوان الموقع (مفيش صور بخلفية كرتون)
 const SHOW_EXTRA = [
-  { img: '/img/case-red-cut.webp', ar: 'شنطة ماستر تولز', en: 'MASTER TOOLS case', to: '/p/complete-kit-case', k: 'wide' },
+  { img: '/img/case-red-cut.webp', tk: 'sec.i1', to: '/p/complete-kit-case', k: 'wide' },
 ]
 export function Showcase() {
   const { t, tx, money, lang } = useLang()
   const products = useProducts()
   const slides = [
     ...products.filter((p) => isCutout(p.images?.[0])).map((p) => ({ img: p.images[0], name: tx(p, 'name'), price: money(p.price), to: `/p/${p.slug}`, k: 'wide' })),
-    ...SHOW_EXTRA.map((x) => ({ img: x.img, name: x[lang] || x.ar, price: lang === 'ar' ? 'مع الطقم الكامل' : 'With the complete kit', to: x.to, k: x.k })),
+    ...SHOW_EXTRA.map((x) => ({ img: x.img, name: T(x.tk), price: T('sec.x1'), to: x.to, k: x.k })),
   ]
   const track = useRef(null)
   const [prog, setProg] = useState(0)
@@ -184,10 +185,10 @@ export function Why() {
   const guns = useProducts().filter((p) => p.category === 'fastening' && p.price > 0)
   const min = guns.length ? Math.min(...guns.map((p) => p.price)) : 0
   const items = [
-    ['bag', ar ? 'شنطة بكل حاجاتها' : 'A case with everything', ar ? 'المسدس الأحمر والأصفر بييجوا في شنطة بكل حاجاتهم.' : 'The red and yellow tools come in a case with everything they need.'],
-    ['shield', t('why.2.t'), ar ? 'نظارة أمان مع المسدس الأحمر والأصفر.' : 'Safety glasses come with the red and yellow tools.'],
+    ['bag', T('sec.x2'), T('sec.x3')],
+    ['shield', t('why.2.t'), T('sec.x4')],
     ['cash', t('why.3.t'), t('why.3.p')],
-    ...(min ? [['tag', ar ? 'مسدس لكل ميزانية' : 'A tool for every budget', ar ? `تبدأ من ${money(min)}.` : `From ${money(min)}.`]] : []),
+    ...(min ? [['tag', T('sec.x5'), ar ? `تبدأ من ${money(min)}.` : `From ${money(min)}.`]] : []),
   ]
   return (
     <section className="sec wrap wy">
@@ -239,7 +240,7 @@ export function CtaBand() {
     const phone = f.phone.replace(/\D/g, '')
     if (!f.name.trim() || !f.message.trim()) return setErr(t('err.req'))
     if (!/^01[0125]\d{8}$/.test(phone)) return setErr(t('err.phone'))
-    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return setErr(ar ? 'اكتب إيميل صحيح أو سيبه فاضي.' : 'Enter a valid email or leave it empty.')
+    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return setErr(T('sec.x6'))
     setErr('')
     const tp = TOPICS.find((x) => x[0] === topic)
     const msg = { name: f.name.trim(), phone, email: f.email.trim(), message: `[${tp[1]}] ${f.message.trim()}`, source: 'home — help form' }
@@ -270,7 +271,7 @@ export function CtaBand() {
           <ul className="hf-points">
             <li><Icon name="cash" size={18} />{t('cod')}</li>
             <li><Icon name="truck" size={18} />{t('sv.ship')}</li>
-            <li><Icon name="chat" size={18} />{ar ? 'بنرد عليك بنفسنا' : 'A real person replies'}</li>
+            <li><Icon name="chat" size={18} />{T('sec.x7')}</li>
           </ul>
           {CONFIG.WHATSAPP && <a className="hf-wa" href={waLink('')} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={18} />{t('ct.wa')}</a>}
         </div>
@@ -278,21 +279,21 @@ export function CtaBand() {
           {state === 'ok' ? (
             <div className="hf-done" role="status">
               <svg viewBox="0 0 52 52" width="76" height="76" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
-              <h3>{ar ? 'وصلتنا رسالتك' : 'Message received'}</h3>
+              <h3>{T('sec.x8')}</h3>
               <p>{t('ct.ok')}</p>
-              <button type="button" className="hf-again" onClick={() => setState('')}>{ar ? 'ابعت رسالة تانية' : 'Send another'}</button>
+              <button type="button" className="hf-again" onClick={() => setState('')}>{T('sec.x9')}</button>
             </div>
           ) : (
             <form className="hf-form" onSubmit={send} noValidate>
-              <p className="hf-q">{ar ? 'بتسأل عن إيه؟' : 'What is it about?'}</p>
-              <div className="hf-topics" role="radiogroup" aria-label={ar ? 'نوع السؤال' : 'Topic'}>
+              <p className="hf-q">{T('sec.x10')}</p>
+              <div className="hf-topics" role="radiogroup" aria-label={T('sec.x11')}>
                 {TOPICS.map(([k, a, en]) => <button key={k} type="button" role="radio" aria-checked={topic === k} className={topic === k ? 'on' : ''} onClick={() => setTopic(k)}>{ar ? a : en}</button>)}
               </div>
               <div className="hf-row">
                 {field('name', `${t('name')} *`, FI.user, { autoComplete: 'name', required: true })}
                 {field('phone', `${t('phone')} *`, FI.phone, { type: 'tel', inputMode: 'numeric', autoComplete: 'tel', dir: 'ltr', required: true })}
               </div>
-              {field('email', ar ? 'الإيميل (اختياري)' : 'Email (optional)', FI.mail, { type: 'email', autoComplete: 'email', dir: 'ltr' })}
+              {field('email', T('sec.x12'), FI.mail, { type: 'email', autoComplete: 'email', dir: 'ltr' })}
               {field('message', `${t('ct.message')} *`, FI.msg, { as: 'textarea' })}
               {err && <p className="hf-err" role="alert">{err}</p>}
               {state === 'err' && <p className="hf-err" role="alert">{t('ct.err')}</p>}

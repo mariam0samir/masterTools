@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { useLang } from '../lib/i18n'
-import { waLink } from '../lib/store'
+import { waLink, useSettings } from '../lib/store'
 import { sendMessage, canSendInBackground } from '../lib/sendMessage'
 import { CONFIG } from '../lib/config'
 import { Icon, useReveal, useTitle } from '../components/ui'
+import { T } from '../lib/i18n'
 
 export default function Contact() {
   const { t, lang } = useLang()
   const [f, setF] = useState({ name: '', phone: '', message: '' })
   const [state, setState] = useState('') // '' | sending | ok | err
   const [err, setErr] = useState('')
-  useTitle(`${t('ct.title')} | MASTER TOOLS`, { desc: lang === 'ar' ? 'تواصل مع ماستر تولز: اسأل عن الأسعار والمواصفات والتوصيل، أو ابعتلنا على واتساب.' : 'Contact MASTER TOOLS about prices, specs and delivery, or message us on WhatsApp.' })
+  const c = useSettings().contact || {}
+  useTitle(`${t('ct.title')} | MASTER TOOLS`, { desc: T('contact.x1') })
   useReveal([lang])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
@@ -56,6 +58,9 @@ export default function Contact() {
               <div><b>{t('ct.wa')}</b><p>{CONFIG.WHATSAPP ? <span dir="ltr">{CONFIG.PHONE}</span> : t('ct.waP')}</p>
                 {CONFIG.WHATSAPP && <a className="btn btn-wa" href={waLink('')} target="_blank" rel="noopener noreferrer">{t('ct.waBtn')}</a>}</div>
             </div>
+            {c.email && <div className="ct-card" data-reveal="right" style={{ '--i': 1 }}><span><Icon name="mail" size={22} /></span><div><b>{T('ct.mail')}</b><p><a href={`mailto:${c.email}`} dir="ltr">{c.email}</a></p></div></div>}
+            {(c[`address_${lang}`] || c.address_ar) && <div className="ct-card" data-reveal="right" style={{ '--i': 1 }}><span><Icon name="pin" size={22} /></span><div><b>{T('ct.addr')}</b><p>{c[`address_${lang}`] || c.address_ar}</p>{c.maps && <a className="btn btn-line sm" href={c.maps} target="_blank" rel="noopener noreferrer">{T('ct.map')}</a>}</div></div>}
+            {(c[`hours_${lang}`] || c.hours_ar) && <div className="ct-card" data-reveal="right" style={{ '--i': 1 }}><span><Icon name="clock" size={22} /></span><div><b>{T('ct.hours')}</b><p>{c[`hours_${lang}`] || c.hours_ar}</p></div></div>}
             <div className="ct-card" data-reveal="right" style={{ '--i': 1 }}><span><Icon name="cash" size={22} /></span><div><b>{t('ct.pay')}</b><p>{t('cod')}</p></div></div>
             <div className="ct-card" data-reveal="right" style={{ '--i': 2 }}><span><Icon name="truck" size={22} /></span><div><b>{t('ct.ship')}</b><p>{t('sv.ship')}</p></div></div>
           </div>

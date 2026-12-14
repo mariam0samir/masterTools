@@ -109,6 +109,12 @@ export const FALLBACK_SETTINGS = {
   offer: { active: true, title_ar: 'عرض الشتاء', title_en: 'Winter offer', text_ar: 'خصم على الطقم الكامل لحد نهاية الشهر.', text_en: 'A discount on the complete kit until the end of the month.', ends_at: null, product_slug: 'complete-kit-case' },
   effects: { snow: 'off', sale_rain: false },
   shipping_fee: 75,
+  // بيانات التواصل (بتتعدّل من لوحة التحكم ← بيانات التواصل). الفاضي مش بيظهر في الموقع
+  contact: { whatsapp: '', email: '', address_ar: '', address_en: '', hours_ar: '', hours_en: '', facebook: '', instagram: '', tiktok: '', youtube: '', maps: '' },
+  // الصفحة الرئيسية (لوحة التحكم ← الصفحة الرئيسية)
+  home: { hero: '', video_url: '', poster_url: '', hidden: [] },
+  // النصوص اللي اتغيّرت من لوحة التحكم ← النصوص: { ar: { key: 'نص' }, en: {...} }
+  texts: { ar: {}, en: {} },
 };
 
 export const GOVERNORATES = [

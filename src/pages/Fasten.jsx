@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { reducedMotion } from '../components/ui'
+import { T } from '../lib/i18n'
 
 const IMPACT = 0.45 // نقطة الدقة في السكرول
 const lerp = (a, b, t) => a + (b - a) * t
@@ -92,12 +93,12 @@ export default function Fasten() {
   const count = nails.length
 
   return (
-    <section className="fx" ref={sec} aria-label={ar ? 'ثبّتها في ثانية' : 'Fix it in a second'}>
+    <section className="fx" ref={sec} aria-label={T('fasten.x1')}>
       <div className="fx-pin" ref={scene}>
         <div className="fx-head es-wrap">
-          <p>{ar ? 'شوفه وهو شغال' : 'See it work'}</p>
-          <h2>{ar ? 'ثبّتها في ثانية' : 'Fix it in a second'}</h2>
-          <small>{ar ? 'انزلي لتحت عشان تشوفي المسدس وهو بيثبّت المسمار' : 'Scroll down to watch the tool drive the nail'}</small>
+          <p>{T('fasten.x2')}</p>
+          <h2>{T('fasten.x1')}</h2>
+          <small>{T('fasten.x3')}</small>
         </div>
         <span className="fx-ghost" aria-hidden="true" dir="ltr">FIX</span>
 
@@ -124,12 +125,12 @@ export default function Fasten() {
         </div>
 
         <div className={`fx-done ${done ? 'on' : ''}`}>
-          <b>{ar ? 'اتثبّت ✓' : 'Fixed ✓'}</b>
+          <b>{T('fasten.x4')}</b>
           <div className="fx-btns">
-            <button type="button" className="es-btn" onClick={fire} disabled={busy}>{ar ? 'جرّب بنفسك' : 'Try it yourself'}</button>
-            <Link to="/p/fastening-tool-red" className="es-btn ghost">{ar ? 'اطلب المسدس' : 'Order the tool'}</Link>
+            <button type="button" className="es-btn" onClick={fire} disabled={busy}>{T('fasten.x5')}</button>
+            <Link to="/p/fastening-tool-red" className="es-btn ghost">{T('fasten.x6')}</Link>
           </div>
-          <small aria-live="polite">{count > 1 ? (ar ? `ثبّتي ${count} مسامير` : `${count} nails fixed`) : (ar ? 'دوسي «جرّب بنفسك» وثبّتي مسمار جديد' : 'Press “Try it yourself” to drive another nail')}</small>
+          <small aria-live="polite">{count > 1 ? (ar ? `ثبّتي ${count} مسامير` : `${count} nails fixed`) : T('fasten.x7')}</small>
         </div>
       </div>
     </section>

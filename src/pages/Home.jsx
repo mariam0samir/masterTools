@@ -8,12 +8,14 @@ import { Icon, Marquee, useReveal, useTitle, reducedMotion, flyToCart } from '..
 import Fasten from './Fasten'
 import Unpack from './Unpack'
 import Builder from './Builder'
-import { DEFAULT_HERO } from '../data/hero'
+import { DEFAULT_HERO, HOME_SECTIONS } from '../data/hero'
 import ECard from '../components/ECard'
 import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, CtaBand } from './NesyanSections'
+import { T } from '../lib/i18n'
+import { DICT } from '../lib/dict'
 
-const L = (ar, en) => ({ ar, en })
-const pick = (lang, o) => (typeof o === 'string' ? o : o[lang])
+// النصوص بقت مفاتيح في dict (بتتعدّل من لوحة التحكم) — pick بيرجّع النص، أو الكلمة زي ما هي لو مش مفتاح
+const pick = (lang, o) => (typeof o === 'string' ? (o in DICT.ar ? T(o) : o) : o[lang])
 
 /* ───────── أول سكشن: الفيديو بعرض وطول الشاشة (في السكشن ده بس) ───────── */
 function VideoIntro() {
@@ -27,23 +29,23 @@ function VideoIntro() {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (playing) el.play().catch(() => {}) } else el.pause() }, { threshold: 0.15 })
     io.observe(el); return () => io.disconnect()
   }, [playing])
+  const hs = useSettings().home || {}
   const togglePlay = () => { const el = v.current; if (!el) return; if (el.paused) { el.play().catch(() => {}); setPlaying(true) } else { el.pause(); setPlaying(false) } }
   return (
     <section className="es-intro">
-      <video ref={v} autoPlay muted loop playsInline preload="auto" poster="/video/hero-poster.jpg" aria-hidden="true">
-        <source src="/video/hero.webm" type="video/webm" />
-        <source src="/video/hero.mp4" type="video/mp4" />
+      <video key={hs.video_url || 'default'} ref={v} autoPlay muted loop playsInline preload="auto" poster={hs.poster_url || '/video/hero-poster.jpg'} aria-hidden="true">
+        {hs.video_url ? <source src={hs.video_url} /> : <><source src="/video/hero.webm" type="video/webm" /><source src="/video/hero.mp4" type="video/mp4" /></>}
       </video>
       <div className="es-wrap es-intro-in">
         <p>MASTER TOOLS</p>
-        <h1>{lang === 'ar' ? 'دقة وقوة في كل تثبيت' : 'Precision & Power'}</h1>
+        <h1>{T('home.x1')}</h1>
         <div className="es-video-btns">
           <Link to="/shop" className="es-btn">{t('shopNow')}</Link>
-          <Link to="/p/complete-kit-case" className="es-btn ghost">{lang === 'ar' ? 'شوف الطقم' : 'See the kit'}</Link>
+          <Link to="/p/complete-kit-case" className="es-btn ghost">{T('home.x2')}</Link>
         </div>
       </div>
       <div className="es-video-ctrl">
-        <button type="button" onClick={togglePlay} aria-label={playing ? (lang === 'ar' ? 'إيقاف الفيديو' : 'Pause video') : (lang === 'ar' ? 'تشغيل الفيديو' : 'Play video')}>
+        <button type="button" onClick={togglePlay} aria-label={playing ? T('home.x3') : T('home.x4')}>
           {playing ? <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>}
         </button>
       </div>
@@ -54,10 +56,10 @@ function VideoIntro() {
 
 /* ───────── الهيرو ───────── */
 const SLIDES = [
-  { small: L('ماستر تولز', 'MASTER TOOLS'), title: L('مسدس التثبيت', 'Fastening Tool'), ghost: 'PRECISION', img: ['/img/yellow-1200.webp'], to: '/p/fastening-tool-yellow' },
-  { small: L('الإصدار البرتقالي', 'Orange edition'), title: L('جاهز للموقع', 'Site Ready'), ghost: 'POWER', img: ['/img/orange-1200.webp'], to: '/p/fastening-tool-orange' },
-  { small: L('الإصدار الأحمر', 'Red edition'), title: L('وصل حديثًا', 'Just Arrived'), ghost: 'MASTER', img: ['/img/red-1200.webp'], to: '/p/fastening-tool-red' },
-  { small: L('أصفر، برتقالي أو أحمر', 'Yellow, orange or red'), title: L('اختار لونك', 'Pick Your Colour'), ghost: 'COLOURS', img: ['/img/red-1200.webp', '/img/yellow-1200.webp'], to: '/shop' },
+  { small: 'home.l1', title: 'home.l2', ghost: 'PRECISION', img: ['/img/yellow-1200.webp'], to: '/p/fastening-tool-yellow' },
+  { small: 'home.l3', title: 'home.l4', ghost: 'POWER', img: ['/img/orange-1200.webp'], to: '/p/fastening-tool-orange' },
+  { small: 'home.l5', title: 'home.l6', ghost: 'MASTER', img: ['/img/red-1200.webp'], to: '/p/fastening-tool-red' },
+  { small: 'home.l7', title: 'home.l8', ghost: 'COLOURS', img: ['/img/red-1200.webp', '/img/yellow-1200.webp'], to: '/shop' },
 ]
 function Hero() {
   const { lang, t } = useLang()
@@ -86,10 +88,10 @@ function Hero() {
 
 /* ───────── المميزات ───────── */
 const SERVICES = [
-  ['cash', L('الدفع عند الاستلام', 'Cash on delivery'), L('ادفع لما الطلب يوصلك', 'Pay when your order arrives')],
-  ['truck', L('شحن لكل المحافظات', 'Nationwide delivery'), L('بنوصل لكل محافظات مصر', 'To every governorate in Egypt')],
-  ['chat', L('دعم على واتساب', 'WhatsApp support'), L('اسألنا قبل ما تطلب', 'Ask us before you order')],
-  ['shield', L('منتج أصلي', 'Genuine product'), L('من ماستر تولز مباشرة', 'Direct from MASTER TOOLS')],
+  ['cash', 'home.l9', 'home.l10'],
+  ['truck', 'home.l11', 'home.l12'],
+  ['chat', 'home.l13', 'home.l14'],
+  ['shield', 'home.l15', 'home.l16'],
 ]
 function Services() {
   const { lang } = useLang()
@@ -145,7 +147,7 @@ function OfferBanner() {
   if (offer.active === false || !p) return null
   return (
     <Banner tone="red" id="offer"
-      small={off ? (lang === 'ar' ? `خصم ${off}%` : `${off}% off`) : (lang === 'ar' ? 'عرض خاص' : 'Special offer')}
+      small={off ? (lang === 'ar' ? `خصم ${off}%` : `${off}% off`) : T('home.x5')}
       big={lang === 'ar' ? ['الطقم', 'الكامل'] : ['MASTER', 'KIT']}
       date={cd ? `${t('deal.ends')} ${cd}` : null}
       kicker={tx(p, 'name')}
@@ -172,7 +174,7 @@ function Products() {
   return (
     <section className="es-sec es-prod" id="products">
       <div className="es-wrap">
-        <div className="es-head" data-reveal><h2>{t('tabs.title')}</h2><p>{lang === 'ar' ? 'اكتشف مجموعتنا' : 'Explore our collection'}</p></div>
+        <div className="es-head" data-reveal><h2>{t('tabs.title')}</h2><p>{T('home.x6')}</p></div>
         <div className="es-tabs" role="tablist">
           {[['all', 'tabs.all'], ['new', 'tabs.new'], ['best', 'tabs.best'], ['sale', 'tabs.sale']].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
         </div>
@@ -220,16 +222,21 @@ function useScrollZoom(deps) {
 
 // الهيدر: ?hero=... في اللينك، أو اللي اخترتيه من زرار «الهيدر» (في وضع التطوير)، أو DEFAULT_HERO
 const DEV = !!(import.meta.env && import.meta.env.DEV)
+// أقسام الصفحة الرئيسية بالترتيب (الأسماء في data/hero.js) — أي قسم ممكن يتخفي من لوحة التحكم
+const SECTION_COMP = { ticker: Ticker, hero: Hero, services: Services, tagline: Tagline, offer: OfferBanner, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, builder: Builder, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
+
 function useHeroChoice() {
   const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
   const canPick = DEV || qs.has('pick')
-  const [hero, setHero] = useState(() => {
+  const [picked, setPicked] = useState(() => {
     const q = qs.get('hero'); if (q) return q
     if (canPick) { try { const v = localStorage.getItem('mt-hero3'); if (v) return v } catch { /* */ } }
-    return DEFAULT_HERO
+    return null
   })
-  const choose = (k) => { setHero(k); try { localStorage.setItem('mt-hero3', k) } catch { /* */ } }
-  return [hero, choose, canPick]
+  // الهيدر اللي اتختار من لوحة التحكم ← الصفحة الرئيسية، وإلا اللي في data/hero.js
+  const fromAdmin = useSettings().home?.hero
+  const choose = (k) => { setPicked(k); try { localStorage.setItem('mt-hero3', k) } catch { /* */ } }
+  return [picked || fromAdmin || DEFAULT_HERO, choose, canPick]
 }
 
 export default function Home() {
@@ -240,30 +247,17 @@ export default function Home() {
   useEffect(() => { if ((hero !== 'video' || canPick) && !hx) import('./Heroes').then(setHx) }, [hero, canPick, hx])
   const HeroTop = hx?.HEROES[hero]
   const waiting = hero !== 'video' && !hx
-  useTitle(lang === 'ar' ? 'ماستر تولز | مسدسات تثبيت وأطقم — الدفع عند الاستلام' : 'MASTER TOOLS | Fastening tools and kits — cash on delivery', { desc: lang === 'ar' ? 'متجر ماستر تولز الرسمي: مسدسات تثبيت معدن بشنطة وطقم إصلاح ونظارة أمان، وإكسسوارات وقطع غيار. الدفع عند الاستلام والشحن لكل محافظات مصر.' : 'The official MASTER TOOLS store: metal fastening tools with a case, repair kit and safety glasses, plus accessories and spare parts. Cash on delivery across Egypt.', image: '/img/og.jpg' })
+  useTitle(T('home.x7'), { desc: T('home.x8'), image: '/img/og.jpg' })
   const products = useProducts()
-  useReveal([lang, products])
+  const hidden = useSettings().home?.hidden || []
+  useReveal([lang, products, hidden.length])
   useScrollZoom([lang, products])
   return (
     <div className="es-home">
       {waiting ? <div className="hx-wait" aria-hidden="true" /> : HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
       <Products />
       {canPick && hx && <hx.HeroPicker value={hx.HEROES[hero] ? hero : 'video'} onChange={setHero} />}
-      <Ticker />
-      <Hero />
-      <Services />
-      <Tagline />
-      <OfferBanner />
-      <Showcase />
-      <Fasten />
-      <Story />
-      <Unpack />
-      <Builder />
-      <Spotlight />
-      <Gallery />
-      <Why />
-      <CtaBand />
-      <Brands />
+      {HOME_SECTIONS.filter(([k]) => !hidden.includes(k) && SECTION_COMP[k]).map(([k]) => { const C = SECTION_COMP[k]; return <C key={k} /> })}
     </div>
   )
 }

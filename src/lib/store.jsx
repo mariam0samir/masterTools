@@ -1,6 +1,6 @@
 // المنتجات والإعدادات (من Supabase أو البيانات الاحتياطية) + السلة والمفضلة
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { CONFIG } from './config'
+import { CONFIG, toIntl } from './config'
 import { FALLBACK_PRODUCTS, FALLBACK_SETTINGS } from '../data/defaults'
 
 /* ---------- Supabase عن طريق REST (من غير مكتبة = موقع أخف) ---------- */
@@ -27,6 +27,8 @@ export function ContentProvider({ children }) {
     ]).then(([p, s]) => {
       const settings = { ...FALLBACK_SETTINGS }
       ;(s || []).forEach((r) => { settings[r.key] = r.value })
+      // رقم الواتساب من لوحة التحكم بيغطي على اللي في الكود
+      if (settings.contact?.whatsapp) CONFIG.WHATSAPP = toIntl(settings.contact.whatsapp)
       setState({ products: p?.length ? p : FALLBACK_PRODUCTS, settings, ready: true })
     })
   }, [])

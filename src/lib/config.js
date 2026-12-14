@@ -1,6 +1,6 @@
 // القيم بتتقري من ملف .env (أو من Environment Variables في Vercel)
 // بيحوّل أي صيغة للرقم المصري (01…، +20…، 0020…) لصيغة واتساب الدولية
-function toIntl(n) {
+export function toIntl(n) {
   const d = String(n).replace(/\D/g, '').replace(/^00/, '')
   return d.startsWith('0') ? '20' + d.slice(1) : d
 }

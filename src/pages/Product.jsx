@@ -6,6 +6,7 @@ import { CONFIG } from '../lib/config'
 import { Icon, flyToCart, useReveal, useTitle, SITE_URL } from '../components/ui'
 import ECard from '../components/ECard'
 import NotFound from './NotFound'
+import { T } from '../lib/i18n'
 
 export default function Product() {
   const { slug } = useParams()
@@ -34,7 +35,7 @@ export default function Product() {
   useReveal([slug, lang])
 
   // SEO: العنوان والوصف وصورة المشاركة، وبيانات المنتج لجوجل (Product schema)
-  useTitle(p ? `${tx(p, 'name')} | MASTER TOOLS` : '', p ? { desc: `${tx(p, 'desc')} ${lang === 'ar' ? 'السعر' : 'Price'}: ${money(p.price)}`, image: p.images?.[0] } : { noindex: true })
+  useTitle(p ? `${tx(p, 'name')} | MASTER TOOLS` : '', p ? { desc: `${tx(p, 'desc')} ${T('product.x1')}: ${money(p.price)}`, image: p.images?.[0] } : { noindex: true })
   useEffect(() => {
     if (!p) return
     const abs = (u) => new URL(u, SITE_URL + '/').href
@@ -82,7 +83,7 @@ export default function Product() {
   const extraTotal = withList.filter((x) => extra.has(x.id)).reduce((a, x) => a + Number(x.price || 0), 0)
   const toggleExtra = (id) => setExtra((s0) => { const n = new Set(s0); n.has(id) ? n.delete(id) : n.add(id); return n })
   const addExtras = () => { withList.filter((x) => extra.has(x.id)).forEach((x) => add(x)); setExtraDone(true); setTimeout(() => { setExtraDone(false); setOpen(true) }, 900) }
-  const waText = `${lang === 'ar' ? 'عايز أطلب' : 'I would like to order'}: ${tx(p, 'name')}\n${lang === 'ar' ? 'الكمية' : 'Qty'}: ${qty}\n${lang === 'ar' ? 'السعر' : 'Price'}: ${money(p.price * qty)}\n${location.href}`
+  const waText = `${T('product.x2')}: ${tx(p, 'name')}\n${T('product.x3')}: ${qty}\n${T('product.x1')}: ${money(p.price * qty)}\n${location.href}`
 
   return (
     <>
@@ -129,18 +130,18 @@ export default function Product() {
             <div className="chips-attr">{(p.specs || []).map((s, k) => <div key={k}><small>{spec(s, 'k')}</small><b>{spec(s, 'v')}</b></div>)}</div>
             {withList.length > 0 && !out && (
               <div className="bw">
-                <h3>{lang === 'ar' ? 'اشتري معاه' : 'Buy it with'}</h3>
+                <h3>{T('product.x4')}</h3>
                 <div className="bw-list">
                   {withList.map((x) => (
                     <label key={x.id} className={`${extra.has(x.id) ? 'on' : ''} ${x.category === 'kits' ? 'is-kit' : ''}`}>
                       <input type="checkbox" checked={extra.has(x.id)} onChange={() => toggleExtra(x.id)} />
                       <img src={x.images?.[0]} alt="" loading="lazy" />
-                      <span>{tx(x, 'name')}{x.category === 'kits' && <small>{lang === 'ar' ? 'الشنطة + النظارة + الإكسسوارات + قطع الغيار' : 'Case + glasses + accessories + spare parts'}</small>}</span><b>{money(x.price)}</b><em><Icon name="check" size={13} /></em>
+                      <span>{tx(x, 'name')}{x.category === 'kits' && <small>{T('product.x5')}</small>}</span><b>{money(x.price)}</b><em><Icon name="check" size={13} /></em>
                     </label>
                   ))}
                 </div>
                 <button type="button" className="es-btn" disabled={!extra.size} onClick={addExtras}>
-                  {extraDone ? t('added') : extra.size ? `${lang === 'ar' ? 'أضف' : 'Add'} ${extra.size} — ${money(extraTotal)}` : (lang === 'ar' ? 'اختار اللي محتاجه' : 'Pick what you need')}
+                  {extraDone ? t('added') : extra.size ? `${T('product.x6')} ${extra.size} — ${money(extraTotal)}` : T('product.x7')}
                 </button>
               </div>
             )}

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useLang } from '../lib/i18n'
 import { useCart, useProducts } from '../lib/store'
 import { Icon, flyToCart } from '../components/ui'
+import { T } from '../lib/i18n'
 
 const GUNS = [['fastening-tool-yellow', '#f5c400'], ['fastening-tool-orange', '#f97316'], ['fastening-tool-red', '#e11d2a']]
 const EXTRAS = ['safety-glasses', 'spare-parts-pack', 'cleaning-brush', 'oil-bottle']
@@ -31,7 +32,7 @@ export default function Builder() {
   return (
     <section className="bd es-sec" id="builder">
       <div className="es-wrap">
-        <div className="es-head" data-reveal><h2>{ar ? 'اعمل طقمك بنفسك' : 'Build your own kit'}</h2><p>{ar ? 'اختار اللون وضيف اللي محتاجه' : 'Pick a colour and add what you need'}</p></div>
+        <div className="es-head" data-reveal><h2>{T('builder.x1')}</h2><p>{T('builder.x2')}</p></div>
         <div className="bd-grid">
           <div className="bd-preview" data-reveal="zoom">
             <div className="bd-main" key={g.slug}><img src={g.images?.[0]} alt={tx(g, 'name')} /></div>
@@ -40,15 +41,15 @@ export default function Builder() {
             </div>
           </div>
           <div className="bd-panel" data-reveal>
-            <h3>{ar ? '١. لون المسدس' : '1. Tool colour'}</h3>
-            <div className="bd-colors" role="radiogroup" aria-label={ar ? 'لون المسدس' : 'Tool colour'}>
+            <h3>{T('builder.x3')}</h3>
+            <div className="bd-colors" role="radiogroup" aria-label={T('builder.x4')}>
               {guns.map(([s, c]) => (
                 <button key={s} type="button" role="radio" aria-checked={gun === s} className={gun === s ? 'on' : ''} onClick={() => setGun(s)}>
                   <i style={{ background: c }} /><span>{tx(by[s], 'name')}</span><b>{money(by[s].price)}</b>
                 </button>
               ))}
             </div>
-            <h3>{ar ? '٢. الإكسسوارات' : '2. Accessories'}</h3>
+            <h3>{T('builder.x5')}</h3>
             <div className="bd-list">
               {extras.map((s) => (
                 <label key={s} className={pick.has(s) ? 'on' : ''}>
@@ -60,7 +61,7 @@ export default function Builder() {
             </div>
             <div className="bd-total">
               <div><small>{ar ? `الإجمالي (${chosen.length} منتجات)` : `Total (${chosen.length} items)`}</small><strong key={total}>{money(total)}</strong></div>
-              <button type="button" className="es-btn" onClick={addAll}>{added ? (ar ? 'اتضافوا ✓' : 'Added ✓') : (ar ? 'أضف الكل للسلة' : 'Add all to cart')}</button>
+              <button type="button" className="es-btn" onClick={addAll}>{added ? T('builder.x6') : T('builder.x7')}</button>
             </div>
           </div>
         </div>

@@ -27,8 +27,8 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
-      <LangProvider>
-        <ContentProvider>
+      <ContentProvider>
+        <LangProvider>
           <CartProvider>
             <Routes>
               <Route path="/admin/*" element={<Suspense fallback={<div className="loading" />}><AdminApp /></Suspense>} />
@@ -42,8 +42,8 @@ createRoot(document.getElementById('root')).render(
               </Route>
             </Routes>
           </CartProvider>
-        </ContentProvider>
-      </LangProvider>
+        </LangProvider>
+      </ContentProvider>
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CONFIG } from '../lib/config'
 import { FALLBACK_SETTINGS } from '../data/defaults'
+import { DICT } from '../lib/dict'
+import { HOME_SECTIONS, HERO_OPTIONS } from '../data/hero'
 import './admin.css'
 
 const KEY = 'mt-admin-session'
@@ -260,7 +262,128 @@ function Messages({ api, msg }) {
   )
 }
 
-const TABS = [['orders', 'الطلبات', Orders], ['messages', 'الرسائل', Messages], ['products', 'المنتجات', Products], ['settings', 'العروض والإعدادات', Settings], ['restock', 'طلبات التوفير', Restock]]
+
+/* ---------- الإعدادات: تحميل وحفظ مفتاح واحد ---------- */
+function useSetting(api, msg, key) {
+  const [v, setV] = useState(null)
+  useEffect(() => {
+    api(`/rest/v1/settings?select=value&key=eq.${key}`).then((r) => setV(structuredClone(r?.[0]?.value ?? FALLBACK_SETTINGS[key]))).catch((e) => msg(e.message))
+  }, [api, msg, key])
+  const save = async (value) => {
+    try { await api('/rest/v1/settings', { method: 'POST', body: [{ key, value }], headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); msg('اتحفظ — هيظهر في الموقع أول ما الصفحة تتحدّث.', true) } catch (ex) { msg(ex.message) }
+  }
+  return [v, setV, save]
+}
+
+// رفع ملف (صورة أو فيديو) على Supabase Storage ويرجّع الرابط
+async function uploadFile(api, file, { image = false } = {}) {
+  const blob = image ? await compress(file) : file
+  const ext = image ? 'webp' : (file.name.split('.').pop() || 'bin').toLowerCase()
+  const name = `site/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+  await api(`/storage/v1/object/products/${name}`, { method: 'POST', body: blob, raw: true, headers: { 'Content-Type': image ? 'image/webp' : file.type || 'application/octet-stream', 'cache-control': '31536000' } })
+  return `${CONFIG.SUPABASE_URL}/storage/v1/object/public/products/${name}`
+}
+
+/* ---------- النصوص: أي كلام في الموقع ---------- */
+const GROUPS = { home: 'الصفحة الرئيسية', sec: 'أقسام الرئيسية', fasten: 'ثبّتها في ثانية', unpack: 'افتح الشنطة', dark: 'الكشاف', builder: 'اعمل طقمك', product: 'صفحة المنتج', card: 'كارت المنتج', checkout: 'إتمام الطلب', shop: 'كل المنتجات', contact: 'تواصل معانا', ct: 'تواصل معانا', footer: 'الفوتر', ftr: 'الفوتر', tabs: 'منتجاتنا', why: 'ليه ماستر تولز؟', co: 'إتمام الطلب', ok: 'بعد الطلب', sv: 'المميزات', nav: 'القايمة', cat: 'الأقسام', sort: 'الترتيب', story: 'كل تفصيلة محسوبة', hf: 'فورم المساعدة' }
+const groupOf = (k) => (k.includes('.') ? k.split('.')[0] : 'عام')
+function Texts({ api, msg }) {
+  const [tx, setTx, save] = useSetting(api, msg, 'texts')
+  const [q, setQ] = useState('')
+  const [g, setG] = useState('')
+  if (!tx) return <p className="muted">جاري التحميل…</p>
+  const keys = Object.keys(DICT.ar).filter((k) => typeof DICT.ar[k] === 'string')
+  const groups = [...new Set(keys.map(groupOf))]
+  const shown = keys.filter((k) => (!g || groupOf(k) === g) && (!q || `${DICT.ar[k]} ${DICT.en[k] || ''} ${tx.ar?.[k] || ''}`.toLowerCase().includes(q.toLowerCase())))
+  const set = (lang, k, v) => setTx((x) => { const n = { ar: { ...(x?.ar || {}) }, en: { ...(x?.en || {}) } }; if (v.trim() && v !== DICT[lang][k]) n[lang][k] = v; else delete n[lang][k]; return n })
+  const changed = Object.keys(tx.ar || {}).length + Object.keys(tx.en || {}).length
+  return (
+    <div style={{ display: 'grid', gap: '1rem' }}>
+      <div style={{ ...card, display: 'flex', gap: '.6rem', flexWrap: 'wrap', alignItems: 'end', position: 'sticky', top: 0, zIndex: 2 }}>
+        <div className="field" style={{ flex: '1 1 240px' }}><label htmlFor="tq">دوّري على كلمة في الموقع</label><input id="tq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="مثلًا: الدفع عند الاستلام" /></div>
+        <div className="field"><label htmlFor="tg">الجزء</label><select id="tg" value={g} onChange={(e) => setG(e.target.value)}><option value="">الكل</option>{groups.map((x) => <option key={x} value={x}>{GROUPS[x] || x}</option>)}</select></div>
+        <button className="btn btn-volt" onClick={() => save(tx)}>حفظ النصوص ({changed} متغيّر)</button>
+      </div>
+      <p className="muted">اكتبي النص الجديد في الخانة. الخانة الفاضية = النص الأصلي (المكتوب بالرمادي). {shown.length} نص.</p>
+      {shown.slice(0, 150).map((k) => (
+        <div key={k} style={{ ...card, display: 'grid', gap: '.5rem', padding: '1rem' }}>
+          <small className="muted">{GROUPS[groupOf(k)] || groupOf(k)} · <span dir="ltr">{k}</span></small>
+          <div style={grid}>
+            {['ar', 'en'].map((l) => {
+              const long = (DICT[l][k] || '').length > 60
+              const P = { id: `t-${l}-${k}`, dir: l === 'ar' ? 'rtl' : 'ltr', placeholder: DICT[l][k] || '', value: tx[l]?.[k] || '', onChange: (e) => set(l, k, e.target.value), style: { width: '100%', minHeight: 40, border: '1px solid var(--line-2)', padding: '.5rem .7rem', background: tx[l]?.[k] ? 'rgba(244,44,55,.06)' : undefined } }
+              return <div className="field" key={l}><label htmlFor={P.id}>{l === 'ar' ? 'بالعربي' : 'بالإنجليزي'}</label>{long ? <textarea rows="3" {...P} /> : <input {...P} />}</div>
+            })}
+          </div>
+        </div>
+      ))}
+      {shown.length > 150 && <p className="muted">فيه {shown.length - 150} نص كمان — استخدمي البحث أو اختاري جزء.</p>}
+    </div>
+  )
+}
+
+/* ---------- بيانات التواصل ---------- */
+function Contact({ api, msg }) {
+  const [c, setC, save] = useSetting(api, msg, 'contact')
+  if (!c) return <p className="muted">جاري التحميل…</p>
+  const F = (k, label, props = {}) => <div className="field"><label htmlFor={`c-${k}`}>{label}</label><input id={`c-${k}`} value={c[k] || ''} onChange={(e) => setC({ ...c, [k]: e.target.value })} {...props} /></div>
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); save(c) }} style={{ ...card, display: 'grid', gap: '1.2rem' }}>
+      <H2>التواصل</H2>
+      <div style={grid}>
+        {F('whatsapp', 'رقم الواتساب (فاضي = الرقم اللي في الكود)', { dir: 'ltr', placeholder: CONFIG.PHONE })}
+        {F('email', 'إيميل بيظهر للعملاء', { type: 'email', dir: 'ltr' })}
+        {F('address_ar', 'العنوان بالعربي')}{F('address_en', 'العنوان بالإنجليزي', { dir: 'ltr' })}
+        {F('hours_ar', 'مواعيد العمل بالعربي', { placeholder: 'من السبت للخميس 10 ص — 8 م' })}{F('hours_en', 'مواعيد العمل بالإنجليزي', { dir: 'ltr' })}
+        {F('maps', 'لينك Google Maps', { dir: 'ltr', type: 'url' })}
+      </div>
+      <H2>السوشيال ميديا (اللي فاضي مش بيظهر)</H2>
+      <div style={grid}>{['facebook', 'instagram', 'tiktok', 'youtube'].map((k) => F(k, k[0].toUpperCase() + k.slice(1), { dir: 'ltr', type: 'url', placeholder: 'https://' }))}</div>
+      <button className="btn btn-volt" style={{ width: 'max-content' }}>حفظ بيانات التواصل</button>
+    </form>
+  )
+}
+
+/* ---------- الصفحة الرئيسية: الهيدر والفيديو والأقسام ---------- */
+function HomePage({ api, msg }) {
+  const [h, setH, save] = useSetting(api, msg, 'home')
+  const [busy, setBusy] = useState('')
+  if (!h) return <p className="muted">جاري التحميل…</p>
+  const hidden = h.hidden || []
+  const up = (field, image) => async (e) => {
+    const file = e.target.files?.[0]; if (!file) return
+    if (!image && file.size > 45 * 1024 * 1024) { msg('الفيديو أكبر من 45 ميجا — اضغطيه الأول.'); return }
+    setBusy(field); msg(image ? 'جاري ضغط ورفع الصورة…' : 'جاري رفع الفيديو… استني لحد ما يخلص', true)
+    try { const url = await uploadFile(api, file, { image }); setH((x) => ({ ...x, [field]: url })); msg('اترفع — دوسي «حفظ» تحت.', true) } catch (ex) { msg(ex.message) }
+    setBusy(''); e.target.value = ''
+  }
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); save(h) }} style={{ ...card, display: 'grid', gap: '1.2rem' }}>
+      <H2>شكل الهيدر (أول حاجة في الصفحة)</H2>
+      <div className="field" style={{ maxWidth: 320 }}><label htmlFor="h-hero">الهيدر</label>
+        <select id="h-hero" value={h.hero || ''} onChange={(e) => setH({ ...h, hero: e.target.value })}><option value="">الافتراضي</option>{HERO_OPTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+      <H2>فيديو الهيدر</H2>
+      <div style={grid}>
+        <div className="field"><label>الفيديو (MP4 — أقل من 45 ميجا){busy === 'video_url' && ' — جاري الرفع…'}</label>
+          {h.video_url && <video src={h.video_url} muted controls style={{ width: '100%', maxHeight: 180, background: '#000' }} />}
+          <input type="file" accept="video/mp4,video/webm" onChange={up('video_url', false)} disabled={!!busy} />
+          {h.video_url && <button type="button" className="btn btn-ghost" onClick={() => setH({ ...h, video_url: '' })}>رجّعي الفيديو الأصلي</button>}</div>
+        <div className="field"><label>صورة بتظهر لحد ما الفيديو يحمّل{busy === 'poster_url' && ' — جاري الرفع…'}</label>
+          {h.poster_url && <img src={h.poster_url} alt="" style={{ width: '100%', maxHeight: 180, objectFit: 'cover' }} />}
+          <input type="file" accept="image/*" onChange={up('poster_url', true)} disabled={!!busy} />
+          {h.poster_url && <button type="button" className="btn btn-ghost" onClick={() => setH({ ...h, poster_url: '' })}>رجّعي الصورة الأصلية</button>}</div>
+      </div>
+      <H2>الأقسام اللي بتظهر</H2>
+      <div style={{ ...grid, gap: '.4rem' }}>{HOME_SECTIONS.map(([k, l]) => (
+        <label key={k} style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}>
+          <input type="checkbox" checked={!hidden.includes(k)} onChange={(e) => setH({ ...h, hidden: e.target.checked ? hidden.filter((x) => x !== k) : [...hidden, k] })} /> {l}
+        </label>))}</div>
+      <button className="btn btn-volt" style={{ width: 'max-content' }} disabled={!!busy}>حفظ الصفحة الرئيسية</button>
+    </form>
+  )
+}
+
+const TABS = [['orders', 'الطلبات', Orders], ['messages', 'الرسائل', Messages], ['products', 'المنتجات', Products], ['home', 'الصفحة الرئيسية', HomePage], ['texts', 'النصوص', Texts], ['contact', 'بيانات التواصل', Contact], ['settings', 'العروض والشحن', Settings], ['restock', 'طلبات التوفير', Restock]]
 export default function AdminApp() {
   const { session, api, login, logout } = useApi()
   const [tab, setTab] = useState('orders')
