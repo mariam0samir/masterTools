@@ -71,7 +71,7 @@ function VideoIntro() {
   const hs = useSettings().home || {}
   const togglePlay = () => { const el = v.current; if (!el) return; if (el.paused) { el.play().catch(() => {}); setPlaying(true) } else { el.pause(); setPlaying(false) } }
   return (
-    <section className="es-intro">
+    <section className="es-intro" style={{ '--poster': `url("${hs.poster_url || '/video/hero-poster.jpg'}")` }}>
       <video key={hs.video_url || 'default'} ref={v} autoPlay muted loop playsInline preload="auto" poster={hs.poster_url || '/video/hero-poster.jpg'} aria-hidden="true"
         onPlaying={ready} onLoadedData={() => reducedMotion() && ready()}>
         {hs.video_url ? <source src={hs.video_url} /> : <><source src="/video/hero.webm" type="video/webm" /><source src="/video/hero.mp4" type="video/mp4" /></>}

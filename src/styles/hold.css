@@ -29,3 +29,11 @@
   .vh-hang i { height: 10svh; }
 }
 @media (prefers-reduced-motion: reduce) { .vh-hang, .vh-copy > * { animation: none; } }
+
+/* الموبايل والشاشات الطولية: الفيديو بيظهر كامل (من غير قص) والكلام تحته */
+@media (max-width: 700px), (max-aspect-ratio: 4/5) {
+  .es-home .es-intro { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 26px; padding: 84px 0 96px; background: radial-gradient(ellipse at 50% 30%, #1f2a3d, #0b1120 70%); }
+  .es-home .es-intro::before { background: var(--poster) center / cover; filter: blur(34px) saturate(1.2); opacity: .35; transform: scale(1.2); }
+  .es-home .es-intro > video { position: relative; inset: auto; z-index: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; flex: none; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+  .es-home .es-intro .es-intro-in { position: relative; z-index: 1; }
+}
