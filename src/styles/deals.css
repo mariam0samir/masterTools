@@ -84,36 +84,71 @@
   .dl-prices strong { font-size: 24px; }
 }
 
-/* ═══════ السلم الكهربائي ═══════ */
-.esc { position: relative; height: 600px; overflow: hidden; border-radius: 6px; }
-.esc-rail { position: absolute; transform-origin: 0 0; z-index: 1; pointer-events: none; }
-.esc-glass { position: absolute; inset-inline: 0; bottom: 0; height: 150px; background: linear-gradient(rgba(220, 235, 245, .18), rgba(220, 235, 245, .32)); border-top: 1px solid rgba(255, 255, 255, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
-.esc-hand { position: absolute; inset-inline: 0; bottom: 146px; height: 12px; border-radius: 6px; background: linear-gradient(#3a3d43, #111317 60%, #2a2d33); box-shadow: 0 4px 8px rgba(0, 0, 0, .35); }
-.esc-steps { position: absolute; inset-inline: 0; top: 0; height: 20px; background-color: #aab1ba;
-  background-image: repeating-linear-gradient(90deg, #5d636c 0 3px, #c9cfd6 3px 6px, #aab1ba 6px 28px), linear-gradient(#e5e7eb, #9aa1ab);
-  background-blend-mode: multiply; box-shadow: 0 -2px 0 #e5e7eb inset; animation: escSteps var(--stepT, .6s) linear infinite; }
-.esc-skirt { position: absolute; inset-inline: 0; top: 20px; height: 90px; background: linear-gradient(#3b3f46, #23262b); box-shadow: inset 0 3px 0 #6b7280; }
-.esc-skirt::after { content: ''; position: absolute; inset: 14px 0 auto; height: 6px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .1) 0 40px, transparent 40px 80px); }
-@keyframes escSteps { to { background-position: -28px 0, 0 0; } }
-
-.esc-lane { list-style: none; margin: 0; padding: 0; }
-.esc-car { position: absolute; z-index: 2; transform: translateY(-100%); animation: escRide var(--T, 24s) linear infinite; }
-.esc-car .dl-tag { width: 100%; margin: 0; left: auto; translate: none; justify-self: auto; transform-origin: 50% 100%; rotate: 0deg; padding-top: 30px; }
-.esc-car .dl-hole { display: none; }
-@keyframes escRide { 0% { translate: 0 0; opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { translate: var(--dx) var(--dy); opacity: 0; } }
-.esc.stop :is(.esc-car, .esc-steps) { animation-play-state: paused; }
-.esc-car:hover { z-index: 5; }
-.esc-car:hover .dl-tag { translate: 0 -6px; }
-.dl-timg { display: grid; place-items: center; width: 100%; height: 110px; }
-.dl-timg img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .2)); }
 .dl-label { max-width: 100%; text-align: center; line-height: 1.35; }
-.esc-btn { position: absolute; z-index: 6; top: 12px; inset-inline-start: 12px; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(17, 19, 23, .82); color: #fff; font: 600 13px var(--body, inherit); cursor: pointer; }
-.esc-btn:hover { background: #f42c37; }
-@media (max-width: 560px) {
-  .esc { height: 540px; }
-  .esc-car .dl-tag { padding: 26px 10px 12px; gap: 5px; }
-  .esc-car .dl-name { font-size: 13.5px; }
-  .esc-car .dl-prices strong { font-size: 21px; }
-  .dl-timg { height: 84px; }
-  .esc-glass { height: 120px; } .esc-hand { bottom: 116px; }
+
+/* ═══════ العروض بتتدق على الحيطة ═══════ */
+.nw { position: relative; }
+.nw-stage { position: relative; min-height: 400px; display: grid; animation: nwShake .5s .36s both; }
+.nw-slide { grid-area: 1 / 1; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(16px, 4vw, 60px); padding-inline: clamp(0px, 2vw, 30px); }
+.nw-art { position: relative; display: grid; place-items: center; min-height: 300px; }
+.nw-box { position: relative; display: block; width: 100%; max-width: 560px; }
+.nw-art.top .nw-box { width: auto; max-width: 340px; padding-top: 34px; }
+.nw-box img { display: block; width: 100%; filter: drop-shadow(14px 22px 16px rgba(40, 22, 8, .5)); }
+.nw-art.top .nw-box img { max-height: 280px; width: auto; max-width: 100%; margin: auto; }
+.nw-art.gun .dl-peg { top: 39%; }
+.nw-art.top .dl-peg.p0 { top: 6px; } .nw-art.top .dl-wire { top: 6px; width: 46px; height: 40px; }
+.nw-dust { position: absolute; width: 90px; height: 90px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 210, .95), rgba(210, 180, 140, .55) 35%, transparent 70%); opacity: 0; pointer-events: none; z-index: 3; }
+.nw-dust.d1 { left: 38%; top: 39%; } .nw-dust.d2 { left: 61%; top: 39%; } .nw-dust.d0 { left: 50%; top: 6px; }
+.nw-tagwrap { position: relative; display: grid; justify-items: center; padding-top: 70px; }
+.nw-string { position: absolute; top: 0; left: 50%; width: 2px; height: 90px; background: linear-gradient(#3f2d1d, #6b5440); }
+.nw-string::before { content: ''; position: absolute; top: -9px; left: 50%; translate: -50% 0; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #c3c9d0 40%, #6b7280 75%); box-shadow: 0 3px 5px rgba(0, 0, 0, .35); }
+.nw-tagwrap .dl-tag { width: min(300px, 100%); left: auto; translate: none; justify-self: center; rotate: -2deg; padding: 40px 22px 20px; gap: 8px; }
+.nw-tagwrap .dl-prices strong { font-size: 34px; }
+.nw-tagwrap .dl-name { font-size: 17px; }
+
+/* الدقة: جاي من قدّام كبير ومغبّش ← بيخبط في الحيطة */
+.nw-slide.wait { opacity: 0; }
+.nw-slide.hit .nw-art { animation: nwSlam .55s cubic-bezier(.5, 0, .75, 0) both, nwSettle .5s .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.nw-slide.hit .nw-tagwrap { animation: nwTagIn .7s .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+.nw-slide.hit .dl-peg { animation: nwPeg .35s .5s cubic-bezier(.3, 1.8, .5, 1) both; }
+.nw-slide.hit .nw-dust { animation: nwDust .7s .52s ease-out both; }
+.nw-slide.drop { pointer-events: none; z-index: 0; }
+.nw-slide.drop .nw-art { animation: nwDrop .6s cubic-bezier(.5, 0, .9, .5) both; }
+.nw-slide.drop .nw-tagwrap { animation: nwDropTag .5s ease-in both; }
+.nw-slide.hit { z-index: 1; }
+@keyframes nwSlam { from { scale: 1.9; translate: 0 -40px; opacity: 0; filter: blur(8px); } 60% { opacity: 1; } to { scale: 1; translate: 0 0; opacity: 1; filter: none; } }
+@keyframes nwSettle { 0% { scale: 1; } 30% { scale: .97 1.02; } 60% { scale: 1.01; } 100% { scale: 1; } }
+@keyframes nwPeg { from { scale: 0; } to { scale: 1; } }
+@keyframes nwDust { 0% { opacity: 0; scale: .2; } 20% { opacity: 1; } 100% { opacity: 0; scale: 1.8; } }
+@keyframes nwTagIn { from { opacity: 0; translate: 0 -60px; rotate: 14deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+@keyframes nwDrop { to { translate: 0 260px; rotate: -14deg; opacity: 0; } }
+@keyframes nwDropTag { to { translate: 0 120px; rotate: 18deg; opacity: 0; } }
+@keyframes nwShake { 0%, 100% { translate: 0 0; } 15% { translate: -6px 3px; } 30% { translate: 5px -3px; } 45% { translate: -4px 2px; } 60% { translate: 2px -1px; } 75% { translate: -1px 0; } }
+
+/* التنقل: أسهم + صور صغيرة + عداد للعرض اللي بعده */
+.nw-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 26px; }
+.nw-arrow { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(23, 18, 13, .85); color: #fff; font: 700 26px/1 sans-serif; cursor: pointer; display: grid; place-items: center; padding-bottom: 3px; }
+.nw-arrow:hover { background: #f42c37; }
+.nw-thumbs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.nw-thumbs button { position: relative; width: 74px; height: 56px; border-radius: 10px; border: 2px solid transparent; background: rgba(255, 253, 248, .85); padding: 5px; cursor: pointer; overflow: hidden; transition: transform .2s, border-color .2s; }
+.nw-thumbs button:hover { transform: translateY(-3px); }
+.nw-thumbs button.on { border-color: #f42c37; background: #fffdf8; }
+.nw-thumbs img { width: 100%; height: 100%; object-fit: contain; }
+.nw-timer { position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: #f42c37; transform-origin: right; animation: nwTimer linear both; }
+html[dir='ltr'] .nw-timer { transform-origin: left; }
+@keyframes nwTimer { from { scale: 0 1; } to { scale: 1 1; } }
+
+.nw.still .nw-stage, .nw.still .nw-slide * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .nw-stage, .nw-slide * { animation: none !important; } }
+@media (max-width: 760px) {
+  .nw-stage { min-height: 0; }
+  .nw-slide { grid-template-columns: 1fr; gap: 0; }
+  .nw-art { min-height: 0; padding-top: 10px; }
+  .nw-art.top .nw-box img { max-height: 190px; }
+  .nw-tagwrap { padding-top: 54px; }
+  .nw-string { height: 70px; }
+  .nw-tagwrap .dl-tag { width: min(270px, 100%); }
+  .nw-tagwrap .dl-prices strong { font-size: 28px; }
+  .nw-thumbs button { width: 58px; height: 46px; }
+  .nw-arrow { width: 40px; height: 40px; }
 }

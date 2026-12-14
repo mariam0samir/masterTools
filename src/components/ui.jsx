@@ -144,3 +144,14 @@ export function useTitle(title, { desc, image, noindex = false } = {}) {
 export function goHome(e, pathname) {
   if (pathname === '/' ) { e.preventDefault(); if (location.hash) history.replaceState(null, '', '/'); scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }) }
 }
+
+// النزول لسكشن بالـ id — بيحسب مكانه الحقيقي (من غير تأثير حركات الدخول) وبيجرب كذا مرة لو لسه ما ظهرش
+export function scrollToId(id, tries = 12) {
+  const el = document.getElementById(id) || (id === 'deals' ? document.getElementById('offer') : null)
+  if (!el) { if (tries > 0) setTimeout(() => scrollToId(id, tries - 1), 150); return }
+  // العروض: بننزل على الحيطة نفسها (والعنوان يفضل باين فوقها) عشان الحيطة كلها تبان
+  const target = (id === 'deals' && el.querySelector('.dl-board')) || el
+  let y = 0; for (let e = target; e; e = e.offsetParent) y += e.offsetTop
+  const head = (document.querySelector('.esn')?.offsetHeight || 70) + (target !== el ? 70 : 0)
+  scrollTo({ top: Math.max(0, y - head - 10), behavior: reducedMotion() ? 'auto' : 'smooth' })
+}

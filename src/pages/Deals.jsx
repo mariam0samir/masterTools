@@ -1,8 +1,7 @@
-// «حيطة العروض»: لوح ورشة مخرّم وعليه سلم كهربائي — العروض طالعة عليه ورا بعض لوحدها.
-// بيقف لما العميل يقف بالماوس أو يلمس (عشان يقرا ويطلب)، وفيه زرار إيقاف/تشغيل.
-// لو الجهاز عامل «تقليل الحركة»: العروض بتظهر متعلّقة على اللوح من غير حركة.
+// «حيطة العروض»: لوح ورشة مخرّم — كل عرض بيتدق عليه «طَق» واحد ورا التاني (زي سلايدر).
+// بيقف لما العميل يقف بالماوس، وفيه أسهم وصور صغيرة للتنقل. «تقليل الحركة»: من غير حركة ولا تقليب لوحده.
 // المنتجات والكلام بيتظبطوا من لوحة التحكم ← العروض والشحن. لو مفيش: DEFAULT_DEALS + أي منتج عليه خصم.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useCart, useProducts, useSettings } from '../lib/store'
@@ -49,81 +48,72 @@ function Tag({ it, now, added, buy, withImg }) {
   )
 }
 
-/* السلم الكهربائي */
-const SPEED = 46 // بكسل في الثانية على السلم
-function Escalator({ items, now, added, buy }) {
-  const { lang } = useLang()
-  const ar = lang === 'ar'
-  const box = useRef(null)
-  const [g, setG] = useState(null)
-  const [paused, setPaused] = useState(false)
-  const [hold, setHold] = useState(false)
-  // كفاية كروت عشان السلم يبان مليان (بيكرر العروض لو قليلة)
-  const lane = items.length ? Array.from({ length: Math.max(items.length, items.length < 3 ? 4 : items.length) }, (_, k) => items[k % items.length]) : []
-
-  useLayoutEffect(() => {
-    const el = box.current; if (!el) return
-    const calc = () => {
-      const W = el.clientWidth, H = el.clientHeight
-      const cw = W < 560 ? 178 : 220
-      const pad = W < 560 ? 70 : 120
-      // نقطة البداية تحت يمين، والنهاية فوق شمال (بيطلع ناحية اتجاه القراية)
-      const sx = W + pad, sy = H - 26, ex = -pad, ey = Math.max(H * 0.42, H - 26 - (W + 2 * pad) * 0.30)
-      const len = Math.hypot(sx - ex, sy - ey)
-      setG({ W, H, cw, sx, sy, ex, ey, len, ang: Math.atan2(sy - ey, sx - ex), T: len / SPEED })
-    }
-    calc()
-    const ro = new ResizeObserver(calc); ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-
-  const stop = paused || hold
+/* المنتج متعلّق على الحيطة: المسدس على مسمارين تحت الماسورة، وأي حاجة تانية على مسمار فوق */
+function Art({ p }) {
+  const { tx } = useLang()
+  const gun = p.category === 'fastening' && /-1200\.webp$/.test(p.images?.[0] || '')
   return (
-    <div className={`esc${stop ? ' stop' : ''}`} ref={box}
-      onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}
-      onFocusCapture={() => setHold(true)} onBlurCapture={() => setHold(false)}>
-      {g && (
-        <>
-          {/* جسم السلم: الدرج بيتحرك + الإزاز + الدرابزين */}
-          <div className="esc-rail" style={{ left: g.ex, top: g.ey, width: g.len, rotate: `${g.ang}rad`, '--stepT': `${28 / SPEED}s` }} aria-hidden="true">
-            <span className="esc-glass" />
-            <span className="esc-hand" />
-            <span className="esc-steps" />
-            <span className="esc-skirt" />
-          </div>
-          <ul className="esc-lane" style={{ '--T': `${g.T}s`, '--dx': `${g.ex - g.sx}px`, '--dy': `${g.ey - g.sy}px` }}>
-            {lane.map((it, k) => (
-              <li key={k} className="esc-car" style={{ left: g.sx - g.cw / 2, top: g.sy, width: g.cw, animationDelay: `${-(g.T / lane.length) * k}s` }}>
-                <Tag it={it} now={now} added={added} buy={buy} withImg />
-              </li>))}
-          </ul>
-          <button type="button" className="esc-btn" onClick={() => setPaused((x) => !x)} aria-pressed={paused}>
-            {paused ? (ar ? '▶ شغّلي السلم' : '▶ Play') : (ar ? '❚❚ وقّفي السلم' : '❚❚ Pause')}
-          </button>
-        </>)}
-    </div>
+    <Link to={`/p/${p.slug}`} className={`nw-art ${gun ? 'gun' : 'top'}`} aria-label={tx(p, 'name')}>
+      <span className="nw-box">
+        <img src={p.images?.[0]} alt="" />
+        {gun ? <><i className="dl-peg p1" /><i className="dl-peg p2" /><i className="nw-dust d1" /><i className="nw-dust d2" /></> : <><i className="dl-peg p0" /><i className="dl-wire" /><i className="nw-dust d0" /></>}
+      </span>
+    </Link>
   )
 }
 
-/* الحيطة الثابتة (من غير حركة) */
-function Wall({ items, now, added, buy }) {
-  const { tx } = useLang()
+/* العروض بتتدق على الحيطة واحد ورا التاني: القديم بيقع، والجديد جاي من قدّام ويتدق «طَق» */
+const EVERY = 4800
+function Nailed({ items, now, added, buy }) {
+  const { lang, tx } = useLang()
+  const ar = lang === 'ar'
+  const [i, setI] = useState(0)
+  const [prev, setPrev] = useState(null)
+  const [hold, setHold] = useState(false)
+  const [seen, setSeen] = useState(false)
+  const [still] = useState(() => reducedMotion())
+  const root = useRef(null)
+  const n = items.length
+  const go = (to) => {
+    const j = ((to % n) + n) % n
+    if (j === i) return
+    setPrev(i); setI(j)
+    // الموبايل بيهتز مع الدقة (أندرويد)
+    if (!still) setTimeout(() => { try { navigator.vibrate?.([60, 30, 25]) } catch { /* */ } }, 380)
+  }
+  useEffect(() => { if (prev == null) return; const t = setTimeout(() => setPrev(null), 700); return () => clearTimeout(t) }, [prev, i])
+  useEffect(() => {
+    const el = root.current; if (!el) return
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 })
+    io.observe(el); return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    if (n < 2 || hold || !seen || still) return
+    const t = setTimeout(() => go(i + 1), EVERY)
+    return () => clearTimeout(t)
+  }, [i, hold, seen, n, still]) // eslint-disable-line react-hooks/exhaustive-deps
+  const slide = (k, cls) => (
+    <div key={cls === 'drop' ? `d${k}` : `c${k}`} className={`nw-slide ${cls}`} aria-hidden={cls === 'drop' ? 'true' : undefined}>
+      <Art p={items[k].p} />
+      <div className="nw-tagwrap"><i className="nw-string" /><Tag it={items[k]} now={now} added={added} buy={buy} /></div>
+    </div>)
   return (
-    <ul className={`dl-grid n${Math.min(items.length, 3)}`}>
-      {items.map((it, k) => {
-        const { p } = it
-        const gun = p.category === 'fastening' && /-1200\.webp$/.test(p.images?.[0] || '')
-        return (
-          <li key={p.slug} className={`dl-slot ${gun ? 'gun' : 'top'}`} style={{ '--i': k }}>
-            <Link to={`/p/${p.slug}`} className="dl-hang" aria-label={tx(p, 'name')}>
-              {gun
-                ? <span className="dl-gunbox"><img src={p.images?.[0]} alt="" loading="lazy" /><i className="dl-peg p1" /><i className="dl-peg p2" /><i className="dl-string" /></span>
-                : <><img src={p.images?.[0]} alt="" loading="lazy" /><i className="dl-peg p0" /><i className="dl-wire" /><i className="dl-string" /></>}
-            </Link>
-            <Tag it={it} now={now} added={added} buy={buy} />
-          </li>)
-      })}
-    </ul>
+    <div ref={root} className={`nw${still ? ' still' : ''}${hold ? ' hold' : ''}`} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocusCapture={() => setHold(true)} onBlurCapture={() => setHold(false)}
+      aria-roledescription="carousel" aria-label={ar ? 'العروض' : 'Deals'}>
+      <div className="nw-stage" key={`shake-${i}`}>
+        {prev != null && slide(prev, 'drop')}
+        {slide(i, still ? 'rest' : seen || prev != null ? 'hit' : 'wait')}
+      </div>
+      {n > 1 && (
+        <div className="nw-nav">
+          <button type="button" className="nw-arrow" onClick={() => go(i + (ar ? 1 : -1))} aria-label={ar ? 'العرض اللي بعده' : 'Previous'}>‹</button>
+          <div className="nw-thumbs" role="tablist">{items.map((it, k) => (
+            <button key={it.slug} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => go(k)} aria-label={tx(it.p, 'name')}>
+              <img src={it.p.images?.[0]} alt="" />{k === i && !still && !hold && seen && <span className="nw-timer" style={{ animationDuration: `${EVERY}ms` }} />}
+            </button>))}</div>
+          <button type="button" className="nw-arrow" onClick={() => go(i + (ar ? -1 : 1))} aria-label={ar ? 'العرض اللي قبله' : 'Next'}>›</button>
+        </div>)}
+    </div>
   )
 }
 
@@ -135,7 +125,6 @@ export default function Deals() {
   const { add } = useCart()
   const [now, setNow] = useState(Date.now())
   const [added, setAdded] = useState('')
-  const [still] = useState(() => typeof window !== 'undefined' && reducedMotion())
   const list = cfg.items?.length ? cfg.items : DEFAULT_DEALS
   const hasTimer = list.some((x) => x.ends_at)
   useEffect(() => { if (!hasTimer) return; const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [hasTimer])
@@ -153,12 +142,12 @@ export default function Deals() {
         <div className="dl-head" data-reveal>
           <p className="dl-k">{cfg[`kicker_${lang}`] || (ar ? 'لفترة محدودة' : 'Limited time')}</p>
           <h2>{cfg[`title_${lang}`] || (ar ? 'حيطة العروض' : 'The deals wall')}</h2>
-          <p className="dl-sub">{cfg[`sub_${lang}`] || (ar ? 'العروض طالعة على السلم ورا بعض — وقّفي عليها بالماوس أو المسيها عشان تقفي وتطلبي.' : 'Deals ride up the escalator — hover or tap to stop and order.')}</p>
+          <p className="dl-sub">{cfg[`sub_${lang}`] || (ar ? 'كل عرض بيتدق على الحيطة ورا التاني — اختار اللي يعجبك واطلبه.' : 'Each deal gets nailed to the wall, one after another.')}</p>
         </div>
       </div>
       <div className="dl-board">
         <span className="dl-bolt b1" /><span className="dl-bolt b2" /><span className="dl-bolt b3" /><span className="dl-bolt b4" />
-        {still ? <Wall items={items} now={now} added={added} buy={buy} /> : <Escalator items={items} now={now} added={added} buy={buy} />}
+        <Nailed items={items} now={now} added={added} buy={buy} />
       </div>
     </section>
   )
