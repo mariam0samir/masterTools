@@ -99,42 +99,6 @@ function VideoIntro() {
   )
 }
 
-/* ───────── الهيرو ───────── */
-const SLIDES = [
-  { small: 'home.l1', title: 'home.l2', ghost: 'PRECISION', img: ['/img/yellow-1200.webp'], to: '/p/fastening-tool-yellow' },
-  { small: 'home.l3', title: 'home.l4', ghost: 'POWER', img: ['/img/orange-1200.webp'], to: '/p/fastening-tool-orange' },
-  { small: 'home.l5', title: 'home.l6', ghost: 'MASTER', img: ['/img/red-1200.webp'], to: '/p/fastening-tool-red' },
-  { small: 'home.l7', title: 'home.l8', ghost: 'COLOURS', img: ['/img/red-1200.webp', '/img/yellow-1200.webp'], to: '/shop' },
-]
-const GHOST = ['PRECISION', 'POWER', 'MASTER', 'TOOLS']
-function Hero() {
-  const { lang, t, tx } = useLang()
-  const picked = usePicks('hero')
-  // لو اتختارت منتجات من لوحة التحكم، كل منتج شريحة باسمه وصورته
-  const slides = picked ? picked.map((p, k) => ({ small: t(p.category === 'accessories' ? 'cat.parts' : `cat.${p.category}`), title: tx(p, 'name'), ghost: GHOST[k % GHOST.length], img: [p.images?.[0]].filter(Boolean), to: `/p/${p.slug}` })) : SLIDES
-  const [i, setI] = useState(0)
-  useEffect(() => { if (reducedMotion()) return; const tm = setTimeout(() => setI((x) => (x + 1) % slides.length), 5000); return () => clearTimeout(tm) }, [i, slides.length])
-  const s = slides[i % slides.length]
-  return (
-    <section className="es-hero-sec">
-      <div className="es-hero" aria-roledescription="carousel">
-        <div className="es-hero-in es-wrap" key={i}>
-          <div className="es-hero-txt">
-            <p className="es-hero-small">{pick(lang, s.small)}</p>
-            <h2 className="es-hero-title">{pick(lang, s.title)}</h2>
-            <span className="es-hero-ghost" aria-hidden="true" dir="ltr">{s.ghost}</span>
-            <Link to={s.to} className="es-btn">{t('shopNow')}</Link>
-          </div>
-          <div className={`es-hero-img ${s.img.length > 1 ? 'duo' : ''}`}>
-            {s.img.map((src, k) => <img key={k} src={src} alt="" width="1200" height="470" fetchPriority={i === 0 ? 'high' : 'low'} />)}
-          </div>
-        </div>
-        <div className="es-dots">{slides.map((_, k) => <button key={k} type="button" className={k === i % slides.length ? 'on' : ''} onClick={() => setI(k)} aria-label={String(k + 1)} />)}</div>
-      </div>
-    </section>
-  )
-}
-
 /* ───────── المميزات ───────── */
 const SERVICES = [
   ['cash', 'home.l9', 'home.l10'],
@@ -273,11 +237,11 @@ function useScrollZoom(deps) {
 // الهيدر: ?hero=... في اللينك، أو اللي اخترتيه من زرار «الهيدر» (في وضع التطوير)، أو DEFAULT_HERO
 const DEV = !!(import.meta.env && import.meta.env.DEV)
 // أقسام الصفحة الرئيسية بالترتيب (الأسماء في data/hero.js) — أي قسم ممكن يتخفي من لوحة التحكم
-const SECTION_COMP = { products: Products, deals: Deals, ticker: Ticker, hero: Hero, services: Services, tagline: Tagline, offer: OfferBanner, cartoon: Cartoon, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
+const SECTION_COMP = { products: Products, deals: Deals, ticker: Ticker, services: Services, tagline: Tagline, offer: OfferBanner, cartoon: Cartoon, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
 
 /* ───────── دخول كل سكشن مع السكرول ───────── */
 // نوع الدخول لكل سكشن — السكاشن المتثبتة و«منتجاتنا» (كروتها ليها حركة 3D خاصة بيها) مالهاش دخول عشان ما تتلخبطش
-const FX = { ticker: 'fade', hero: 'zoom', services: 'rise', deals: 'tilt', tagline: 'wipe', offer: 'zoom', cartoon: 'wipe', showcase: 'rise', spotlight: 'zoom', gallery: 'tilt', why: 'rise', cta: 'zoom', brands: 'fade' }
+const FX = { ticker: 'fade', services: 'rise', deals: 'tilt', tagline: 'wipe', offer: 'zoom', cartoon: 'wipe', showcase: 'rise', spotlight: 'zoom', gallery: 'tilt', why: 'rise', cta: 'zoom', brands: 'fade' }
 function SX({ k, children }) {
   const ref = useRef(null)
   useEffect(() => {
