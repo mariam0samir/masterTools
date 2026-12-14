@@ -41,19 +41,7 @@ export default function Checkout() {
           const r = await sb('/rest/v1/rpc/create_order', { method: 'POST', body: { payload: { ...f, phone, lang, items: items.map((i) => ({ id: i.slug || i.id, slug: i.slug, qty: i.qty, price: i.price, name_ar: i.name_ar })) } } })
           num = String(r?.order_number ?? '')
           saved = !!num
-        } catch (ex) {
-          console.error('[MT] create_order failed:', ex.message)
-          // تسجيل مباشر في جدول الطلبات (بيظهر في اللوحة وعليه «راجعيه»)
-          try {
-            const sub = items.reduce((a, i) => a + i.qty * i.price, 0)
-            await sb('/rest/v1/orders', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: {
-              name: f.name, phone, governorate: f.governorate, city: f.city, address: f.address,
-              notes: f.notes || null, items: items.map((i) => ({ slug: i.slug, name_ar: i.name_ar, price: i.price, qty: i.qty })),
-              subtotal: sub, shipping: ship, total: sub + ship, lang, status: 'new', needs_review: true,
-            } })
-            saved = true
-          } catch (ex2) { console.error('[MT] direct order insert failed:', ex2.message) }
-        }
+        } catch (ex) { console.error('[MT] create_order failed:', ex.message) }
       }
       // رقم طلب مؤقت لو قاعدة البيانات لسه مش متوصلة
       if (!num) { const d = new Date(); num = `MT-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}` }
@@ -72,9 +60,16 @@ export default function Checkout() {
         },
       }
       const wa = text()
-      // بيتبعت بكل الطرق مع بعض (الإيميل + قاعدة البيانات كرسالة لو الطلب نفسه ما اتسجلش)،
+      const sub = items.reduce((a, i) => a + i.qty * i.price, 0)
+      // لو create_order ما سجّلش الطلب، بيتسجّل مباشرة في جدول الطلبات (وعليه «راجعيه»)
+      const row = {
+        name: f.name, phone, governorate: f.governorate, city: f.city, address: f.address,
+        notes: f.notes || null, items: items.map((i) => ({ slug: i.slug, name_ar: i.name_ar, price: i.price, qty: i.qty })),
+        subtotal: sub, shipping: ship, total: sub + ship, lang, status: 'new', needs_review: true,
+      }
+      // بيتبعت بكل الطرق مع بعض (الإيميل + جدول الطلبات لو create_order ما سجّلهوش)،
       // ولو كله فشل بيتحفظ على الجهاز ويتبعت لوحده بعدين، والعميل بيشوف زرار الواتساب.
-      deliver({ id: `order-${num}`, alreadySaved: saved, mail, db: saved ? null : { name: f.name, phone, message: `🛒 طلب ${num}\n${wa}` } })
+      deliver({ id: `order-${num}`, alreadySaved: saved, mail, db: saved ? null : { table: 'orders', row, num } })
         .then((ok) => { if (!ok) setDone((d) => d && { ...d, failed: true }) })
       clear(); try { sessionStorage.removeItem('mt-co') } catch {}
       setDone({ num, phone, wa }); scrollTo(0, 0)

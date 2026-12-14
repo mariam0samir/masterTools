@@ -1,0 +1,210 @@
+import { useEffect, useMemo, useState } from 'react'
+import { CONFIG } from '../lib/config'
+import { FALLBACK_SETTINGS } from '../data/defaults'
+import { HOME_SECTIONS, HERO_OPTIONS } from '../data/hero'
+import { Icon, Pill, money, ago, fullDate, Empty, compress } from './ui'
+
+/* ---------- نظرة عامة ---------- */
+export function Overview({ data, go }) {
+  const { orders, messages, products, restock } = data
+  const s = useMemo(() => {
+    const now = new Date(), today = now.toDateString()
+    const live = orders.filter((o) => o.status !== 'cancelled')
+    const month = live.filter((o) => { const d = new Date(o.created_at); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear() })
+    return {
+      fresh: orders.filter((o) => o.status === 'new').length,
+      today: orders.filter((o) => new Date(o.created_at).toDateString() === today).length,
+      month: month.reduce((a, o) => a + (+o.total || 0), 0), monthN: month.length,
+      ship: orders.filter((o) => o.status === 'confirmed').length,
+      unread: messages.filter((m) => !m.is_read).length,
+      low: products.filter((p) => p.active && (+p.stock || 0) <= 3).sort((a, b) => a.stock - b.stock),
+    }
+  }, [orders, messages, products])
+  const n = (x) => x.toLocaleString('ar-EG')
+  return (
+    <div className="a-over">
+      <div className="a-kpis">
+        <button className="a-kpi hot" onClick={() => go('orders')}><span>طلبات جديدة مستنية</span><b>{n(s.fresh)}</b><small>{s.today ? `${n(s.today)} النهارده` : 'مفيش طلبات النهارده لسه'}</small></button>
+        <button className="a-kpi" onClick={() => go('orders')}><span>متأكدة ومستنية الشحن</span><b>{n(s.ship)}</b><small>اتصلتي بيهم وجاهزين</small></button>
+        <div className="a-kpi"><span>مبيعات الشهر ده</span><b>{money(s.month)}</b><small>{n(s.monthN)} طلب من غير الملغي</small></div>
+        <button className="a-kpi" onClick={() => go('messages')}><span>رسايل مش مقروءة</span><b>{n(s.unread)}</b><small>من صفحة «تواصل معانا»</small></button>
+      </div>
+      <div className="a-split">
+        <div className="a-card flush">
+          <div className="a-cardhead"><h3>آخر الطلبات</h3><button className="a-link" onClick={() => go('orders')}>كل الطلبات</button></div>
+          {!orders.length ? <Empty icon="orders" title="مفيش طلبات لسه" /> : (
+            <ul className="a-recent">{orders.slice(0, 6).map((o) => (
+              <li key={o.id}><button onClick={() => go('orders', o)}>
+                <span><b>{o.name}</b><small>#{o.order_number} — {o.governorate} — {ago(o.created_at)}</small></span>
+                <span className="end"><b>{money(o.total)}</b><Pill s={o.status} /></span>
+              </button></li>))}</ul>)}
+        </div>
+        <div className="a-stack">
+          <div className="a-card flush">
+            <div className="a-cardhead"><h3>منتجات قربت تخلص</h3><button className="a-link" onClick={() => go('products')}>المنتجات</button></div>
+            {!s.low.length ? <p className="a-pad muted">كل المنتجات الظاهرة فيها مخزون كفاية.</p> : (
+              <ul className="a-recent">{s.low.slice(0, 5).map((p) => (
+                <li key={p.id}><button onClick={() => go('products')}>
+                  <span className="a-thumb sm">{p.images?.[0] ? <img src={p.images[0]} alt="" /> : <Icon n="box" />}</span>
+                  <span><b>{p.name_ar}</b></span>
+                  <span className="end">{+p.stock <= 0 ? <span className="a-pill st-cancelled">خلص</span> : <span className="a-pill st-confirmed">{n(+p.stock)} بس</span>}</span>
+                </button></li>))}</ul>)}
+          </div>
+          {restock.length > 0 && (
+            <button className="a-card a-tip" onClick={() => go('restock')}>
+              <b>{n(restock.length)} عميل مستني منتج يتوفّر</b><small>شوفي مين وكلّميهم لما المخزون ينزل</small>
+            </button>)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- طلبات التوفير ---------- */
+export function Restock({ data }) {
+  const { restock, products } = data
+  const name = (id) => products.find((p) => p.id === id || p.slug === id)?.name_ar || id
+  if (!restock.length) return <Empty icon="bell" title="مفيش حد مستني منتج">لما منتج يخلص والعميل يسيب رقمه عشان تكلميه لما يتوفّر، هيظهر هنا.</Empty>
+  return (
+    <div className="a-card flush"><table className="a-table">
+      <thead><tr><th>المنتج</th><th>الموبايل</th><th>من إمتى</th></tr></thead>
+      <tbody>{restock.map((r) => (
+        <tr key={r.id}><td><b>{name(r.product_id)}</b></td><td><a href={`https://wa.me/2${r.phone}`} target="_blank" rel="noreferrer" dir="ltr">{r.phone}</a></td><td className="muted" title={fullDate(r.created_at)}>{ago(r.created_at)}</td></tr>))}</tbody>
+    </table></div>
+  )
+}
+
+/* ---------- الإعدادات: تحميل وحفظ مفتاح واحد ---------- */
+function useSetting(api, msg, key) {
+  const [v, setV] = useState(null)
+  useEffect(() => {
+    api(`/rest/v1/settings?select=value&key=eq.${key}`).then((r) => setV(structuredClone(r?.[0]?.value ?? FALLBACK_SETTINGS[key] ?? {}))).catch((e) => msg(e.message))
+  }, [api, msg, key])
+  const save = async (value) => {
+    try { await api('/rest/v1/settings', { method: 'POST', body: [{ key, value }], headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); msg('اتحفظ — هيظهر في الموقع أول ما الصفحة تتحدّث.', true) } catch (ex) { msg(ex.message) }
+  }
+  return [v, setV, save]
+}
+async function uploadFile(api, file, image) {
+  const blob = image ? await compress(file) : file
+  const ext = image ? 'webp' : (file.name.split('.').pop() || 'bin').toLowerCase()
+  const name = `site/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+  await api(`/storage/v1/object/products/${name}`, { method: 'POST', body: blob, raw: true, headers: { 'Content-Type': image ? 'image/webp' : file.type || 'application/octet-stream', 'cache-control': '31536000' } })
+  return `${CONFIG.SUPABASE_URL}/storage/v1/object/public/products/${name}`
+}
+const Loading = () => <p className="muted a-pad">جاري التحميل…</p>
+const Save = ({ children = 'احفظي', disabled }) => <div className="a-savebar"><span /><button className="a-btn primary" disabled={disabled}>{children}</button></div>
+
+/* ---------- الصفحة الرئيسية ---------- */
+export function HomePage({ api, msg }) {
+  const [h, setH, save] = useSetting(api, msg, 'home')
+  const [busy, setBusy] = useState('')
+  if (!h) return <Loading />
+  const hidden = h.hidden || []
+  const up = (field, image) => async (e) => {
+    const file = e.target.files?.[0]; if (!file) return
+    if (!image && file.size > 45 * 1024 * 1024) { msg('الفيديو أكبر من 45 ميجا — اضغطيه الأول.'); return }
+    setBusy(field); msg(image ? 'جاري رفع الصورة…' : 'جاري رفع الفيديو… استني لحد ما يخلص', true)
+    try { const url = await uploadFile(api, file, image); setH((x) => ({ ...x, [field]: url })); msg('اترفع — دوسي «احفظي» تحت.', true) } catch (ex) { msg(ex.message) }
+    setBusy(''); e.target.value = ''
+  }
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); save(h) }} className="a-form">
+      <div className="a-card">
+        <h3>أول حاجة في الصفحة</h3>
+        <div className="field" style={{ maxWidth: 340 }}><label htmlFor="h-hero">شكل الهيدر</label>
+          <select id="h-hero" value={h.hero || ''} onChange={(e) => setH({ ...h, hero: e.target.value })}><option value="">الافتراضي (الفيديو)</option>{HERO_OPTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+      </div>
+      <div className="a-card">
+        <h3>فيديو الهيدر</h3>
+        <div className="a-fields two">
+          <div className="field"><label>الفيديو (MP4، أقل من 45 ميجا){busy === 'video_url' && ' — جاري الرفع…'}</label>
+            <div className="a-media">{h.video_url ? <video src={h.video_url} muted controls /> : <video src="/video/hero.mp4" muted controls poster="/video/hero-poster.jpg" />}</div>
+            <div className="a-row"><label className="a-btn sm"><Icon n="upload" s={16} />غيّري الفيديو<input type="file" accept="video/mp4,video/webm" hidden onChange={up('video_url', false)} disabled={!!busy} /></label>
+              {h.video_url && <button type="button" className="a-btn sm" onClick={() => setH({ ...h, video_url: '' })}>رجّعي الأصلي</button>}</div></div>
+          <div className="field"><label>صورة بتظهر لحد ما الفيديو يحمّل{busy === 'poster_url' && ' — جاري الرفع…'}</label>
+            <div className="a-media"><img src={h.poster_url || '/video/hero-poster.jpg'} alt="" /></div>
+            <div className="a-row"><label className="a-btn sm"><Icon n="upload" s={16} />غيّري الصورة<input type="file" accept="image/*" hidden onChange={up('poster_url', true)} disabled={!!busy} /></label>
+              {h.poster_url && <button type="button" className="a-btn sm" onClick={() => setH({ ...h, poster_url: '' })}>رجّعي الأصلية</button>}</div></div>
+        </div>
+      </div>
+      <div className="a-card">
+        <h3>الأقسام اللي بتظهر في الصفحة</h3>
+        <div className="a-checks">{HOME_SECTIONS.map(([k, l]) => (
+          <label key={k} className="a-switch"><input type="checkbox" checked={!hidden.includes(k)} onChange={(e) => setH({ ...h, hidden: e.target.checked ? hidden.filter((x) => x !== k) : [...hidden, k] })} /><span />{l}</label>))}</div>
+      </div>
+      <Save disabled={!!busy} />
+    </form>
+  )
+}
+
+/* ---------- العروض والشحن ---------- */
+export function Offers({ api, msg }) {
+  const [s, setS] = useState(null)
+  useEffect(() => { api('/rest/v1/settings?select=key,value').then((rows) => { const o = structuredClone(FALLBACK_SETTINGS); rows.forEach((r) => { o[r.key] = r.value }); setS(o) }).catch((e) => msg(e.message)) }, [api, msg])
+  if (!s) return <Loading />
+  const o = s.offer || {}
+  const setOffer = (k) => (e) => setS({ ...s, offer: { ...o, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value } })
+  const lines = (v) => v.split('\n').map((x) => x.trim()).filter(Boolean)
+  const save = async (e) => {
+    e.preventDefault()
+    const rows = [{ key: 'announcement', value: s.announcement }, { key: 'offer', value: { ...o, ends_at: o.ends_at ? new Date(o.ends_at).toISOString() : null } }, { key: 'shipping_fee', value: +s.shipping_fee || 0 }]
+    try { await api('/rest/v1/settings', { method: 'POST', body: rows, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); msg('اتحفظ — هيظهر في الموقع أول ما الصفحة تتحدّث.', true) } catch (ex) { msg(ex.message) }
+  }
+  return (
+    <form onSubmit={save} className="a-form">
+      <div className="a-card">
+        <h3>الشحن</h3>
+        <div className="field" style={{ maxWidth: 260 }}><label htmlFor="o-ship">مصاريف الشحن (ج.م)</label><input id="o-ship" type="number" min="0" value={s.shipping_fee ?? 0} onChange={(e) => setS({ ...s, shipping_fee: e.target.value })} /></div>
+      </div>
+      <div className="a-card">
+        <h3>الشريط اللي فوق الموقع</h3>
+        <p className="muted small">كل سطر رسالة، وبيلفّوا ورا بعض.</p>
+        <div className="a-fields two">
+          <div className="field"><label htmlFor="an-ar">بالعربي</label><textarea id="an-ar" rows="4" defaultValue={(s.announcement?.ar || []).join('\n')} onChange={(e) => setS({ ...s, announcement: { ...s.announcement, ar: lines(e.target.value) } })} /></div>
+          <div className="field"><label htmlFor="an-en">بالإنجليزي</label><textarea id="an-en" rows="4" dir="ltr" defaultValue={(s.announcement?.en || []).join('\n')} onChange={(e) => setS({ ...s, announcement: { ...s.announcement, en: lines(e.target.value) } })} /></div>
+        </div>
+      </div>
+      <div className="a-card">
+        <h3>بانر العرض في الصفحة الرئيسية</h3>
+        <label className="a-switch"><input type="checkbox" checked={!!o.active} onChange={setOffer('active')} /><span />العرض شغال</label>
+        <div className="a-fields two">
+          <div className="field"><label>العنوان الصغير بالعربي</label><input value={o.title_ar || ''} onChange={setOffer('title_ar')} /></div>
+          <div className="field"><label>العنوان الصغير بالإنجليزي</label><input dir="ltr" value={o.title_en || ''} onChange={setOffer('title_en')} /></div>
+          <div className="field"><label>العنوان الكبير بالعربي</label><input value={o.text_ar || ''} onChange={setOffer('text_ar')} /></div>
+          <div className="field"><label>العنوان الكبير بالإنجليزي</label><input dir="ltr" value={o.text_en || ''} onChange={setOffer('text_en')} /></div>
+          <div className="field"><label>ينتهي في (فاضي = آخر الشهر)</label><input type="datetime-local" value={o.ends_at ? String(o.ends_at).slice(0, 16) : ''} onChange={setOffer('ends_at')} /></div>
+          <div className="field"><label>رابط المنتج اللي عليه العرض</label><input dir="ltr" value={o.product_slug || ''} onChange={setOffer('product_slug')} placeholder="fastening-tool-red" /></div>
+        </div>
+      </div>
+      <Save />
+    </form>
+  )
+}
+
+/* ---------- بيانات التواصل ---------- */
+export function Contact({ api, msg }) {
+  const [c, setC, save] = useSetting(api, msg, 'contact')
+  if (!c) return <Loading />
+  const F = (k, label, props = {}) => <div className="field"><label htmlFor={`c-${k}`}>{label}</label><input id={`c-${k}`} value={c[k] || ''} onChange={(e) => setC({ ...c, [k]: e.target.value })} {...props} /></div>
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); save(c) }} className="a-form">
+      <div className="a-card">
+        <h3>التواصل</h3>
+        <div className="a-fields two">
+          {F('whatsapp', 'رقم الواتساب', { dir: 'ltr', placeholder: CONFIG.PHONE })}
+          {F('email', 'الإيميل اللي بيظهر للعملاء', { type: 'email', dir: 'ltr' })}
+          {F('address_ar', 'العنوان بالعربي')}{F('address_en', 'العنوان بالإنجليزي', { dir: 'ltr' })}
+          {F('hours_ar', 'مواعيد العمل بالعربي', { placeholder: 'من السبت للخميس 10 ص — 8 م' })}{F('hours_en', 'مواعيد العمل بالإنجليزي', { dir: 'ltr' })}
+          {F('maps', 'لينك Google Maps', { dir: 'ltr', type: 'url' })}
+        </div>
+      </div>
+      <div className="a-card">
+        <h3>السوشيال ميديا</h3>
+        <p className="muted small">اللي يفضل فاضي مش بيظهر في الموقع.</p>
+        <div className="a-fields two">{['facebook', 'instagram', 'tiktok', 'youtube'].map((k) => F(k, k[0].toUpperCase() + k.slice(1), { dir: 'ltr', type: 'url', placeholder: 'https://' }))}</div>
+      </div>
+      <Save />
+    </form>
+  )
+}
