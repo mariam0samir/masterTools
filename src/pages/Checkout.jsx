@@ -5,7 +5,7 @@ import { useCart, useSettings, sb, sbReady, waLink } from '../lib/store'
 import { CONFIG } from '../lib/config'
 import { GOVERNORATES } from '../data/defaults'
 import { Icon, useTitle } from '../components/ui'
-import { sendEmail, emailReady } from '../lib/sendMessage'
+import { deliver } from '../lib/delivery'
 import { T } from '../lib/i18n'
 
 const loadDraft = () => { try { return JSON.parse(sessionStorage.getItem('mt-co') || '{}') } catch { return {} } }
@@ -60,15 +60,10 @@ export default function Checkout() {
         },
       }
       const wa = text()
-      if (!saved && !emailReady()) {
-        if (CONFIG.WHATSAPP) window.open(waLink(wa), '_blank')
-        else throw new Error('no backend')
-      }
-      // صفحة «شكرًا» بتظهر على طول، والإيميل بيتبعت في الخلفية.
-      // لو الإيميل فشل (ومفيش قاعدة بيانات) بيظهر زرار يبعت الطلب على واتساب عشان ما يضيعش.
-      if (emailReady()) {
-        sendEmail(mail).catch((ex) => { console.error('[MT] order email failed:', ex.message); if (!saved) setDone((d) => d && { ...d, failed: true }) })
-      }
+      // بيتبعت بكل الطرق مع بعض (الإيميل + قاعدة البيانات كرسالة لو الطلب نفسه ما اتسجلش)،
+      // ولو كله فشل بيتحفظ على الجهاز ويتبعت لوحده بعدين، والعميل بيشوف زرار الواتساب.
+      deliver({ id: `order-${num}`, alreadySaved: saved, mail, db: saved ? null : { name: f.name, phone, message: `🛒 طلب ${num} (ما اتسجلش في الطلبات — اتسجل هنا احتياطي)\n${wa}` } })
+        .then((ok) => { if (!ok) setDone((d) => d && { ...d, failed: true }) })
       clear(); try { sessionStorage.removeItem('mt-co') } catch {}
       setDone({ num, phone, wa }); scrollTo(0, 0)
     } catch (ex) {

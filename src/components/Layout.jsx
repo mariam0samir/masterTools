@@ -6,6 +6,7 @@ import { CONFIG } from '../lib/config'
 import { Icon, reducedMotion } from './ui'
 import Navbar from './Navbar'
 import Cursor from './Cursor'
+import { startOutbox } from '../lib/delivery'
 import { T } from '../lib/i18n'
 
 const WA_SVG = <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z" /></svg>
@@ -107,6 +108,8 @@ function ToTop() {
 
 export default function Layout() {
   const { pathname, hash } = useLocation()
+  // أي طلب/رسالة ما اتبعتش (النت كان قاطع مثلًا) بيتبعت لوحده دلوقتي
+  useEffect(() => { startOutbox() }, [])
   useEffect(() => {
     if (hash) { const go = () => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }); setTimeout(go, 80); return }
     scrollTo(0, 0)

@@ -117,20 +117,14 @@ async function viaService({ subject, fields, replyTo = '' }) {
 // background = true: الفورم بيقول «اتبعت» على طول، والإرسال بيكمل في الخلفية (من غير ما يفتح واتساب لوحده)
 export const canSendInBackground = () => emailReady() || sbReady()
 export async function sendMessage({ name, phone, email = '', message, source = 'website' }, { background = false } = {}) {
-  let sent = false
-  if (emailReady()) {
-    sent = await sendEmail({
-      type: 'message',
-      subject: `رسالة جديدة من موقع MASTER TOOLS — ${name}`,
-      fields: { 'الاسم': name, 'الموبايل': phone, ...(email ? { 'الإيميل': email } : {}), 'الرسالة': message, 'من صفحة': source },
-      replyTo: email,
-    }).catch((e) => { console.error('[MT] email failed:', e.message); return false })
-  }
-  if (sbReady()) {
-    try { await sb('/rest/v1/messages', { method: 'POST', body: { name, phone, message: email ? `${message}\n\n${email}` : message }, headers: { Prefer: 'return=minimal' } }); sent = true }
-    catch (e) { if (!sent) throw e }
-  }
-  if (sent) return 'email'
+  const { deliver } = await import('./delivery')
+  const ok = await deliver({
+    id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    mail: { type: 'message', subject: `رسالة جديدة من موقع MASTER TOOLS — ${name}`, fields: { 'الاسم': name, 'الموبايل': phone, ...(email ? { 'الإيميل': email } : {}), 'الرسالة': message, 'من صفحة': source }, replyTo: email },
+    db: { name, phone, message: email ? `${message}\n\n${email}` : message },
+  })
+  if (ok) return 'sent'
+  // متحفظة على الجهاز وهتتبعت لوحدها — بس كمان نديله الواتساب
   if (CONFIG.WHATSAPP && !background) { window.open(waLink(`${name}\n${phone}\n\n${message}`), '_blank'); return 'wa' }
-  throw new Error('no backend')
+  throw new Error('queued')
 }
