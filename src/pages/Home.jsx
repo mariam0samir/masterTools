@@ -16,6 +16,7 @@ import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, CtaBand } fr
 import { T } from '../lib/i18n'
 import { DICT } from '../lib/dict'
 import '../styles/hold.css'
+import '../styles/motion.css'
 
 // النصوص بقت مفاتيح في dict (بتتعدّل من لوحة التحكم) — pick بيرجّع النص، أو الكلمة زي ما هي لو مش مفتاح
 const pick = (lang, o) => (typeof o === 'string' ? (o in DICT.ar ? T(o) : o) : o[lang])
@@ -273,6 +274,21 @@ const DEV = !!(import.meta.env && import.meta.env.DEV)
 // أقسام الصفحة الرئيسية بالترتيب (الأسماء في data/hero.js) — أي قسم ممكن يتخفي من لوحة التحكم
 const SECTION_COMP = { products: Products, deals: Deals, ticker: Ticker, hero: Hero, services: Services, tagline: Tagline, offer: OfferBanner, cartoon: Cartoon, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
 
+/* ───────── دخول كل سكشن مع السكرول ───────── */
+// نوع الدخول لكل سكشن — السكاشن اللي فيها حركة سكرول خاصة بيها (متثبتة) مالهاش دخول عشان ما تتلخبطش
+const FX = { products: 'zoom', ticker: 'fade', hero: 'zoom', services: 'rise', deals: 'tilt', tagline: 'wipe', offer: 'zoom', cartoon: 'wipe', showcase: 'rise', spotlight: 'zoom', gallery: 'tilt', why: 'rise', cta: 'zoom', brands: 'fade' }
+function SX({ k, children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current; if (!el || !FX[k]) return
+    if (typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline: view()')) return
+    if (!('IntersectionObserver' in window) || reducedMotion()) { el.classList.add('in'); return }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect() } }, { rootMargin: '0px 0px -12% 0px' })
+    io.observe(el); return () => io.disconnect()
+  }, [k])
+  return <div ref={ref} className="sx" data-fx={FX[k] || undefined}>{children}</div>
+}
+
 function useHeroChoice() {
   const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
   const canPick = DEV || qs.has('pick')
@@ -306,7 +322,8 @@ export default function Home() {
     <div className="es-home">
       {waiting ? <div className="hx-wait" aria-hidden="true" /> : HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
       {canPick && hx && <hx.HeroPicker value={hx.HEROES[hero] ? hero : 'video'} onChange={setHero} />}
-      {order.filter((k) => !hidden.includes(k) && SECTION_COMP[k]).map((k) => { const C = SECTION_COMP[k]; return <C key={k} /> })}
+      <div className="sx-bar" aria-hidden="true" />
+      {order.filter((k) => !hidden.includes(k) && SECTION_COMP[k]).map((k) => { const C = SECTION_COMP[k]; return <SX key={k} k={k}><C /></SX> })}
     </div>
   )
 }
