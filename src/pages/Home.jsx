@@ -1,6 +1,7 @@
 // الصفحة الرئيسية — نفس ترتيب وتصميم الـ eshop:
 // هيرو سلايدر ← كروت ملونة ← المميزات ← بانر العرض الأحمر ← منتجاتنا ← بانر أخضر ← من جوه الشنطة ← شريط اللوجوهات
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useCart, useProducts, useSettings } from '../lib/store'
@@ -322,7 +323,7 @@ export default function Home() {
     <div className="es-home">
       {waiting ? <div className="hx-wait" aria-hidden="true" /> : HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
       {canPick && hx && <hx.HeroPicker value={hx.HEROES[hero] ? hero : 'video'} onChange={setHero} />}
-      <div className="sx-bar" aria-hidden="true" />
+      {typeof document !== 'undefined' && createPortal(<div className="sx-bar" aria-hidden="true" />, document.body)}
       {order.filter((k) => !hidden.includes(k) && SECTION_COMP[k]).map((k) => { const C = SECTION_COMP[k]; return <SX key={k} k={k}><C /></SX> })}
     </div>
   )
