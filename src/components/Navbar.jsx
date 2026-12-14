@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useTheme } from '../lib/theme'
 import { useCart, useProducts } from '../lib/store'
-import { Icon, Price } from './ui'
+import { Icon, Price, goHome } from './ui'
 import { searchProducts, tooShort } from '../lib/search'
 
 function NavSearch({ onDone }) {
@@ -52,7 +52,7 @@ export default function Navbar() {
     <header className={`esn ${scrolled ? 'is-scrolled' : ''} ${pathname === '/' && !scrolled && !mobile && !search ? 'is-over' : ''}`}>
       <div className="esn-bar es-wrap">
         <div className="esn-start">
-          <Link to="/" className="esn-logo" aria-label="MASTER TOOLS"><img src="/img/logo-320.webp" alt="MASTER TOOLS" width="320" height="255" /></Link>
+          <Link to="/" className="esn-logo" aria-label="MASTER TOOLS — الرئيسية" onClick={(e) => goHome(e, pathname)}><img src="/img/logo-320.webp" alt="MASTER TOOLS" width="320" height="255" /></Link>
           <nav className="esn-links" aria-label="main">
             {LINKS.map(([to, k]) => <Link key={to} to={to} className={pathname === to ? 'on' : ''}>{t(k)}</Link>)}
             <div className="esn-dd" onMouseEnter={() => setQuick(true)} onMouseLeave={() => setQuick(false)}>

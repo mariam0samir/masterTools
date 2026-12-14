@@ -139,3 +139,8 @@ export function useTitle(title, { desc, image, noindex = false } = {}) {
     setMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow')
   }, [title, desc, image, noindex])
 }
+
+// اللوجو: بيودّي على الرئيسية، ولو إنتي فيها أصلًا بيطلع لأول الصفحة
+export function goHome(e, pathname) {
+  if (pathname === '/' ) { e.preventDefault(); if (location.hash) history.replaceState(null, '', '/'); scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }) }
+}
