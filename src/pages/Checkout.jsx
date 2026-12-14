@@ -89,10 +89,8 @@ export default function Checkout() {
           <a className="btn btn-wa" href={waLink(done.wa)} target="_blank" rel="noopener noreferrer">{t('sendWa')}</a>
         </div>
       )}
-      {CONFIG.WHATSAPP && <p className="muted done-help">{T('checkout.x2')}<a href={`tel:+${CONFIG.WHATSAPP}`} dir="ltr">{CONFIG.PHONE}</a></p>}
       <div className="done-btns">
         <Link className="btn btn-dark" to="/shop">{t('continue')}</Link>
-        {CONFIG.WHATSAPP && <a className="btn btn-wa" href={waLink(ar ? `استفسار عن الطلب ${done.num}` : `About order ${done.num}`)} target="_blank" rel="noopener noreferrer">{T('checkout.x3')}</a>}
       </div>
     </div></div>
   )
