@@ -118,7 +118,6 @@ export default function Checkout() {
           <div className="pays"><label className="pay-opt"><input type="radio" checked readOnly /><span><Icon name="cash" size={22} /> {t('cod')}</span></label></div>
           {err && <p className="err" role="alert">{err}</p>}
           <button className="btn btn-dark btn-block" disabled={busy}>{busy ? t('placing') : t('place')}</button>
-          {CONFIG.WHATSAPP && <button type="button" className="btn btn-wa btn-block" onClick={() => { const er = check(); setErr(er); if (!er) window.open(waLink(text()), '_blank') }}>{t('sendWa')}</button>}
         </form>
         <aside className="co-sum">
           <h3>{t('co.summary')}</h3>
