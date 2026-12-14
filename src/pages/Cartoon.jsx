@@ -8,8 +8,8 @@ import { reducedMotion } from '../components/ui'
 import '../styles/cartoon.css'
 
 const TXT = {
-  ar: { k: 'المسدس الأحمر', t: 'طَقّة واحدة.. ويتثبّت', p: 'حط الخشب على الحيطة، اضغط بالمسدس الأحمر، والمسمار يعدّي الخشب ويدخل الخرسانة ويمسكه مكانه.', b: 'شوف المسدس الأحمر', tak: 'طق', a1: 'راس المسمار على وش الخشب', a2: 'داخل في الخرسانة' },
-  en: { k: 'The red tool', t: 'One tak. Fixed.', p: 'Hold the board to the wall, press with the red tool, and the nail goes through the wood into the concrete.', b: 'See the red tool', tak: 'TAK', a1: 'Nail head flush on the wood', a2: 'Driven into the concrete' },
+  ar: { k: 'المسدس الأحمر', t: 'طَقّة واحدة.. ويتثبّت', p: 'حط الخشب على الحيطة، اضغط بالمسدس الأحمر، والمسمار يعدّي الخشب ويدخل الخرسانة ويمسكه مكانه.', b: 'شوف المسدس الأحمر', a1: 'راس المسمار على وش الخشب', a2: 'داخل في الخرسانة' },
+  en: { k: 'The red tool', t: 'One tak. Fixed.', p: 'Hold the board to the wall, press with the red tool, and the nail goes through the wood into the concrete.', b: 'See the red tool', a1: 'Nail head flush on the wood', a2: 'Driven into the concrete' },
 }
 
 export default function Cartoon() {
@@ -22,6 +22,16 @@ export default function Cartoon() {
     const io = new IntersectionObserver(([e]) => setPlay(e.isIntersecting), { threshold: 0.3 })
     io.observe(el); return () => io.disconnect()
   }, [])
+  // الموبايل بيهتز مع الضربة (أندرويد — والآيفون مش بيسمح بالاهتزاز من المواقع)
+  // الضربة عند 30% من المشهد (8 ثواني) = 2.4 ثانية من أول كل لفّة
+  useEffect(() => {
+    const el = ref.current; const stage = el?.querySelector('.tk-stage')
+    if (!play || !stage || typeof navigator === 'undefined' || !navigator.vibrate) return
+    let t = 0
+    const hit = () => { clearTimeout(t); t = setTimeout(() => { try { navigator.vibrate([70, 40, 30]) } catch { /* */ } }, 2400) }
+    stage.addEventListener('animationstart', hit); stage.addEventListener('animationiteration', hit)
+    return () => { clearTimeout(t); stage.removeEventListener('animationstart', hit); stage.removeEventListener('animationiteration', hit); try { navigator.vibrate(0) } catch { /* */ } }
+  }, [play])
   const ar = lang === 'ar'
   return (
     <section className="tk-sec" id="cartoon">
@@ -46,7 +56,6 @@ export default function Cartoon() {
             </defs>
 
             <rect width="1000" height="625" fill="url(#tk-bg)" />
-            <text className="tk-word" x="700" y="250" textAnchor="middle">{x.tak}</text>
 
             <g className="tk-stage">
               {/* الحيطة (مقطع خرسانة) */}

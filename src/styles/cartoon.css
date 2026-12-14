@@ -7,27 +7,24 @@
 .tk-p { margin: 0 0 28px; max-width: 38ch; font-size: 17px; line-height: 1.85; color: rgba(255, 255, 255, .68); }
 .tk { border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06); background: #0b0d11; }
 .tk svg { display: block; width: 100%; height: auto; }
-.tk-word { font: 900 230px/1 'Cairo', 'IBM Plex Sans Arabic', 'Poppins', sans-serif; fill: none; stroke: rgba(255, 255, 255, .07); stroke-width: 2px; }
 .tk-label { font: 600 27px 'IBM Plex Sans Arabic', 'Jost', sans-serif; fill: #fff; stroke: #0b0d11; stroke-width: 6px; paint-order: stroke; }
 
 /* كل اللي بيتحرك بيتحسب بوحدات الرسمة */
-.tk :is(.tk-stage, .tk-board, .tk-gun, .tk-nail, .tk-flash, .tk-dust circle, .tk-word, .tk-crack, .tk-note) { transform-box: view-box; }
+.tk :is(.tk-stage, .tk-board, .tk-gun, .tk-nail, .tk-flash, .tk-dust circle, .tk-crack, .tk-note) { transform-box: view-box; }
 .tk-flash { opacity: 0; transform-origin: 346px 312px; }
 .tk-dust circle { opacity: 0; }
-.tk-word { transform-origin: 700px 180px; }
 .tk-crack path { stroke-dasharray: 60; stroke-dashoffset: 0; }
 .tk-line { stroke-dasharray: 320; stroke-dashoffset: 0; }
 
 /* التشغيل: 8 ثواني ويعيد */
-.tk.play :is(.tk-stage, .tk-board, .tk-gun, .tk-nail, .tk-flash, .tk-dust circle, .tk-word, .tk-crack path, .tk-note, .tk-line) { animation-duration: 8s; animation-iteration-count: infinite; }
+.tk.play :is(.tk-stage, .tk-board, .tk-gun, .tk-nail, .tk-flash, .tk-dust circle, .tk-crack path, .tk-note, .tk-line) { animation-duration: 8s; animation-iteration-count: infinite; }
 .tk.play .tk-stage { animation-name: tkStage; }
 .tk.play .tk-board { animation-name: tkBoard; animation-timing-function: cubic-bezier(.2, .9, .3, 1); }
 .tk.play .tk-gun { animation-name: tkGun; animation-timing-function: cubic-bezier(.25, .8, .3, 1); }
 .tk.play .tk-nail { animation-name: tkNail; animation-timing-function: linear; }
 .tk.play .tk-flash { animation-name: tkFlash; }
 .tk.play .tk-dust circle { animation-name: tkDust; animation-timing-function: cubic-bezier(.1, .7, .3, 1); }
-.tk.play .tk-word { animation-name: tkWord; animation-timing-function: cubic-bezier(.2, .9, .3, 1); }
-.tk.play .tk-crack path { animation-name: tkCrack; }
+.tk.play .tk.play .tk-crack path { animation-name: tkCrack; }
 .tk.play .tk-note { animation-name: tkNote; }
 .tk.play .tk-line { animation-name: tkLine; }
 .tk.play .tk-note.n2, .tk.play .tk-note.n2 .tk-line { animation-delay: .25s; }
@@ -46,7 +43,6 @@
 @keyframes tkNail { 0%, 29.9% { translate: 70px 0; opacity: 0; } 30% { translate: 70px 0; opacity: 1; } 30.9%, 100% { translate: 0 0; opacity: 1; } }
 @keyframes tkFlash { 0%, 29.9% { opacity: 0; scale: .2; } 30.5% { opacity: 1; scale: 1.1; } 34%, 100% { opacity: 0; scale: 1.6; } }
 @keyframes tkDust { 0%, 30% { opacity: 0; translate: 0 0; } 30.8% { opacity: .9; } 40%, 100% { opacity: 0; translate: var(--dx) var(--dy); } }
-@keyframes tkWord { 0%, 30% { stroke: rgba(255, 255, 255, .07); scale: 1; } 30.8% { stroke: rgba(244, 44, 55, .9); scale: 1.12; } 40% { stroke: rgba(244, 44, 55, .35); scale: 1; } 60%, 100% { stroke: rgba(255, 255, 255, .07); scale: 1; } }
 @keyframes tkCrack { 0%, 30.6% { stroke-dashoffset: 60; } 34%, 100% { stroke-dashoffset: 0; } }
 @keyframes tkNote { 0%, 54% { opacity: 0; } 58%, 100% { opacity: 1; } }
 @keyframes tkLine { 0%, 54% { stroke-dashoffset: 320; } 61%, 100% { stroke-dashoffset: 0; } }
