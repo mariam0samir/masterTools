@@ -14,7 +14,8 @@ export function norm(s = '') {
 // «المسدس» = «مسدس»، «والزيت» = «زيت»
 const stem = (w) => w.replace(/^(وال|بال|فال|لل|ال)(?=.)/, '')
 // الكلام اللي اتكتب لسه مش كفاية للبحث (زي «ال» لوحدها)؟
-export const tooShort = (q) => norm(q).split(' ').filter(Boolean).map(stem).filter((w) => w && !/^(وال|بال|فال|لل|ال)$/.test(w)).join('').length < 2
+// البحث بيبدأ من أول حرف — الحرف الواحد بيدوّر على الكلمات اللي بتبدأ بيه
+export const tooShort = (q) => !norm(q)
 
 // كلمات بنفس المعنى — أي كلمة في المجموعة بتلاقي الباقي
 const SYN = [
@@ -51,7 +52,7 @@ function wordHit(token, words) {
 
 // t = دالة الترجمة عشان اسم القسم يدخل في البحث
 export function searchProducts(products, query, t = (k) => k) {
-  const tokens = norm(query).split(' ').filter(Boolean).map(stem).filter((w) => w && !/^(وال|بال|فال|لل|ال)$/.test(w))
+  const tokens = norm(query).split(' ').filter(Boolean).map(stem)
   if (!tokens.length) return products
   const scored = []
   for (const p of products) {
