@@ -71,25 +71,44 @@ function Login({ onLogin }) {
 const ST = { new: 'جديد', confirmed: 'متأكد', shipped: 'اتشحن', delivered: 'اتسلّم', cancelled: 'ملغي' }
 function Orders({ api, msg }) {
   const [rows, setRows] = useState(null)
-  useEffect(() => { api('/rest/v1/orders?select=*&order=created_at.desc&limit=200').then(setRows).catch((e) => msg(e.message)) }, [api, msg])
+  const [backup, setBackup] = useState([])
+  useEffect(() => {
+    api('/rest/v1/orders?select=*&order=created_at.desc&limit=200').then(setRows).catch((e) => msg(e.message))
+    // طلبات اتسجلت احتياطي في الرسائل (لو تسجيل الطلب نفسه فشل) — بتظهر هنا كمان عشان ما تفوتش
+    api(`/rest/v1/messages?select=*&message=like.${encodeURIComponent('🛒*')}&is_read=eq.false&order=created_at.desc`).then(setBackup).catch(() => {})
+  }, [api, msg])
+  const doneBackup = async (m) => { try { await api(`/rest/v1/messages?id=eq.${m.id}`, { method: 'PATCH', body: { is_read: true }, headers: { Prefer: 'return=minimal' } }); setBackup((b) => b.filter((x) => x.id !== m.id)) } catch (e) { msg(e.message) } }
   const status = async (o, v) => {
     try { await api(`/rest/v1/orders?id=eq.${o.id}`, { method: 'PATCH', body: { status: v }, headers: { Prefer: 'return=minimal' } }); setRows((r) => r.map((x) => (x.id === o.id ? { ...x, status: v } : x))); msg('اتحفظت الحالة.', true) } catch (e) { msg(e.message) }
   }
   if (!rows) return <p className="muted">جاري التحميل…</p>
   return (
+    <>
+    {backup.length > 0 && (
+      <div style={{ ...card, marginBottom: '1rem', borderInlineStart: '4px solid #f59e0b', display: 'grid', gap: '.8rem' }}>
+        <H2>طلبات اتسجلت احتياطي ({backup.length}) — وصلت بس محتاجة تتنقل للطلبات بإيدك</H2>
+        {backup.map((m) => (
+          <div key={m.id} style={{ borderTop: '1px solid var(--line)', paddingTop: '.8rem' }}>
+            <b>{m.name} — <a href={`tel:${m.phone}`}>{m.phone}</a></b> <span className="muted">{new Date(m.created_at).toLocaleString('ar-EG')}</span>
+            <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', margin: '.5rem 0' }}>{m.message}</pre>
+            <button className="btn btn-ghost" onClick={() => doneBackup(m)}>اتعامل معاه</button>
+          </div>))}
+      </div>
+    )}
     <div style={{ ...card, overflowX: 'auto' }}><table style={table}>
       <thead><tr>{['#', 'التاريخ', 'العميل', 'العنوان', 'المنتجات', 'الإجمالي', 'الحالة'].map((h) => <th key={h} style={{ ...cell, color: 'var(--ink-3)' }}>{h}</th>)}</tr></thead>
       <tbody>{rows.length ? rows.map((o) => (
         <tr key={o.id}>
-          <td style={cell}>{o.order_number}</td>
+          <td style={cell}>{o.order_number}{o.needs_review && <><br /><span title="فيه منتج مش لاقيه أو المخزون خلص — راجعي السعر والكمية" style={{ display: 'inline-block', marginTop: 4, padding: '2px 8px', borderRadius: 999, background: '#fef3c7', color: '#92400e', fontSize: 12 }}>راجعيه</span></>}</td>
           <td style={cell}>{new Date(o.created_at).toLocaleString('ar-EG')}</td>
           <td style={cell}>{o.name}<br /><a href={`tel:${o.phone}`}>{o.phone}</a> · <a href={`https://wa.me/2${o.phone}`} target="_blank" rel="noreferrer">واتساب</a></td>
           <td style={cell}>{o.governorate} — {o.city}<br /><span className="muted">{o.address}</span>{o.notes && <><br /><span className="muted">ملاحظة: {o.notes}</span></>}</td>
-          <td style={cell}>{o.items.map((i, k) => <div key={k}>{i.name_ar} × {i.qty}</div>)}</td>
+          <td style={cell}>{o.items.map((i, k) => <div key={k}>{i.name_ar} × {i.qty}{i.unverified && <small style={{ color: '#92400e' }}> (مش في المنتجات)</small>}{i.low_stock && <small style={{ color: '#92400e' }}> (المخزون كان خلصان)</small>}</div>)}</td>
           <td style={cell}>{Number(o.total).toLocaleString('ar-EG')} ج.م</td>
           <td style={cell}><select value={o.status} onChange={(e) => status(o, e.target.value)} style={{ minHeight: 36, border: '1px solid var(--line-2)' }}>{Object.entries(ST).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
         </tr>)) : <tr><td colSpan="7" style={cell} className="muted">مفيش طلبات لسه.</td></tr>}</tbody>
     </table></div>
+    </>
   )
 }
 

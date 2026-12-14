@@ -38,7 +38,7 @@ export default function Checkout() {
         // الأسعار بتتحسب في قاعدة البيانات (create_order) — مش من المتصفح.
         // لو قاعدة البيانات فشلت لأي سبب، الطلب بيكمّل على الإيميل وما يقفش.
         try {
-          const r = await sb('/rest/v1/rpc/create_order', { method: 'POST', body: { payload: { ...f, phone, lang, items: items.map((i) => ({ id: i.slug || i.id, qty: i.qty })) } } })
+          const r = await sb('/rest/v1/rpc/create_order', { method: 'POST', body: { payload: { ...f, phone, lang, items: items.map((i) => ({ id: i.slug || i.id, slug: i.slug, qty: i.qty, price: i.price, name_ar: i.name_ar })) } } })
           num = String(r?.order_number ?? '')
           saved = !!num
         } catch (ex) { console.error('[MT] create_order failed:', ex.message) }
