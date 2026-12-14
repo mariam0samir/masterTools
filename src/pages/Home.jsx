@@ -13,15 +13,54 @@ import ECard from '../components/ECard'
 import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, CtaBand } from './NesyanSections'
 import { T } from '../lib/i18n'
 import { DICT } from '../lib/dict'
+import '../styles/hold.css'
 
 // النصوص بقت مفاتيح في dict (بتتعدّل من لوحة التحكم) — pick بيرجّع النص، أو الكلمة زي ما هي لو مش مفتاح
 const pick = (lang, o) => (typeof o === 'string' ? (o in DICT.ar ? T(o) : o) : o[lang])
 
 /* ───────── أول سكشن: الفيديو بعرض وطول الشاشة (في السكشن ده بس) ───────── */
+/* الشاشة المقسومة بتظهر مكان الفيديو لحد ما يحمّل ويشتغل، وبعدين بتختفي بهدوء */
+function SplitHold({ state }) {
+  const { lang, t } = useLang()
+  const all = useProducts()
+  const dots = [['fastening-tool-yellow', '#f5c400'], ['fastening-tool-orange', '#f97316'], ['fastening-tool-red', '#e11d2a']].filter(([s]) => all.some((p) => p.slug === s))
+  return (
+    <div className={`vh${state === 'out' ? ' out' : ''}`}>
+      <div className="vh-dark">
+        <div className="vh-copy">
+          <p className="vh-kicker">MASTER TOOLS</p>
+          <p className="vh-title" aria-hidden="true">{T('home.x1')}</p>
+          <p className="vh-sub">{lang === 'ar' ? 'مسدس تثبيت بتلات ألوان، ولوحده أو في طقم كامل بشنطة.' : 'A fastening tool in three colours — on its own or as a complete kit in a case.'}</p>
+          <div className="vh-btns">
+            <Link to="/shop" className="es-btn">{t('shopNow')}</Link>
+            <Link to="/p/complete-kit-case" className="es-btn ghost">{T('home.x2')}</Link>
+          </div>
+          {dots.length > 0 && <div className="vh-dots">{dots.map(([s, c]) => <Link key={s} to={`/p/${s}`} style={{ background: c }} aria-label={s} />)}</div>}
+        </div>
+      </div>
+      <div className="vh-red" aria-hidden="true">
+        <div className="vh-hang"><i /><div className="vh-gun"><img src="/img/red-1200.webp" alt="" fetchPriority="high" /></div></div>
+        <span className="vh-word" dir="ltr">POWER</span>
+      </div>
+    </div>
+  )
+}
+
 function VideoIntro() {
   const { lang, t } = useLang()
   const v = useRef(null)
   const [playing, setPlaying] = useState(true)
+  // 'on' = الشاشة المقسومة ظاهرة، 'out' = بتختفي، 'off' = الفيديو لوحده
+  const [hold, setHold] = useState('on')
+  const born = useRef(Date.now())
+  const ready = () => setHold((h) => {
+    if (h !== 'on') return h
+    // لو الفيديو كان جاهز على طول (متخزن) ما نعملش وميض
+    if (Date.now() - born.current < 250) return 'off'
+    setTimeout(() => setHold('off'), 700)
+    return 'out'
+  })
+  useEffect(() => { const el = v.current; if (el && el.readyState >= 3 && (!el.paused || reducedMotion())) ready() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = v.current; if (!el) return
     if (reducedMotion()) { el.pause(); setPlaying(false); return }
@@ -33,7 +72,8 @@ function VideoIntro() {
   const togglePlay = () => { const el = v.current; if (!el) return; if (el.paused) { el.play().catch(() => {}); setPlaying(true) } else { el.pause(); setPlaying(false) } }
   return (
     <section className="es-intro">
-      <video key={hs.video_url || 'default'} ref={v} autoPlay muted loop playsInline preload="auto" poster={hs.poster_url || '/video/hero-poster.jpg'} aria-hidden="true">
+      <video key={hs.video_url || 'default'} ref={v} autoPlay muted loop playsInline preload="auto" poster={hs.poster_url || '/video/hero-poster.jpg'} aria-hidden="true"
+        onPlaying={ready} onLoadedData={() => reducedMotion() && ready()}>
         {hs.video_url ? <source src={hs.video_url} /> : <><source src="/video/hero.webm" type="video/webm" /><source src="/video/hero.mp4" type="video/mp4" /></>}
       </video>
       <div className="es-wrap es-intro-in">
@@ -50,6 +90,7 @@ function VideoIntro() {
         </button>
       </div>
       <a href="#products" className="es-intro-down" aria-label={t('products')}><Icon name="down" size={22} /></a>
+      {hold !== 'off' && <SplitHold state={hold} />}
     </section>
   )
 }

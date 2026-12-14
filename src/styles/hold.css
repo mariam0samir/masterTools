@@ -1,0 +1,31 @@
+/* الشاشة المقسومة اللي بتظهر لحد ما فيديو الهيدر يحمّل (نفس شكل هيدر «الشاشة المقسومة») */
+.vh { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; background: #0a0a0c; color: #fff; transition: opacity .7s ease, visibility .7s; }
+.vh.out { opacity: 0; visibility: hidden; pointer-events: none; }
+.vh-dark { position: relative; z-index: 2; display: flex; align-items: center; padding: 120px max(24px, calc((100vw - 1120px) / 2)) 60px; padding-inline-end: 40px; background: #0a0a0c; }
+.vh-copy > * { animation: hxUp .8s var(--ease) both; }
+.vh-copy > :nth-child(2) { animation-delay: .15s; } .vh-copy > :nth-child(3) { animation-delay: .25s; } .vh-copy > :nth-child(4) { animation-delay: .35s; } .vh-copy > :nth-child(5) { animation-delay: .45s; }
+.vh-kicker { margin: 0 0 10px; font: 600 14px/1.2 'Poppins', var(--body); letter-spacing: .2em; color: #fdc62e; }
+.vh-title { margin: 0; font-size: clamp(36px, 5.6vw, 80px); font-weight: 800; line-height: 1.08; text-wrap: balance; }
+:lang(ar) .vh-title { line-height: 1.25; }
+.vh-sub { margin: 14px 0 0; max-width: 42ch; font-size: 16px; line-height: 1.7; color: rgba(255, 255, 255, .78); }
+.vh-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.vh-dots { display: flex; gap: 12px; margin-top: 26px; }
+.vh-dots a { width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 3px #0a0a0c, 0 0 0 4px rgba(255, 255, 255, .25); transition: transform .25s; }
+.vh-dots a:hover { transform: scale(1.2); }
+.vh-red { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #ff4b55, #b3121c 80%); clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); margin-inline-start: -10%; }
+[dir='rtl'] .vh-red { clip-path: polygon(0 0, 86% 0, 100% 100%, 0 100%); }
+.vh-hang { --gw: clamp(110px, 12vw, 170px); position: absolute; left: 54%; top: 0; width: var(--gw); transform-origin: 50% 0; animation: vhSwing 4.5s ease-in-out infinite; }
+.vh-hang i { display: block; width: 2px; height: 16vh; margin-inline: auto; background: linear-gradient(#0003, #000a); }
+.vh-gun { position: relative; height: calc(var(--gw) * 3); }
+.vh-gun img { position: absolute; left: 50%; top: 50%; width: calc(var(--gw) * 3.0075); height: var(--gw); max-width: none; transform: translate(-50%, -50%) rotate(-90deg); filter: drop-shadow(24px 30px 26px rgba(0, 0, 0, .45)); }
+.vh-word { position: absolute; bottom: -2vw; inset-inline: 0; text-align: center; font: 900 clamp(90px, 14vw, 230px)/1 'Poppins', sans-serif; color: rgba(255, 255, 255, .13); letter-spacing: -.03em; }
+@keyframes vhSwing { 0%, 100% { rotate: 5deg; } 50% { rotate: -5deg; } }
+@keyframes hxUp { from { opacity: 0; transform: translateY(40px); } }
+@media (max-width: 800px) {
+  .vh { grid-template-columns: 1fr; grid-template-rows: 52svh auto; }
+  .vh-red { order: -1; margin: 0; clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%) !important; }
+  .vh-dark { padding: 30px 22px 50px; align-items: flex-start; }
+  .vh-hang { --gw: 86px; left: 50%; translate: -50% 0; }
+  .vh-hang i { height: 10svh; }
+}
+@media (prefers-reduced-motion: reduce) { .vh-hang, .vh-copy > * { animation: none; } }
