@@ -12,13 +12,16 @@ export default function Cursor() {
     if (!ok) return
     setOn(true); document.documentElement.classList.add('has-cursor')
     let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, raf = 0
-    const view = ar ? 'شوف' : 'View', drag = ar ? 'اسحب' : 'Drag'
+    const view = ar ? 'شوف' : 'View', drag = ar ? 'اسحب' : 'Drag', addL = ar ? 'أضف' : 'Add'
     const move = (e) => {
       x = e.clientX; y = e.clientY
       const t = e.target
       const r = ring.current; if (!r || !t?.closest) return
       let mode = '', label = ''
-      if (t.closest('.es-card, .pcard, .gal-item, [data-cursor="view"]')) { mode = 'label'; label = view }
+      // زراير الإضافة جوه الكارت: «أضف» — وأي زرار تاني: شكل الزرار العادي — وباقي الكارت: «شوف»
+      if (t.closest('.ec-go, .es-card-add, .dl-buy, [data-cursor="add"]')) { mode = 'label'; label = addL }
+      else if (t.closest('.es-card button, .pcard button')) mode = 'link'
+      else if (t.closest('.es-card, .pcard, .gal-item, [data-cursor="view"]')) { mode = 'label'; label = view }
       else if (t.closest('.es-rail, .show-track')) { mode = 'label'; label = drag }
       else if (t.closest('a, button, label, summary, [role="button"]')) mode = 'link'
       else if (t.closest('input, textarea, select')) mode = 'hide'

@@ -276,8 +276,8 @@ const DEV = !!(import.meta.env && import.meta.env.DEV)
 const SECTION_COMP = { products: Products, deals: Deals, ticker: Ticker, hero: Hero, services: Services, tagline: Tagline, offer: OfferBanner, cartoon: Cartoon, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
 
 /* ───────── دخول كل سكشن مع السكرول ───────── */
-// نوع الدخول لكل سكشن — السكاشن اللي فيها حركة سكرول خاصة بيها (متثبتة) مالهاش دخول عشان ما تتلخبطش
-const FX = { products: 'zoom', ticker: 'fade', hero: 'zoom', services: 'rise', deals: 'tilt', tagline: 'wipe', offer: 'zoom', cartoon: 'wipe', showcase: 'rise', spotlight: 'zoom', gallery: 'tilt', why: 'rise', cta: 'zoom', brands: 'fade' }
+// نوع الدخول لكل سكشن — السكاشن المتثبتة و«منتجاتنا» (كروتها ليها حركة 3D خاصة بيها) مالهاش دخول عشان ما تتلخبطش
+const FX = { ticker: 'fade', hero: 'zoom', services: 'rise', deals: 'tilt', tagline: 'wipe', offer: 'zoom', cartoon: 'wipe', showcase: 'rise', spotlight: 'zoom', gallery: 'tilt', why: 'rise', cta: 'zoom', brands: 'fade' }
 function SX({ k, children }) {
   const ref = useRef(null)
   useEffect(() => {
