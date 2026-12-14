@@ -7,6 +7,7 @@ import { useCart, useProducts, useSettings } from '../lib/store'
 import { Icon, Marquee, useReveal, useTitle, reducedMotion, flyToCart } from '../components/ui'
 import Fasten from './Fasten'
 import Unpack from './Unpack'
+import Cartoon from './Cartoon'
 import { DEFAULT_HERO, HOME_SECTIONS } from '../data/hero'
 import ECard from '../components/ECard'
 import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, CtaBand } from './NesyanSections'
@@ -263,7 +264,7 @@ function useScrollZoom(deps) {
 // الهيدر: ?hero=... في اللينك، أو اللي اخترتيه من زرار «الهيدر» (في وضع التطوير)، أو DEFAULT_HERO
 const DEV = !!(import.meta.env && import.meta.env.DEV)
 // أقسام الصفحة الرئيسية بالترتيب (الأسماء في data/hero.js) — أي قسم ممكن يتخفي من لوحة التحكم
-const SECTION_COMP = { ticker: Ticker, hero: Hero, services: Services, tagline: Tagline, offer: OfferBanner, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
+const SECTION_COMP = { ticker: Ticker, hero: Hero, services: Services, tagline: Tagline, offer: OfferBanner, cartoon: Cartoon, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
 
 function useHeroChoice() {
   const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
