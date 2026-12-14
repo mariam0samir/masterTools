@@ -1,0 +1,131 @@
+// الأقسام: الترتيب + الظهور + منتجات كل قسم — و«حيطة العروض»
+import { useState } from 'react'
+import { HOME_SECTIONS, PICKABLE, orderSections } from '../data/hero'
+import { Icon, money, SureButton, toLocalInput } from './ui'
+
+const LABEL = Object.fromEntries(HOME_SECTIONS)
+const Thumb = ({ p }) => <span className="a-thumb sm">{p?.images?.[0] ? <img src={p.images[0]} alt="" /> : <Icon n="box" />}</span>
+
+/* اختيار منتجات قسم */
+function Picker({ cfg, value, set, products }) {
+  const chosen = value.map((s) => products.find((p) => p.slug === s)).filter(Boolean)
+  const toggle = (slug) => set(cfg.many ? (value.includes(slug) ? value.filter((x) => x !== slug) : [...value, slug]) : (value[0] === slug ? [] : [slug]))
+  const move = (i, d) => { const a = [...value]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; set(a) }
+  return (
+    <div className="a-picker">
+      <p className="muted small">{value.length ? (cfg.many ? 'المنتجات دي بس هي اللي هتظهر، بنفس الترتيب ده.' : 'المنتج ده هو اللي هيظهر.') : `دلوقتي تلقائي: ${cfg.auto}. اختاري ${cfg.many ? 'منتجات' : 'منتج'} عشان تتحكمي فيه.`} {cfg.hint || ''}</p>
+      {cfg.many && chosen.length > 0 && (
+        <ol className="a-chosen">{chosen.map((p, i) => (
+          <li key={p.slug}><Thumb p={p} /><span>{p.name_ar}</span>
+            <button type="button" className="a-icon-btn sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="لفوق">↑</button>
+            <button type="button" className="a-icon-btn sm" onClick={() => move(i, 1)} disabled={i === chosen.length - 1} aria-label="لتحت">↓</button>
+            <button type="button" className="a-icon-btn sm" onClick={() => toggle(p.slug)} aria-label="شيليه"><Icon n="close" s={15} /></button>
+          </li>))}</ol>)}
+      <div className="a-pgrid">{products.map((p) => {
+        const on = value.includes(p.slug)
+        return (
+          <button type="button" key={p.slug} className={`a-pchip${on ? ' on' : ''}`} onClick={() => toggle(p.slug)} aria-pressed={on}>
+            <Thumb p={p} /><span>{p.name_ar}{!p.active && <small> (مخفي)</small>}</span>{on && <em>✓</em>}
+          </button>)
+      })}</div>
+      {value.length > 0 && <button type="button" className="a-link" onClick={() => set([])}>رجّعيه تلقائي</button>}
+    </div>
+  )
+}
+
+/* قايمة الأقسام في «الصفحة الرئيسية» */
+export function SectionsEditor({ h, setH, products }) {
+  const [open, setOpen] = useState('')
+  const order = orderSections(h.order)
+  const hidden = h.hidden || []
+  const picks = h.picks || {}
+  const move = (i, d) => { const a = [...order]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; setH({ ...h, order: a }) }
+  const show = (k, v) => setH({ ...h, hidden: v ? hidden.filter((x) => x !== k) : [...hidden, k] })
+  const setPick = (k, v) => setH({ ...h, picks: { ...picks, [k]: v } })
+  return (
+    <ol className="a-sections">{order.map((k, i) => {
+      const cfg = PICKABLE[k]; const n = (picks[k] || []).length
+      return (
+        <li key={k} className={hidden.includes(k) ? 'off' : ''}>
+          <div className="a-srow">
+            <span className="a-snum">{(i + 1).toLocaleString('ar-EG')}</span>
+            <div className="a-sarrows">
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`${LABEL[k]} لفوق`}>↑</button>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label={`${LABEL[k]} لتحت`}>↓</button>
+            </div>
+            <b className="a-sname">{LABEL[k]}</b>
+            {cfg?.note && <small className="muted">{cfg.note}</small>}
+            {cfg && !cfg.note && (
+              <button type="button" className={`a-btn sm${open === k ? ' primary' : ''}`} onClick={() => setOpen(open === k ? '' : k)}>
+                <Icon n="products" s={16} />{n ? `${n.toLocaleString('ar-EG')} ${cfg.many ? 'منتجات' : 'منتج'}` : 'المنتجات: تلقائي'}
+              </button>)}
+            <label className="a-switch" title={hidden.includes(k) ? 'مخفي' : 'ظاهر'}><input type="checkbox" checked={!hidden.includes(k)} onChange={(e) => show(k, e.target.checked)} aria-label={`${LABEL[k]} ظاهر`} /><span /></label>
+          </div>
+          {open === k && cfg && <Picker cfg={cfg} value={picks[k] || []} set={(v) => setPick(k, v)} products={products} />}
+        </li>)
+    })}</ol>
+  )
+}
+
+/* «حيطة العروض» في «العروض والشحن» */
+export function DealsEditor({ deals, setDeals, products, api, msg, reloadProducts }) {
+  const items = deals.items || []
+  const [add, setAdd] = useState('')
+  const [price, setPrice] = useState({})
+  const setItem = (i, k, v) => setDeals({ ...deals, items: items.map((x, n) => (n === i ? { ...x, [k]: v } : x)) })
+  const F = (k, label, ph, ltr) => <div className="field"><label>{label}</label><input dir={ltr ? 'ltr' : undefined} value={deals[k] || ''} placeholder={ph} onChange={(e) => setDeals({ ...deals, [k]: e.target.value })} /></div>
+  const patch = async (p, body, ok) => {
+    try { await api(`/rest/v1/products?id=eq.${p.id}`, { method: 'PATCH', body, headers: { Prefer: 'return=minimal' } }); await reloadProducts(); msg(ok, true) } catch (e) { msg(e.message) }
+  }
+  const apply = (p) => {
+    const v = +price[p.slug]
+    if (!(v > 0)) { msg('اكتبي سعر العرض الأول.'); return }
+    const base = p.old_price > p.price ? +p.old_price : +p.price
+    if (v >= base) { msg(`سعر العرض لازم يكون أقل من السعر الأصلي (${money(base)}).`); return }
+    patch(p, { price: v, old_price: base }, `بقى ${money(v)} بدل ${money(base)} — في الموقع والسلة.`)
+  }
+  const restore = (p) => patch(p, { price: +p.old_price, old_price: null }, `رجع لسعره الأصلي ${money(p.old_price)}.`)
+  const free = products.filter((p) => !items.some((x) => x.slug === p.slug))
+  return (
+    <>
+      <label className="a-switch"><input type="checkbox" checked={deals.active !== false} onChange={(e) => setDeals({ ...deals, active: e.target.checked })} /><span />السكشن ظاهر في الصفحة الرئيسية</label>
+      <div className="a-fields two">
+        {F('kicker_ar', 'الكلمة اللي فوق (عربي)', 'لفترة محدودة')}{F('kicker_en', 'الكلمة اللي فوق (إنجليزي)', 'Limited time', true)}
+        {F('title_ar', 'العنوان (عربي)', 'حيطة العروض')}{F('title_en', 'العنوان (إنجليزي)', 'The deals wall', true)}
+        {F('sub_ar', 'سطر تحت العنوان (عربي)', 'كل تيكيت عليه السعر قبل وبعد، والفرق اللي هتوفّره.')}{F('sub_en', 'سطر تحت العنوان (إنجليزي)', '', true)}
+      </div>
+      <h3 style={{ marginTop: 8 }}>المنتجات اللي عليها عرض ({items.length.toLocaleString('ar-EG')})</h3>
+      {!items.length && <p className="muted small">مفيش منتجات مختارة، فالسكشن بيعرض تلقائي أي منتج سعره قبل الخصم أعلى من سعره. ولو مفيش ولا منتج عليه خصم، السكشن مش بيظهر.</p>}
+      <div className="a-deals">{items.map((x, i) => {
+        const p = products.find((y) => y.slug === x.slug)
+        const on = p && p.old_price > p.price
+        return (
+          <div key={x.slug} className="a-deal">
+            <div className="a-dealtop">
+              <Thumb p={p} />
+              <div><b>{p?.name_ar || x.slug}</b>
+                <small className="muted">{p ? (on ? <>دلوقتي {money(p.price)} بدل <s>{money(p.old_price)}</s></> : <>سعره {money(p.price)} — من غير خصم لسه</>) : 'المنتج ده مش موجود'}</small></div>
+              <SureButton className="a-btn sm danger" onYes={() => setDeals({ ...deals, items: items.filter((_, n) => n !== i) })}>شيليه</SureButton>
+            </div>
+            {p && (
+              <div className="a-row">
+                <div className="field" style={{ width: 170 }}><label>سعر العرض</label><input type="number" min="0" inputMode="decimal" value={price[p.slug] ?? ''} placeholder={on ? String(p.price) : ''} onChange={(e) => setPrice({ ...price, [p.slug]: e.target.value })} /></div>
+                <button type="button" className="a-btn sm" style={{ alignSelf: 'end' }} onClick={() => apply(p)}>طبّقي السعر</button>
+                {on && <button type="button" className="a-btn sm" style={{ alignSelf: 'end' }} onClick={() => restore(p)}>رجّعي السعر الأصلي</button>}
+              </div>)}
+            <div className="a-fields two">
+              <div className="field"><label>الكلمة على التيكيت (فاضي = «خصم %»)</label><input value={x.label_ar || ''} placeholder="مثلًا: عرض الشتاء" onChange={(e) => setItem(i, 'label_ar', e.target.value)} /></div>
+              <div className="field"><label>بالإنجليزي</label><input dir="ltr" value={x.label_en || ''} onChange={(e) => setItem(i, 'label_en', e.target.value)} /></div>
+              <div className="field"><label>العرض ينتهي في (اختياري — بيظهر عداد)</label><input type="datetime-local" value={toLocalInput(x.ends_at)} onChange={(e) => setItem(i, 'ends_at', e.target.value)} /></div>
+            </div>
+          </div>)
+      })}</div>
+      {free.length > 0 && (
+        <div className="a-row">
+          <select className="a-select" value={add} onChange={(e) => setAdd(e.target.value)} aria-label="اختاري منتج"><option value="">اختاري منتج…</option>{free.map((p) => <option key={p.slug} value={p.slug}>{p.name_ar}</option>)}</select>
+          <button type="button" className="a-btn sm primary" disabled={!add} onClick={() => { setDeals({ ...deals, items: [...items, { slug: add }] }); setAdd('') }}><Icon n="plus" s={16} />ضيفيه للعروض</button>
+        </div>)}
+      <p className="muted small">«طبّقي السعر» بيغيّر سعر المنتج في الموقع كله على طول (الكارت والسلة والطلب). لما العرض يخلص دوسي «رجّعي السعر الأصلي». التيكيت بيختفي لوحده بعد ميعاد الانتهاء، بس السعر مش بيرجع لوحده.</p>
+    </>
+  )
+}

@@ -7,6 +7,7 @@ import { CONFIG } from '../lib/config'
 import { sendMessage, canSendInBackground } from '../lib/sendMessage'
 import { Icon, Marquee, reducedMotion } from '../components/ui'
 import { T } from '../lib/i18n'
+import { usePicks } from '../lib/picks'
 
 /* ───────── الجملة الذهبية ───────── */
 export function Tagline() {
@@ -23,7 +24,8 @@ export function Tagline() {
 /* ───────── المنتج المميز (قسم غامق، بيتغير لوحده) ───────── */
 export function Spotlight() {
   const { t, tx, lang, money } = useLang()
-  const list = useProducts().filter((p) => isCutout(p.images?.[0]) && ['fastening', 'kits'].includes(p.category))
+  const every = useProducts()
+  const list = usePicks('spotlight') || every.filter((p) => isCutout(p.images?.[0]) && ['fastening', 'kits'].includes(p.category))
   const [i, setI] = useState(0)
   const [hold, setHold] = useState(false)
   useEffect(() => { if (list.length < 2 || hold || reducedMotion()) return; const tm = setTimeout(() => setI((x) => (x + 1) % list.length), 5000); return () => clearTimeout(tm) }, [list.length, hold, i])
@@ -66,7 +68,8 @@ const SHOW_EXTRA = [
 export function Showcase() {
   const { t, tx, money, lang } = useLang()
   const products = useProducts()
-  const slides = [
+  const picked = usePicks('showcase')
+  const slides = picked ? picked.filter((p) => p.images?.[0]).map((p) => ({ img: p.images[0], name: tx(p, 'name'), price: money(p.price), to: `/p/${p.slug}`, k: 'wide' })) : [
     ...products.filter((p) => isCutout(p.images?.[0])).map((p) => ({ img: p.images[0], name: tx(p, 'name'), price: money(p.price), to: `/p/${p.slug}`, k: 'wide' })),
     ...SHOW_EXTRA.map((x) => ({ img: x.img, name: T(x.tk), price: T('sec.x1'), to: x.to, k: x.k })),
   ]
@@ -166,9 +169,13 @@ export function Kit() {
 /* ───────── معرض صور متحرك (صفين عكس بعض) ───────── */
 export function Gallery() {
   const { t } = useLang()
-  const a = ['/img/kit-red-cut.webp', '/img/yellow-1200.webp', '/img/case-red-cut.webp', '/img/bottle-cut.webp', '/img/glasses-cut.webp']
-  const b = ['/img/parts2-cut.webp', '/img/orange-1200.webp', '/img/brush-cut.webp', '/img/red-1200.webp', '/img/kit-red-cut.webp']
-  const row = (list) => list.map((src, k) => <Link key={k} to="/shop" className={`gal-item ${/-(cut|1200)\.webp$/.test(src) ? 'is-cut' : ''}`}><img src={src} alt="" loading="lazy" draggable="false" /></Link>)
+ const picked = usePicks('gallery')
+  // لو اتختارت منتجات: كل صورها بتلف في الشريطين، وكل صورة بتودّي على منتجها
+  const imgs = picked ? picked.flatMap((p) => (p.images || []).map((src) => [src, `/p/${p.slug}`])) : null
+  let a = [['/img/kit-red-cut.webp'], ['/img/yellow-1200.webp'], ['/img/case-red-cut.webp'], ['/img/bottle-cut.webp'], ['/img/glasses-cut.webp']]
+  let b = [['/img/parts2-cut.webp'], ['/img/orange-1200.webp'], ['/img/brush-cut.webp'], ['/img/red-1200.webp'], ['/img/kit-red-cut.webp']]
+  if (imgs?.length) { const full = imgs.length < 6 ? [...imgs, ...imgs, ...imgs].slice(0, 6) : imgs; a = full.filter((_, k) => k % 2 === 0); b = full.filter((_, k) => k % 2 === 1) }
+  const row = (list) => list.map(([src, to = '/shop'], k) => <Link key={k} to={to} className={`gal-item ${/-(cut|1200)\.webp$/.test(src) ? 'is-cut' : ''}`}><img src={src} alt="" loading="lazy" draggable="false" /></Link>)
   return (
     <section className="sec gal">
       <div className="wrap"><div className="sec-head is-center" data-reveal><h2 className="sec-title">{t('gal.title')}</h2></div></div>
@@ -182,7 +189,8 @@ export function Gallery() {
 export function Why() {
   const { t, lang, money } = useLang()
   const ar = lang === 'ar'
-  const guns = useProducts().filter((p) => p.category === 'fastening' && p.price > 0)
+  const every = useProducts()
+  const guns = (usePicks('why') || every.filter((p) => p.category === 'fastening')).filter((p) => p.price > 0)
   const min = guns.length ? Math.min(...guns.map((p) => p.price)) : 0
   const items = [
     ['bag', T('sec.x2'), T('sec.x3')],

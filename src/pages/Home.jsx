@@ -8,7 +8,9 @@ import { Icon, Marquee, useReveal, useTitle, reducedMotion, flyToCart } from '..
 import Fasten from './Fasten'
 import Unpack from './Unpack'
 import Cartoon from './Cartoon'
-import { DEFAULT_HERO, HOME_SECTIONS } from '../data/hero'
+import Deals from './Deals'
+import { usePicks } from '../lib/picks'
+import { DEFAULT_HERO, orderSections } from '../data/hero'
 import ECard from '../components/ECard'
 import { Tagline, Ticker, Showcase, Story, Spotlight, Gallery, Why, CtaBand } from './NesyanSections'
 import { T } from '../lib/i18n'
@@ -102,11 +104,15 @@ const SLIDES = [
   { small: 'home.l5', title: 'home.l6', ghost: 'MASTER', img: ['/img/red-1200.webp'], to: '/p/fastening-tool-red' },
   { small: 'home.l7', title: 'home.l8', ghost: 'COLOURS', img: ['/img/red-1200.webp', '/img/yellow-1200.webp'], to: '/shop' },
 ]
+const GHOST = ['PRECISION', 'POWER', 'MASTER', 'TOOLS']
 function Hero() {
-  const { lang, t } = useLang()
+  const { lang, t, tx } = useLang()
+  const picked = usePicks('hero')
+  // لو اتختارت منتجات من لوحة التحكم، كل منتج شريحة باسمه وصورته
+  const slides = picked ? picked.map((p, k) => ({ small: t(p.category === 'accessories' ? 'cat.parts' : `cat.${p.category}`), title: tx(p, 'name'), ghost: GHOST[k % GHOST.length], img: [p.images?.[0]].filter(Boolean), to: `/p/${p.slug}` })) : SLIDES
   const [i, setI] = useState(0)
-  useEffect(() => { if (reducedMotion()) return; const tm = setTimeout(() => setI((x) => (x + 1) % SLIDES.length), 5000); return () => clearTimeout(tm) }, [i])
-  const s = SLIDES[i]
+  useEffect(() => { if (reducedMotion()) return; const tm = setTimeout(() => setI((x) => (x + 1) % slides.length), 5000); return () => clearTimeout(tm) }, [i, slides.length])
+  const s = slides[i % slides.length]
   return (
     <section className="es-hero-sec">
       <div className="es-hero" aria-roledescription="carousel">
@@ -121,7 +127,7 @@ function Hero() {
             {s.img.map((src, k) => <img key={k} src={src} alt="" width="1200" height="470" fetchPriority={i === 0 ? 'high' : 'low'} />)}
           </div>
         </div>
-        <div className="es-dots">{SLIDES.map((_, k) => <button key={k} type="button" className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={String(k + 1)} />)}</div>
+        <div className="es-dots">{slides.map((_, k) => <button key={k} type="button" className={k === i % slides.length ? 'on' : ''} onClick={() => setI(k)} aria-label={String(k + 1)} />)}</div>
       </div>
     </section>
   )
@@ -201,10 +207,11 @@ function OfferBanner() {
 /* ───────── منتجاتنا ───────── */
 function Products() {
   const { t, lang } = useLang()
-  const all = useProducts()
+  const every = useProducts()
+  const all = usePicks('products') || every
   const [tab, setTab] = useState('all')
   const tabs = {
-    all: [...all].sort((a, b) => (a.sort ?? 99) - (b.sort ?? 99)),
+    all: all === every ? [...all].sort((a, b) => (a.sort ?? 99) - (b.sort ?? 99)) : all,
     new: [...all].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))),
     best: [...all].sort((a, b) => (b.sold || 0) - (a.sold || 0)),
     sale: all.filter((p) => p.old_price > p.price),
@@ -264,7 +271,7 @@ function useScrollZoom(deps) {
 // الهيدر: ?hero=... في اللينك، أو اللي اخترتيه من زرار «الهيدر» (في وضع التطوير)، أو DEFAULT_HERO
 const DEV = !!(import.meta.env && import.meta.env.DEV)
 // أقسام الصفحة الرئيسية بالترتيب (الأسماء في data/hero.js) — أي قسم ممكن يتخفي من لوحة التحكم
-const SECTION_COMP = { ticker: Ticker, hero: Hero, services: Services, tagline: Tagline, offer: OfferBanner, cartoon: Cartoon, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
+const SECTION_COMP = { products: Products, deals: Deals, ticker: Ticker, hero: Hero, services: Services, tagline: Tagline, offer: OfferBanner, cartoon: Cartoon, showcase: Showcase, fasten: Fasten, story: Story, unpack: Unpack, spotlight: Spotlight, gallery: Gallery, why: Why, cta: CtaBand, brands: Brands }
 
 function useHeroChoice() {
   const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
@@ -290,15 +297,16 @@ export default function Home() {
   const waiting = hero !== 'video' && !hx
   useTitle(T('home.x7'), { desc: T('home.x8'), image: '/img/og.jpg' })
   const products = useProducts()
-  const hidden = useSettings().home?.hidden || []
-  useReveal([lang, products, hidden.length])
+  const home = useSettings().home || {}
+  const hidden = home.hidden || []
+  const order = orderSections(home.order)
+  useReveal([lang, products, hidden.length, order.join()])
   useScrollZoom([lang, products])
   return (
     <div className="es-home">
       {waiting ? <div className="hx-wait" aria-hidden="true" /> : HeroTop ? <HeroTop key={hero} /> : <VideoIntro />}
-      <Products />
       {canPick && hx && <hx.HeroPicker value={hx.HEROES[hero] ? hero : 'video'} onChange={setHero} />}
-      {HOME_SECTIONS.filter(([k]) => !hidden.includes(k) && SECTION_COMP[k]).map(([k]) => { const C = SECTION_COMP[k]; return <C key={k} /> })}
+      {order.filter((k) => !hidden.includes(k) && SECTION_COMP[k]).map((k) => { const C = SECTION_COMP[k]; return <C key={k} /> })}
     </div>
   )
 }

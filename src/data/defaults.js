@@ -112,7 +112,8 @@ export const FALLBACK_SETTINGS = {
   // بيانات التواصل (بتتعدّل من لوحة التحكم ← بيانات التواصل). الفاضي مش بيظهر في الموقع
   contact: { whatsapp: '', email: '', address_ar: '', address_en: '', hours_ar: '', hours_en: '', facebook: '', instagram: '', tiktok: '', youtube: '', maps: '' },
   // الصفحة الرئيسية (لوحة التحكم ← الصفحة الرئيسية)
-  home: { hero: '', video_url: '', poster_url: '', hidden: [] },
+  home: { hero: '', video_url: '', poster_url: '', hidden: [], order: [], picks: {} },
+  deals: { active: true, items: [] },
   // النصوص اللي اتغيّرت من لوحة التحكم ← النصوص: { ar: { key: 'نص' }, en: {...} }
   texts: { ar: {}, en: {} },
 };

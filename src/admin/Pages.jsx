@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CONFIG } from '../lib/config'
 import { FALLBACK_SETTINGS } from '../data/defaults'
-import { HOME_SECTIONS, HERO_OPTIONS } from '../data/hero'
-import { Icon, Pill, money, ago, fullDate, Empty, compress } from './ui'
+import { HERO_OPTIONS } from '../data/hero'
+import { SectionsEditor, DealsEditor } from './Sections'
+import { Icon, Pill, money, ago, fullDate, Empty, compress, toLocalInput } from './ui'
 
 /* ---------- نظرة عامة ---------- */
 export function Overview({ data, go }) {
@@ -96,11 +97,10 @@ const Loading = () => <p className="muted a-pad">جاري التحميل…</p>
 const Save = ({ children = 'احفظي', disabled }) => <div className="a-savebar"><span /><button className="a-btn primary" disabled={disabled}>{children}</button></div>
 
 /* ---------- الصفحة الرئيسية ---------- */
-export function HomePage({ api, msg }) {
+export function HomePage({ api, msg, data }) {
   const [h, setH, save] = useSetting(api, msg, 'home')
   const [busy, setBusy] = useState('')
   if (!h) return <Loading />
-  const hidden = h.hidden || []
   const up = (field, image) => async (e) => {
     const file = e.target.files?.[0]; if (!file) return
     if (!image && file.size > 45 * 1024 * 1024) { msg('الفيديو أكبر من 45 ميجا — اضغطيه الأول.'); return }
@@ -129,9 +129,9 @@ export function HomePage({ api, msg }) {
         </div>
       </div>
       <div className="a-card">
-        <h3>الأقسام اللي بتظهر في الصفحة</h3>
-        <div className="a-checks">{HOME_SECTIONS.map(([k, l]) => (
-          <label key={k} className="a-switch"><input type="checkbox" checked={!hidden.includes(k)} onChange={(e) => setH({ ...h, hidden: e.target.checked ? hidden.filter((x) => x !== k) : [...hidden, k] })} /><span />{l}</label>))}</div>
+        <h3>أقسام الصفحة</h3>
+        <p className="muted small">رتّبي الأقسام بالأسهم، وخبّي اللي مش عايزاه، واختاري المنتجات اللي تظهر في أي قسم بيعرض منتجات. ماتنسيش «احفظي» تحت.</p>
+        <SectionsEditor h={h} setH={setH} products={data.products} />
       </div>
       <Save disabled={!!busy} />
     </form>
@@ -139,7 +139,7 @@ export function HomePage({ api, msg }) {
 }
 
 /* ---------- العروض والشحن ---------- */
-export function Offers({ api, msg }) {
+export function Offers({ api, msg, data }) {
   const [s, setS] = useState(null)
   useEffect(() => { api('/rest/v1/settings?select=key,value').then((rows) => { const o = structuredClone(FALLBACK_SETTINGS); rows.forEach((r) => { o[r.key] = r.value }); setS(o) }).catch((e) => msg(e.message)) }, [api, msg])
   if (!s) return <Loading />
@@ -148,11 +148,17 @@ export function Offers({ api, msg }) {
   const lines = (v) => v.split('\n').map((x) => x.trim()).filter(Boolean)
   const save = async (e) => {
     e.preventDefault()
-    const rows = [{ key: 'announcement', value: s.announcement }, { key: 'offer', value: { ...o, ends_at: o.ends_at ? new Date(o.ends_at).toISOString() : null } }, { key: 'shipping_fee', value: +s.shipping_fee || 0 }]
+    const iso = (v) => (v ? new Date(v).toISOString() : null)
+    const deals = { ...(s.deals || {}), items: (s.deals?.items || []).map((x) => ({ ...x, ends_at: iso(x.ends_at) })) }
+    const rows = [{ key: 'announcement', value: s.announcement }, { key: 'offer', value: { ...o, ends_at: iso(o.ends_at) } }, { key: 'shipping_fee', value: +s.shipping_fee || 0 }, { key: 'deals', value: deals }]
     try { await api('/rest/v1/settings', { method: 'POST', body: rows, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); msg('اتحفظ — هيظهر في الموقع أول ما الصفحة تتحدّث.', true) } catch (ex) { msg(ex.message) }
   }
   return (
     <form onSubmit={save} className="a-form">
+      <div className="a-card">
+        <h3>حيطة العروض (سكشن العروض في الصفحة الرئيسية)</h3>
+        <DealsEditor deals={s.deals || {}} setDeals={(d) => setS((x) => ({ ...x, deals: d }))} products={data.products} api={api} msg={msg} reloadProducts={data.reloadProducts} />
+      </div>
       <div className="a-card">
         <h3>الشحن</h3>
         <div className="field" style={{ maxWidth: 260 }}><label htmlFor="o-ship">مصاريف الشحن (ج.م)</label><input id="o-ship" type="number" min="0" value={s.shipping_fee ?? 0} onChange={(e) => setS({ ...s, shipping_fee: e.target.value })} /></div>
@@ -173,8 +179,8 @@ export function Offers({ api, msg }) {
           <div className="field"><label>العنوان الصغير بالإنجليزي</label><input dir="ltr" value={o.title_en || ''} onChange={setOffer('title_en')} /></div>
           <div className="field"><label>العنوان الكبير بالعربي</label><input value={o.text_ar || ''} onChange={setOffer('text_ar')} /></div>
           <div className="field"><label>العنوان الكبير بالإنجليزي</label><input dir="ltr" value={o.text_en || ''} onChange={setOffer('text_en')} /></div>
-          <div className="field"><label>ينتهي في (فاضي = آخر الشهر)</label><input type="datetime-local" value={o.ends_at ? String(o.ends_at).slice(0, 16) : ''} onChange={setOffer('ends_at')} /></div>
-          <div className="field"><label>رابط المنتج اللي عليه العرض</label><input dir="ltr" value={o.product_slug || ''} onChange={setOffer('product_slug')} placeholder="fastening-tool-red" /></div>
+          <div className="field"><label>ينتهي في (فاضي = آخر الشهر)</label><input type="datetime-local" value={toLocalInput(o.ends_at)} onChange={setOffer('ends_at')} /></div>
+          <div className="field"><label>المنتج اللي عليه العرض</label><select value={o.product_slug || ''} onChange={setOffer('product_slug')}><option value="">تلقائي (أول منتج عليه خصم)</option>{data.products.map((p) => <option key={p.slug} value={p.slug}>{p.name_ar}</option>)}</select></div>
         </div>
       </div>
       <Save />

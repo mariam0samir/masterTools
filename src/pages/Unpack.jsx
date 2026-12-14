@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
-import { useProducts } from '../lib/store'
+import { usePick1 } from '../lib/picks'
 import { reducedMotion } from '../components/ui'
 import { T } from '../lib/i18n'
 
@@ -20,7 +20,7 @@ const ITEMS = [
 export default function Unpack() {
   const { lang, money } = useLang()
   const ar = lang === 'ar'
-  const kit = useProducts().find((p) => p.slug === 'complete-kit-case')
+  const kit = usePick1('unpack', 'complete-kit-case')
   const sec = useRef(null)
   const [end, setEnd] = useState(false)
   useEffect(() => {

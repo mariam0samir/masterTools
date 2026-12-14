@@ -98,3 +98,10 @@ export async function compress(file) {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height)
   return new Promise((res) => c.toBlob(res, 'image/webp', 0.82))
 }
+
+// تاريخ من قاعدة البيانات ← قيمة لخانة datetime-local (بتوقيت الجهاز)
+export function toLocalInput(v) {
+  if (!v) return ''
+  const d = new Date(v); if (isNaN(d)) return ''
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}

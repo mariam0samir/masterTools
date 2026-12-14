@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { reducedMotion } from '../components/ui'
+import { usePick1 } from '../lib/picks'
 import '../styles/cartoon.css'
 
 const TXT = {
@@ -33,6 +34,7 @@ export default function Cartoon() {
     return () => { clearTimeout(t); stage.removeEventListener('animationstart', hit); stage.removeEventListener('animationiteration', hit); try { navigator.vibrate(0) } catch { /* */ } }
   }, [play])
   const ar = lang === 'ar'
+  const gun = usePick1('cartoon', 'fastening-tool-red')
   return (
     <section className="tk-sec" id="cartoon">
       <div className="es-wrap tk-in">
@@ -40,7 +42,7 @@ export default function Cartoon() {
           <p className="tk-k">{x.k}</p>
           <h2>{x.t}</h2>
           <p className="tk-p">{x.p}</p>
-          <Link to="/p/fastening-tool-red" className="es-btn">{x.b}</Link>
+          <Link to={`/p/${gun?.slug || 'fastening-tool-red'}`} className="es-btn">{gun && gun.slug !== 'fastening-tool-red' ? (ar ? 'شوف المنتج' : 'See the product') : x.b}</Link>
         </div>
         <div data-reveal="left"><div ref={ref} className={`tk${play ? ' play' : ''}`}>
           <svg viewBox="0 0 1000 625" role="img" aria-label={ar ? 'المسدس الأحمر بيثبّت لوح خشب في حيطة خرسانة بمسمار' : 'The red tool fixing a wooden board to a concrete wall with a nail'}>
