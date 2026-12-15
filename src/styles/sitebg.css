@@ -1,31 +1,62 @@
-/* ═══════ أرضية الموقع: ورق رسم هندسي (بلوبرنت) ═══════
-   شبكة خفيفة زي ورق المهندسين، وكل كام خانة علامة + حمرا صغيرة زي نقط القياس، ولمعة حمرا هادية فوق.
-   ثابتة ورا الموقع كله (position: fixed على طبقة لوحدها) فمش بتأثر على نعومة السكرول. */
+/* ═══════ أرضية الموقع ═══════
+   طبقة ثابتة ورا الموقع كله (position: fixed) — مش بتأثر على نعومة السكرول.
+   الأنواع: glow (إضاءة ناعمة بتتحرك ببطء) — carbon (ألياف كربون) — metal (معدن مصقول) — none */
 .site-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.site-bg::before { content: ''; position: absolute; inset: 0;
-  background-image:
-    linear-gradient(rgba(17, 24, 39, .055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(17, 24, 39, .055) 1px, transparent 1px),
-    linear-gradient(rgba(17, 24, 39, .028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(17, 24, 39, .028) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 40%, #000 35%, transparent 100%); mask-image: radial-gradient(ellipse 90% 75% at 50% 40%, #000 35%, transparent 100%); }
-/* علامات + حمرا عند بعض التقاطعات */
-.site-bg i { position: absolute; inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Cg stroke='%23f42c37' stroke-width='1.5' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M114 120h12M120 114v12'/%3E%3Cpath d='M354 240h12M360 234v12'/%3E%3C/g%3E%3Cg fill='none' stroke='%23f42c37' stroke-width='1' opacity='.25'%3E%3Ccircle cx='360' cy='240' r='14'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(ellipse 60% 40% at 50% -5%, rgba(244, 44, 55, .10), transparent 70%);
-  background-size: 480px 360px, 100% 100%; background-position: center top, 0 0; background-repeat: repeat, no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 40%, #000 30%, transparent 95%); mask-image: radial-gradient(ellipse 85% 70% at 50% 40%, #000 30%, transparent 95%); }
-[data-theme='dark'] .site-bg::before { background-image:
-    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, .02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px); }
-[data-theme='dark'] .site-bg i { background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Cg stroke='%23f42c37' stroke-width='1.5' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M114 120h12M120 114v12'/%3E%3Cpath d='M354 240h12M360 234v12'/%3E%3C/g%3E%3Cg fill='none' stroke='%23f42c37' stroke-width='1' opacity='.35'%3E%3Ccircle cx='360' cy='240' r='14'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(ellipse 60% 40% at 50% -5%, rgba(244, 44, 55, .16), transparent 70%); }
-/* عشان الأرضية تبان: الصفحة نفسها شفافة، ولون الخلفية على html */
+.site-bg::before, .site-bg::after, .site-bg i { content: ''; position: absolute; inset: 0; }
 html { background: var(--es-bg); }
 html body { background: transparent !important; }
-@media (max-width: 600px) { .site-bg::before { background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; } }
+/* حبيبات خفيفة جدًا (بتدي إحساس خامة بدل لون مسطح) */
+.site-bg i { opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+[data-theme='dark'] .site-bg i { opacity: .07; }
+
+/* 1) إضاءة ناعمة: بقع ضوء أحمر هادية بتتحرك ببطء شديد */
+.site-bg[data-bg='glow']::before, .bgx[data-bgx='glow']::before { inset: -20%; background:
+    radial-gradient(38% 32% at 82% 12%, rgba(244, 44, 55, .13), transparent 70%),
+    radial-gradient(34% 30% at 12% 78%, rgba(244, 44, 55, .09), transparent 70%),
+    radial-gradient(30% 26% at 55% 52%, rgba(255, 122, 69, .05), transparent 70%);
+  animation: bgDrift 38s ease-in-out infinite alternate; }
+[data-theme='dark'] .site-bg[data-bg='glow']::before, [data-theme='dark'] .bgx[data-bgx='glow']::before, .bgx[data-bgx='glow']::before { background:
+    radial-gradient(38% 32% at 82% 12%, rgba(244, 44, 55, .22), transparent 70%),
+    radial-gradient(34% 30% at 12% 78%, rgba(244, 44, 55, .14), transparent 70%),
+    radial-gradient(30% 26% at 55% 52%, rgba(255, 122, 69, .07), transparent 70%); }
+@keyframes bgDrift { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(3%, 2%, 0) scale(1.08); } }
+
+/* 2) ألياف كربون */
+.site-bg[data-bg='carbon']::before, .bgx[data-bgx='carbon']::before { opacity: .06; background:
+    linear-gradient(27deg, #000 5px, transparent 5px) 0 5px,
+    linear-gradient(207deg, #000 5px, transparent 5px) 10px 0,
+    linear-gradient(27deg, #444 5px, transparent 5px) 0 10px,
+    linear-gradient(207deg, #444 5px, transparent 5px) 10px 5px,
+    linear-gradient(90deg, #222 10px, transparent 10px),
+    linear-gradient(#333 25%, #222 25%, #222 50%, transparent 50%, transparent 75%, #555 75%, #555);
+  background-size: 20px 20px; }
+[data-theme='dark'] .site-bg[data-bg='carbon']::before, [data-theme='dark'] .bgx[data-bgx='carbon']::before { opacity: .5; background:
+    linear-gradient(27deg, #0b0f19 5px, transparent 5px) 0 5px,
+    linear-gradient(207deg, #0b0f19 5px, transparent 5px) 10px 0,
+    linear-gradient(27deg, #1b2232 5px, transparent 5px) 0 10px,
+    linear-gradient(207deg, #1b2232 5px, transparent 5px) 10px 5px,
+    linear-gradient(90deg, #121826 10px, transparent 10px),
+    linear-gradient(#151c2a 25%, #111725 25%, #111725 50%, transparent 50%, transparent 75%, #1e2636 75%, #1e2636);
+  background-size: 20px 20px; }
+.site-bg[data-bg='carbon']::after, .bgx[data-bgx='carbon']::after { background: radial-gradient(ellipse 70% 60% at 50% 30%, transparent 40%, rgba(0, 0, 0, .06)); }
+[data-theme='dark'] .site-bg[data-bg='carbon']::after, [data-theme='dark'] .bgx[data-bgx='carbon']::after { background: radial-gradient(ellipse 70% 60% at 50% 25%, rgba(244, 44, 55, .08), transparent 60%), radial-gradient(ellipse 80% 70% at 50% 40%, transparent 40%, rgba(0, 0, 0, .55)); }
+
+/* 3) معدن مصقول: خطوط رفيعة جدًا مايلة + إضاءة سبوت */
+.site-bg[data-bg='metal']::before, .bgx[data-bgx='metal']::before { background:
+    repeating-linear-gradient(115deg, rgba(17, 24, 39, .035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 7px); }
+[data-theme='dark'] .site-bg[data-bg='metal']::before, [data-theme='dark'] .bgx[data-bgx='metal']::before { background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, .028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(115deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 7px); }
+.site-bg[data-bg='metal']::after, .bgx[data-bgx='metal']::after { background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .5) 45%, transparent 60%), radial-gradient(ellipse 60% 40% at 50% 0%, rgba(244, 44, 55, .06), transparent 70%); }
+[data-theme='dark'] .site-bg[data-bg='metal']::after, [data-theme='dark'] .bgx[data-bgx='metal']::after { background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .04) 45%, transparent 60%), radial-gradient(ellipse 60% 40% at 50% 0%, rgba(244, 44, 55, .14), transparent 70%); }
+
+.site-bg[data-bg='none'] { display: none; }
+@media (prefers-reduced-motion: reduce) { .site-bg::before { animation: none !important; } }
+
+/* نفس الأرضيات على سكشن واحد بس (للمقارنة) */
+.bgx { position: relative; isolation: isolate; }
+.bgx::before, .bgx::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.bgx[data-bgx='glow'] { overflow: clip; }
+.bgx[data-bgx='glow']::before { inset: -10%; }
+.bgx::after { z-index: -1; }

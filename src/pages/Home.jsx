@@ -242,6 +242,8 @@ const SECTION_COMP = { products: Products, deals: Deals, ticker: Ticker, service
 /* ───────── دخول كل سكشن مع السكرول ───────── */
 // نوع الدخول لكل سكشن — السكاشن المتثبتة و«منتجاتنا» (كروتها ليها حركة 3D خاصة بيها) مالهاش دخول عشان ما تتلخبطش
 const FX = { ticker: 'fade', services: 'rise', deals: 'tilt', tagline: 'wipe', offer: 'zoom', cartoon: 'wipe', showcase: 'rise', spotlight: 'zoom', gallery: 'tilt', why: 'rise', cta: 'zoom', brands: 'fade' }
+// للمقارنة: كل أرضية على سكشن مختلف
+const BGX = { services: 'carbon', deals: 'glow', why: 'metal' }
 function SX({ k, children }) {
   const ref = useRef(null)
   useEffect(() => {
@@ -251,7 +253,7 @@ function SX({ k, children }) {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect() } }, { rootMargin: '0px 0px -12% 0px' })
     io.observe(el); return () => io.disconnect()
   }, [k])
-  return <div ref={ref} className="sx" data-fx={FX[k] || undefined}>{children}</div>
+  return <div ref={ref} className={`sx${BGX[k] ? ' bgx' : ''}`} data-fx={FX[k] || undefined} data-bgx={BGX[k]}>{children}</div>
 }
 
 function useHeroChoice() {

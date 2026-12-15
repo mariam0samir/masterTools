@@ -118,7 +118,7 @@ export default function Layout() {
   return (
     <>
       <Navbar />
-      <div className="site-bg" aria-hidden="true"><i /></div>
+      <div className="site-bg" data-bg="none" aria-hidden="true"><i /></div>
       <main id="main" className={`page ${pathname === '/' ? 'is-home' : 'is-inner'}`} key={pathname}><Outlet /></main>
       <Footer />
       <CartDrawer />
