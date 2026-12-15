@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CONFIG } from '../lib/config'
 import { FALLBACK_SETTINGS } from '../data/defaults'
 import { HERO_OPTIONS } from '../data/hero'
-import { SectionsEditor, DealsEditor } from './Sections'
+import { SectionsEditor, DealsEditor, TextsEditor, SEC_TEXTS } from './Sections'
 import { Icon, Pill, money, ago, fullDate, Empty, compress, toLocalInput } from './ui'
 
 /* ---------- نظرة عامة ---------- */
@@ -98,9 +98,13 @@ const Save = ({ children = 'احفظي', disabled }) => <div className="a-saveba
 
 /* ---------- الصفحة الرئيسية ---------- */
 export function HomePage({ api, msg, data }) {
-  const [h, setH, save] = useSetting(api, msg, 'home')
+  const [h, setH] = useSetting(api, msg, 'home')
+  const [tx, setTx] = useSetting(api, msg, 'texts')
   const [busy, setBusy] = useState('')
-  if (!h) return <Loading />
+  if (!h || !tx) return <Loading />
+  const save = async () => {
+    try { await api('/rest/v1/settings', { method: 'POST', body: [{ key: 'home', value: h }, { key: 'texts', value: tx }], headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); msg('اتحفظ — هيظهر في الموقع أول ما الصفحة تتحدّث.', true) } catch (ex) { msg(ex.message) }
+  }
   const up = (field, image) => async (e) => {
     const file = e.target.files?.[0]; if (!file) return
     if (!image && file.size > 45 * 1024 * 1024) { msg('الفيديو أكبر من 45 ميجا — اضغطيه الأول.'); return }
@@ -109,7 +113,7 @@ export function HomePage({ api, msg, data }) {
     setBusy(''); e.target.value = ''
   }
   return (
-    <form onSubmit={(e) => { e.preventDefault(); save(h) }} className="a-form">
+    <form onSubmit={(e) => { e.preventDefault(); save() }} className="a-form">
       <div className="a-card">
         <h3>أول حاجة في الصفحة</h3>
         <div className="field" style={{ maxWidth: 340 }}><label htmlFor="h-hero">شكل الهيدر</label>
@@ -118,6 +122,10 @@ export function HomePage({ api, msg, data }) {
           <select id="h-spot" value={h.spot || 'cone'} onChange={(e) => setH({ ...h, spot: e.target.value })}>
             {[['cone', 'شعاع من فوق'], ['search', 'كشاف بيدوّر على المسدس'], ['mouse', 'كشاف ماشي مع الماوس'], ['stage', 'تلات كشافات مسرح'], ['scan', 'شعاع بيمسح المسدس'], ['lamp', 'لمبة ورشة متعلّقة']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select></div>
+      </div>
+      <div className="a-card">
+        <h3>كلام الهيدر (اللي فوق الفيديو)</h3>
+        <TextsEditor keys={SEC_TEXTS.intro} texts={tx} setTexts={setTx} />
       </div>
       <div className="a-card">
         <h3>فيديو الهيدر</h3>
@@ -135,7 +143,7 @@ export function HomePage({ api, msg, data }) {
       <div className="a-card">
         <h3>أقسام الصفحة</h3>
         <p className="muted small">رتّبي الأقسام بالأسهم، وخبّي اللي مش عايزاه، واختاري المنتجات اللي تظهر في أي قسم بيعرض منتجات. ماتنسيش «احفظي» تحت.</p>
-        <SectionsEditor h={h} setH={setH} products={data.products} />
+        <SectionsEditor h={h} setH={setH} products={data.products} texts={tx} setTexts={setTx} />
       </div>
       <Save disabled={!!busy} />
     </form>
@@ -154,7 +162,7 @@ export function Offers({ api, msg, data }) {
     e.preventDefault()
     const iso = (v) => (v ? new Date(v).toISOString() : null)
     const deals = { ...(s.deals || {}), items: (s.deals?.items || []).map((x) => ({ ...x, ends_at: iso(x.ends_at) })) }
-    const rows = [{ key: 'announcement', value: s.announcement }, { key: 'offer', value: { ...o, ends_at: iso(o.ends_at) } }, { key: 'shipping_fee', value: +s.shipping_fee || 0 }, { key: 'deals', value: deals }]
+    const rows = [{ key: 'announcement', value: s.announcement }, { key: 'offer', value: { ...o, ends_at: iso(o.ends_at) } }, { key: 'shipping_fee', value: +s.shipping_fee || 0 }, { key: 'deals', value: deals }, { key: 'offers_page', value: s.offers_page || {} }, { key: 'texts', value: s.texts || {} }]
     try { await api('/rest/v1/settings', { method: 'POST', body: rows, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); msg('اتحفظ — هيظهر في الموقع أول ما الصفحة تتحدّث.', true) } catch (ex) { msg(ex.message) }
   }
   return (
@@ -162,6 +170,24 @@ export function Offers({ api, msg, data }) {
       <div className="a-card">
         <h3>حيطة العروض (سكشن العروض في الصفحة الرئيسية)</h3>
         <DealsEditor deals={s.deals || {}} setDeals={(d) => setS((x) => ({ ...x, deals: d }))} products={data.products} api={api} msg={msg} reloadProducts={data.reloadProducts} />
+      </div>
+      <div className="a-card">
+        <h3>صفحة العروض (/offers)</h3>
+        <p className="muted small">الصفحة بتعرض نفس منتجات «حيطة العروض» اللي فوق. <a href="/offers" target="_blank" rel="noreferrer">افتحي الصفحة</a></p>
+        <div className="field" style={{ maxWidth: 380 }}><label htmlFor="op-top">العرض اللي يظهر كبير فوق</label>
+          <select id="op-top" value={s.offers_page?.featured || ''} onChange={(e) => setS({ ...s, offers_page: { ...(s.offers_page || {}), featured: e.target.value } })}>
+            <option value="">تلقائي (اللي توفيره أكبر)</option>
+            {(s.deals?.items?.length ? s.deals.items.map((x) => x.slug) : data.products.filter((p) => p.old_price > p.price).map((p) => p.slug).concat(['complete-kit-case', 'fastening-tool-yellow', 'fastening-tool-orange'])).filter((v, i, a) => a.indexOf(v) === i).map((slug) => <option key={slug} value={slug}>{data.products.find((p) => p.slug === slug)?.name_ar || slug}</option>)}
+          </select></div>
+        <div className="a-checks">
+          {[['hide_stats', 'أرقام العروض في الهيدر', true], ['show_grid', '«كل العروض»'], ['show_compare', '«قارن بين العروض»'], ['show_steps', '«إزاي تطلب» (الـ٣ خطوات)']].map(([k, l, inv]) => {
+            const op = s.offers_page || {}
+            const on = inv ? !op[k] : op[k] !== false
+            return <label key={k} className="a-switch"><input type="checkbox" checked={on} onChange={(e) => setS({ ...s, offers_page: { ...op, [k]: inv ? !e.target.checked : e.target.checked } })} /><span />{l}</label>
+          })}
+        </div>
+        <h3 style={{ marginTop: 6 }}>كلام الصفحة</h3>
+        <TextsEditor keys={SEC_TEXTS.offersPage} texts={s.texts} setTexts={(v) => setS((x) => ({ ...x, texts: v }))} />
       </div>
       <div className="a-card">
         <h3>الشحن</h3>

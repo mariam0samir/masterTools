@@ -2,9 +2,54 @@
 import { useState } from 'react'
 import { HOME_SECTIONS, PICKABLE, orderSections } from '../data/hero'
 import { Icon, money, SureButton, toLocalInput } from './ui'
+import { DICT } from '../lib/dict'
 
 const LABEL = Object.fromEntries(HOME_SECTIONS)
 const Thumb = ({ p }) => <span className="a-thumb sm">{p?.images?.[0] ? <img src={p.images[0]} alt="" /> : <Icon n="box" />}</span>
+
+/* الكلام اللي في كل سكشن (مفاتيح القاموس) — التعديل بيتحفظ في settings.texts */
+const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
+export const SEC_TEXTS = {
+  intro: ['home.x1', 'home.x2'],
+  products: ['tabs.title', 'home.x6'],
+  services: R(9, 16).map((n) => `home.l${n}`),
+  tagline: ['tagline'],
+  offer: ['home.x5', 'deal.cta'],
+  cartoon: ['tk.k', 'tk.t', 'tk.p', 'tk.b', 'tk.tak', 'tk.a1', 'tk.a2'],
+  showcase: ['show.eyebrow', 'show.title', 'show.cta'],
+  fasten: R(1, 7).map((n) => `fasten.x${n}`),
+  story: ['story.title', ...[1, 2, 3].flatMap((n) => [`story.${n}.t`, `story.${n}.p`])],
+  unpack: ['unpack.x2', 'unpack.x3', 'unpack.x5', ...R(1, 5).map((n) => `unpack.i${n}`)],
+  spotlight: ['spotEyebrow'],
+  gallery: ['gal.title'],
+  why: ['why.title', 'sec.x2', 'sec.x3', 'why.2.t', 'sec.x4', 'why.3.t', 'why.3.p', 'sec.x5'],
+  cta: ['cta.title', 'cta.p', 'sec.x6', 'sec.x7', 'sec.x8'],
+  offersPage: ['of.k', 'of.t1', 'of.t2', 'of.top', 'of.all', 'of.cmp', 'of.s1.t', 'of.s1.p', 'of.s2.t', 'of.s2.p', 'of.s3.t', 'of.s3.p', 'of.empty.t', 'of.empty.p'],
+}
+const short = (x) => (String(x).length > 60 ? `${String(x).slice(0, 60)}…` : String(x))
+export function TextsEditor({ keys, texts, setTexts }) {
+  const val = (l, k) => texts?.[l]?.[k] ?? ''
+  const set = (l, k, v) => {
+    const side = { ...(texts?.[l] || {}) }
+    if (v.trim()) side[k] = v; else delete side[k]
+    setTexts({ ...(texts || {}), [l]: side })
+  }
+  const long = (k) => String(DICT.ar[k] || '').length > 50
+  return (
+    <div className="a-texts">
+      <p className="muted small">اكتبي الكلام الجديد. الخانة الفاضية = الكلام الأصلي (مكتوب فيها باهت).</p>
+      {keys.map((k) => (
+        <div key={k} className="a-trow">
+          <span className="a-tlabel" title={DICT.ar[k]}>{short(DICT.ar[k] || k)}</span>
+          {['ar', 'en'].map((l) => {
+            const P = { value: val(l, k), placeholder: DICT[l][k] || '', onChange: (e) => set(l, k, e.target.value), dir: l === 'en' ? 'ltr' : 'rtl', 'aria-label': `${DICT.ar[k] || k} — ${l === 'ar' ? 'عربي' : 'English'}` }
+            return long(k) ? <textarea key={l} rows="2" {...P} /> : <input key={l} {...P} />
+          })}
+          {(val('ar', k) || val('en', k)) && <button type="button" className="a-link" onClick={() => setTexts({ ...(texts || {}), ar: Object.fromEntries(Object.entries(texts?.ar || {}).filter(([x]) => x !== k)), en: Object.fromEntries(Object.entries(texts?.en || {}).filter(([x]) => x !== k)) })}>رجّعي الأصلي</button>}
+        </div>))}
+    </div>
+  )
+}
 
 /* اختيار منتجات قسم */
 function Picker({ cfg, value, set, products }) {
@@ -34,8 +79,9 @@ function Picker({ cfg, value, set, products }) {
 }
 
 /* قايمة الأقسام في «الصفحة الرئيسية» */
-export function SectionsEditor({ h, setH, products }) {
+export function SectionsEditor({ h, setH, products, texts, setTexts }) {
   const [open, setOpen] = useState('')
+  const [txt, setTxt] = useState('')
   const order = orderSections(h.order)
   const hidden = h.hidden || []
   const picks = h.picks || {}
@@ -59,9 +105,11 @@ export function SectionsEditor({ h, setH, products }) {
               <button type="button" className={`a-btn sm${open === k ? ' primary' : ''}`} onClick={() => setOpen(open === k ? '' : k)}>
                 <Icon n="products" s={16} />{n ? `${n.toLocaleString('ar-EG')} ${cfg.many ? 'منتجات' : 'منتج'}` : 'المنتجات: تلقائي'}
               </button>)}
+            {SEC_TEXTS[k] && <button type="button" className={`a-btn sm${txt === k ? ' primary' : ''}`} onClick={() => setTxt(txt === k ? '' : k)}><Icon n="page" s={16} />الكلام</button>}
             <label className="a-switch" title={hidden.includes(k) ? 'مخفي' : 'ظاهر'}><input type="checkbox" checked={!hidden.includes(k)} onChange={(e) => show(k, e.target.checked)} aria-label={`${LABEL[k]} ظاهر`} /><span /></label>
           </div>
           {open === k && cfg && <Picker cfg={cfg} value={picks[k] || []} set={(v) => setPick(k, v)} products={products} />}
+          {txt === k && <TextsEditor keys={SEC_TEXTS[k]} texts={texts} setTexts={setTexts} />}
         </li>)
     })}</ol>
   )

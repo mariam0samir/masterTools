@@ -336,3 +336,14 @@ html[dir='ltr'] .a-switch input:checked + span::after { transform: translateX(18
 .a-dealtop { display: flex; align-items: center; gap: 12px; }
 .a-dealtop > div { flex: 1; display: grid; }
 @media (max-width: 600px) { .a-srow { gap: 8px; padding: 10px; } .a-srow .a-btn.sm { order: 5; width: 100%; } }
+
+/* تعديل الكلام */
+.a-texts { display: grid; gap: 10px; padding: 14px 16px 18px; background: var(--hover); border-top: 1px dashed var(--line-2); }
+.a-card > .a-texts { padding: 0; background: none; border: 0; }
+.a-trow { display: grid; grid-template-columns: minmax(140px, 1fr) 1.3fr 1.3fr; gap: 8px; align-items: start; }
+.a-trow > .a-link { grid-column: 2 / -1; justify-self: start; font-size: 13px; }
+.a-tlabel { font-size: 13px; color: var(--ink-3); padding-top: 10px; line-height: 1.5; }
+.a-trow input, .a-trow textarea { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); font: inherit; font-size: 14px; color: inherit; resize: vertical; }
+.a-trow input::placeholder, .a-trow textarea::placeholder { color: var(--ink-3); opacity: .55; }
+.a-trow input:focus, .a-trow textarea:focus { outline: none; border-color: var(--red); }
+@media (max-width: 700px) { .a-trow { grid-template-columns: 1fr; } .a-tlabel { padding-top: 0; font-weight: 600; } .a-trow > .a-link { grid-column: 1; } }

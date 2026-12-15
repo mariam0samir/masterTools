@@ -3,19 +3,15 @@
 // كله SVG + CSS، والصورة الوحيدة هي صورة المسدس اللي في الموقع أصلًا (+ خامتين صغيرين للخرسانة والخشب).
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useLang } from '../lib/i18n'
+import { useLang, T } from '../lib/i18n'
 import { reducedMotion } from '../components/ui'
 import { usePick1 } from '../lib/picks'
 import '../styles/cartoon.css'
 
-const TXT = {
-  ar: { k: 'المسدس الأحمر', t: 'طَقّة واحدة.. ويتثبّت', p: 'حط الخشب على الحيطة، اضغط بالمسدس الأحمر، والمسمار يعدّي الخشب ويدخل الخرسانة ويمسكه مكانه.', b: 'شوف المسدس الأحمر', tak: 'طق', a1: 'راس المسمار على وش الخشب', a2: 'داخل في الخرسانة' },
-  en: { k: 'The red tool', t: 'One tak. Fixed.', p: 'Hold the board to the wall, press with the red tool, and the nail goes through the wood into the concrete.', b: 'See the red tool', tak: 'TAK', a1: 'Nail head flush on the wood', a2: 'Driven into the concrete' },
-}
-
 export default function Cartoon() {
   const { lang } = useLang()
-  const x = TXT[lang] || TXT.ar
+  // الكلام من القاموس (وبيتعدّل من لوحة التحكم ← الصفحة الرئيسية ← الأقسام ← الكلام)
+  const x = { k: T('tk.k'), t: T('tk.t'), p: T('tk.p'), b: T('tk.b'), tak: T('tk.tak'), a1: T('tk.a1'), a2: T('tk.a2') }
   const ref = useRef(null)
   const [play, setPlay] = useState(false)
   useEffect(() => {

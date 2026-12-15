@@ -26,7 +26,10 @@ export default function Offers() {
   const ar = lang === 'ar'
   const nav = useNavigate()
   const { add, setOpen } = useCart()
-  const ship = Number(useSettings().shipping_fee || 0)
+  const st = useSettings()
+  const ship = Number(st.shipping_fee || 0)
+  // من لوحة التحكم ← العروض والشحن ← صفحة العروض
+  const op = st.offers_page || {}
   const { items, now } = useDealItems()
   const [cat, setCat] = useState('all')
   const [sort, setSort] = useState('save')
@@ -38,7 +41,7 @@ export default function Offers() {
 
   const rich = useMemo(() => items.map((it) => ({ ...it, ...dealMath(it.p) })), [items])
   // العرض الأقوى = أكبر توفير بالجنيه (ولو مفيش خصومات: أول عرض)
-  const top = useMemo(() => [...rich].sort((a, b) => b.save - a.save)[0], [rich])
+  const top = useMemo(() => rich.find((x) => x.slug === op.featured) || [...rich].sort((a, b) => b.save - a.save)[0], [rich, op.featured])
   const stats = useMemo(() => ({
     n: rich.length,
     off: Math.max(0, ...rich.map((x) => x.off)),
@@ -61,8 +64,8 @@ export default function Offers() {
     return (
       <section className="of-empty es-wrap">
         <span className="of-empty-ic"><Icon name="tag" size={34} /></span>
-        <h1>{ar ? 'مفيش عروض شغالة دلوقتي' : 'No deals right now'}</h1>
-        <p>{ar ? 'تابعنا — العروض الجاية بتظهر هنا أول بأول. وفي الوقت ده تقدر تشوف كل المنتجات.' : 'New deals show up here. Meanwhile, browse all products.'}</p>
+        <h1>{T('of.empty.t')}</h1>
+        <p>{T('of.empty.p')}</p>
         <Link to="/shop" className="es-btn">{t('shopNow')}</Link>
       </section>
     )
@@ -80,13 +83,13 @@ export default function Offers() {
       <header className="of-hero">
         <div className="es-wrap of-hero-in">
           <nav className="of-crumb" aria-label={ar ? 'مسار الصفحة' : 'Breadcrumb'}><Link to="/">{t('home')}</Link><span>/</span><b>{t('offers')}</b></nav>
-          <p className="of-k">{ar ? 'عروض ماستر تولز' : 'MASTER TOOLS deals'}</p>
-          <h1>{ar ? <>أسعار أقل.<br /><em>نفس القوة.</em></> : <>Lower prices.<br /><em>Same power.</em></>}</h1>
-          <dl className="of-stats">
+          <p className="of-k">{T('of.k')}</p>
+          <h1>{T('of.t1')}<br /><em>{T('of.t2')}</em></h1>
+          {!op.hide_stats && <dl className="of-stats">
             <div><dt>{ar ? 'عروض شغالة' : 'Live deals'}</dt><dd>{stats.n.toLocaleString(ar ? 'ar-EG' : 'en')}</dd></div>
             {stats.off > 0 && <div><dt>{ar ? 'خصم لحد' : 'Up to'}</dt><dd>{stats.off.toLocaleString(ar ? 'ar-EG' : 'en')}%</dd></div>}
             {stats.save > 0 && <div><dt>{ar ? 'توفير لحد' : 'Save up to'}</dt><dd>{money(stats.save)}</dd></div>}
-          </dl>
+          </dl>}
           {stats.end && <div className="of-hero-timer"><span>{ar ? 'أقرب عرض بيخلص بعد' : 'Nearest deal ends in'}</span><Timer c={timeLeft(stats.end, now)} ar={ar} big /></div>}
         </div>
       </header>
@@ -104,7 +107,7 @@ export default function Offers() {
                 <button key={src} type="button" className={i === pic ? 'on' : ''} onClick={() => setPic(i)} aria-label={`${ar ? 'صورة' : 'Image'} ${i + 1}`}><img src={src} alt="" loading="lazy" /></button>))}</div>)}
           </div>
           <div className="of-info">
-            <p className="of-badge">{(ar ? top.label_ar : top.label_en) || (ar ? 'أقوى عرض دلوقتي' : 'Top deal right now')}</p>
+            <p className="of-badge">{(ar ? top.label_ar : top.label_en) || T('of.top')}</p>
             <h2>{tx(tp, 'name')}</h2>
             {desc && <p className="of-desc">{desc.length > 240 ? `${desc.slice(0, 240)}…` : desc}</p>}
             <div className="of-price">
@@ -141,10 +144,10 @@ export default function Offers() {
       </section>
 
       {/* ── كل العروض ── */}
-      {rich.length > 1 && (
+      {rich.length > 1 && op.show_grid !== false && (
         <section className="es-wrap of-sec">
           <div className="of-head">
-            <h2>{ar ? 'كل العروض' : 'All deals'}</h2>
+            <h2>{T('of.all')}</h2>
             <div className="of-tools">
               {cats.length > 1 && (
                 <div className="of-chips" role="tablist">
@@ -190,9 +193,9 @@ export default function Offers() {
       )}
 
       {/* ── مقارنة ── */}
-      {rich.length > 1 && (
+      {rich.length > 1 && op.show_compare !== false && (
         <section className="es-wrap of-sec">
-          <div className="of-head"><h2>{ar ? 'قارن بين العروض' : 'Compare deals'}</h2></div>
+          <div className="of-head"><h2>{T('of.cmp')}</h2></div>
           <div className="of-cmp-wrap" data-reveal>
             <table className="of-cmp">
               <thead><tr><th scope="col"><span className="sr-only">{ar ? 'المنتج' : 'Product'}</span></th>{rich.map((x) => (
@@ -211,13 +214,13 @@ export default function Offers() {
       )}
 
       {/* ── إزاي تطلب ── */}
-      <section className="es-wrap of-sec">
+      {op.show_steps !== false && <section className="es-wrap of-sec">
         <ol className="of-steps" data-reveal>
-          <li><b>1</b><div><h3>{ar ? 'اختار العرض' : 'Pick a deal'}</h3><p>{ar ? 'ضيفه للسلة بالكمية اللي محتاجها.' : 'Add it to your cart.'}</p></div></li>
-          <li><b>2</b><div><h3>{ar ? 'اكتب عنوانك' : 'Enter your address'}</h3><p>{ar ? 'الاسم والموبايل والعنوان — من غير تسجيل.' : 'Name, phone and address — no account.'}</p></div></li>
-          <li><b>3</b><div><h3>{ar ? 'ادفع لما يوصلك' : 'Pay on delivery'}</h3><p>{ar ? 'هنكلمك نأكد الطلب، وتدفع عند الاستلام.' : 'We call to confirm; you pay on delivery.'}</p></div></li>
+          <li><b>1</b><div><h3>{T('of.s1.t')}</h3><p>{T('of.s1.p')}</p></div></li>
+          <li><b>2</b><div><h3>{T('of.s2.t')}</h3><p>{T('of.s2.p')}</p></div></li>
+          <li><b>3</b><div><h3>{T('of.s3.t')}</h3><p>{T('of.s3.p')}</p></div></li>
         </ol>
-      </section>
+      </section>}
     </div>
   )
 }
