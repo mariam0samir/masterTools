@@ -10,12 +10,13 @@ const Thumb = ({ p }) => <span className="a-thumb sm">{p?.images?.[0] ? <img src
 /* الكلام اللي في كل سكشن (مفاتيح القاموس) — التعديل بيتحفظ في settings.texts */
 const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
 export const SEC_TEXTS = {
-  intro: ['home.x1', 'home.x2'],
+  intro: ['home.x1', 'home.x2', 'hm.1'],
   products: ['tabs.title', 'home.x6'],
   services: R(9, 16).map((n) => `home.l${n}`),
   tagline: ['tagline'],
-  offer: ['home.x5', 'deal.cta'],
-  cartoon: ['tk.k', 'tk.t', 'tk.p', 'tk.b', 'tk.tak', 'tk.a1', 'tk.a2'],
+  offer: ['home.x5', 'hm.big1', 'hm.big2', 'deal.cta', 'deal.ends'],
+  deals: ["dw.1", "dw.2", "dw.3", "dw.4", "dw.5", "dw.6", "dw.7", "dw.8", "dw.9", "dw.10", "dw.11", "dw.12", "dw.13", "dw.14"],
+  cartoon: ['tk.k', 'tk.t', 'tk.p', 'tk.b', 'tk.tak', 'tk.a1', 'tk.a2', 'tkx.1'],
   showcase: ['show.eyebrow', 'show.title', 'show.cta'],
   fasten: R(1, 7).map((n) => `fasten.x${n}`),
   story: ['story.title', ...[1, 2, 3].flatMap((n) => [`story.${n}.t`, `story.${n}.p`])],
@@ -24,7 +25,8 @@ export const SEC_TEXTS = {
   gallery: ['gal.title'],
   why: ['why.title', 'sec.x2', 'sec.x3', 'why.2.t', 'sec.x4', 'why.3.t', 'why.3.p', 'sec.x5'],
   cta: ['cta.title', 'cta.p', 'sec.x6', 'sec.x7', 'sec.x8'],
-  offersPage: ['of.k', 'of.t1', 'of.t2', 'of.top', 'of.all', 'of.cmp', 'of.s1.t', 'of.s1.p', 'of.s2.t', 'of.s2.p', 'of.s3.t', 'of.s3.p', 'of.empty.t', 'of.empty.p'],
+  offersPage: ['of.k', 'of.t1', 'of.t2', 'of.top', 'of.all', 'of.cmp', 'of.s1.t', 'of.s1.p', 'of.s2.t', 'of.s2.p', 'of.s3.t', 'of.s3.p', 'of.empty.t', 'of.empty.p', 'ofp.1', 'ofp.2', 'ofp.3', 'ofp.4', 'ofp.5', 'ofp.6', 'ofp.7', 'ofp.8', 'ofp.9', 'ofp.10', 'ofp.11', 'ofp.12', 'ofp.13', 'ofp.14', 'ofp.15', 'ofp.16', 'ofp.17', 'ofp.18', 'ofp.19', 'ofp.20', 'ofp.21', 'ofp.22', 'ofp.23', 'ofp.24', 'ofp.25', 'ofp.26', 'ofp.27', 'ofp.28', 'ofp.29', 'ofp.30'],
+  contactPage: ["cx.1", "cx.2", "cx.3", "cx.4", "cx.5", "cx.6", "cx.7", "cx.8", "cx.t1", "cx.t2", "cx.t3", "cx.t4"],
 }
 const short = (x) => (String(x).length > 60 ? `${String(x).slice(0, 60)}…` : String(x))
 export function TextsEditor({ keys, texts, setTexts }) {
@@ -47,6 +49,37 @@ export function TextsEditor({ keys, texts, setTexts }) {
           })}
           {(val('ar', k) || val('en', k)) && <button type="button" className="a-link" onClick={() => setTexts({ ...(texts || {}), ar: Object.fromEntries(Object.entries(texts?.ar || {}).filter(([x]) => x !== k)), en: Object.fromEntries(Object.entries(texts?.en || {}).filter(([x]) => x !== k)) })}>رجّعي الأصلي</button>}
         </div>))}
+    </div>
+  )
+}
+
+/* صور الأقسام اللي ممكن تتغيّر (بتتحفظ في home.imgs) */
+export const SEC_IMGS = {
+  intro: [['intro', 'المسدس اللي بيظهر لحد ما الفيديو يحمل', '/img/red-1200.webp']],
+  offer: [['offer', 'صورة البانر', '/img/kit-red-cut.webp']],
+  fasten: [['fasten', 'المسدس', '/img/red-1200.webp']],
+  story: [['story', 'صورة القصة', '/img/red-1200.webp']],
+  unpack: [['unpack.case', 'الشنطة مقفولة', '/img/case-red-cut.webp'], ['unpack.open', 'الشنطة مفتوحة', '/img/kit-red-cut.webp'], ['unpack.gun', 'المسدس', '/img/red-1200.webp'], ['unpack.glasses', 'النظارة', '/img/glasses-cut.webp'], ['unpack.parts', 'القطع', '/img/parts2-cut.webp'], ['unpack.brush', 'الفرشة', '/img/brush-cut.webp'], ['unpack.bottle', 'الزجاجة', '/img/bottle-cut.webp']],
+}
+export function ImgsEditor({ slots, imgs, setImgs, upload }) {
+  const [busy, setBusy] = useState('')
+  const pick = (slot) => async (e) => {
+    const f = e.target.files?.[0]; e.target.value = ''; if (!f) return
+    setBusy(slot)
+    try { const url = await upload(f); setImgs({ ...(imgs || {}), [slot]: url }) } finally { setBusy('') }
+  }
+  return (
+    <div className="a-texts">
+      <p className="muted small">الأفضل صورة PNG خلفيتها شفافة (مقصوصة). بعد ما ترفعي دوسي «احفظي».</p>
+      <div className="a-imgslots">{slots.map(([slot, label, def]) => (
+        <figure key={slot} className="a-imgslot">
+          <div className="a-imgbox"><img src={imgs?.[slot] || def} alt="" /></div>
+          <figcaption>{label}{imgs?.[slot] && <small> — متغيّرة</small>}</figcaption>
+          <div className="a-row">
+            <label className="a-btn sm"><Icon n="upload" s={16} />{busy === slot ? 'جاري الرفع…' : 'غيّري'}<input type="file" accept="image/*" hidden onChange={pick(slot)} disabled={!!busy} /></label>
+            {imgs?.[slot] && <button type="button" className="a-link" onClick={() => { const x = { ...imgs }; delete x[slot]; setImgs(x) }}>رجّعي الأصلية</button>}
+          </div>
+        </figure>))}</div>
     </div>
   )
 }
@@ -86,9 +119,10 @@ function Picker({ cfg, value, set, products }) {
 }
 
 /* قايمة الأقسام في «الصفحة الرئيسية» */
-export function SectionsEditor({ h, setH, products, texts, setTexts }) {
+export function SectionsEditor({ h, setH, products, texts, setTexts, upload }) {
   const [open, setOpen] = useState('')
   const [txt, setTxt] = useState('')
+  const [im, setIm] = useState('')
   const order = orderSections(h.order)
   const hidden = h.hidden || []
   const picks = h.picks || {}
@@ -112,7 +146,8 @@ export function SectionsEditor({ h, setH, products, texts, setTexts }) {
               <button type="button" className={`a-btn sm${open === k ? ' primary' : ''}`} onClick={() => setOpen(open === k ? '' : k)}>
                 <Icon n="products" s={16} />{n ? `${n.toLocaleString('ar-EG')} ${cfg.many ? 'منتجات' : 'منتج'}` : 'المنتجات: تلقائي'}
               </button>)}
-            {SEC_TEXTS[k] && <button type="button" className={`a-btn sm${txt === k ? ' primary' : ''}`} onClick={() => setTxt(txt === k ? '' : k)}><Icon n="page" s={16} />الكلام</button>}
+            {SEC_TEXTS[k] && <button type="button" className={`a-btn sm${txt === k ? ' primary' : ''}`} onClick={() => setTxt(txt === k ? '' : k)}><Icon n="text" s={16} />الكلام</button>}
+            {SEC_IMGS[k] && <button type="button" className={`a-btn sm${im === k ? ' primary' : ''}`} onClick={() => setIm(im === k ? '' : k)}><Icon n="image" s={16} />الصور</button>}
             <label className="a-switch" title={hidden.includes(k) ? 'مخفي' : 'ظاهر'}><input type="checkbox" checked={!hidden.includes(k)} onChange={(e) => show(k, e.target.checked)} aria-label={`${LABEL[k]} ظاهر`} /><span /></label>
           </div>
           {open === k && cfg && <Picker cfg={cfg} value={picks[k] || []} set={(v) => setPick(k, v)} products={products} />}
@@ -130,6 +165,7 @@ export function SectionsEditor({ h, setH, products, texts, setTexts }) {
               })}
             </div>)}
           {txt === k && <TextsEditor keys={SEC_TEXTS[k]} texts={texts} setTexts={setTexts} />}
+          {im === k && <ImgsEditor slots={SEC_IMGS[k]} imgs={h.imgs} setImgs={(v) => setH((x) => ({ ...x, imgs: v }))} upload={upload} />}
         </li>)
     })}</ol>
   )

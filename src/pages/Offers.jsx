@@ -36,7 +36,7 @@ export default function Offers() {
   const [qty, setQty] = useState(1)
   const [pic, setPic] = useState(0)
   const [added, setAdded] = useState('')
-  useTitle(ar ? 'العروض | MASTER TOOLS' : 'Deals | MASTER TOOLS', { desc: ar ? 'كل عروض ماستر تولز: الأسعار قبل وبعد الخصم والتوفير، والدفع عند الاستلام.' : 'All MASTER TOOLS deals: prices before and after, and what you save.' })
+  useTitle(T('ofp.1'), { desc: T('ofp.2') })
   useReveal([lang, items.length, cat, sort])
 
   const rich = useMemo(() => items.map((it) => ({ ...it, ...dealMath(it.p) })), [items])
@@ -82,15 +82,15 @@ export default function Offers() {
       {/* ── الهيدر ── */}
       <header className="of-hero">
         <div className="es-wrap of-hero-in">
-          <nav className="of-crumb" aria-label={ar ? 'مسار الصفحة' : 'Breadcrumb'}><Link to="/">{t('home')}</Link><span>/</span><b>{t('offers')}</b></nav>
+          <nav className="of-crumb" aria-label={T('ofp.3')}><Link to="/">{t('home')}</Link><span>/</span><b>{t('offers')}</b></nav>
           <p className="of-k">{T('of.k')}</p>
           <h1>{T('of.t1')}<br /><em>{T('of.t2')}</em></h1>
           {!op.hide_stats && <dl className="of-stats">
-            <div><dt>{ar ? 'عروض شغالة' : 'Live deals'}</dt><dd>{stats.n.toLocaleString(ar ? 'ar-EG' : 'en')}</dd></div>
-            {stats.off > 0 && <div><dt>{ar ? 'خصم لحد' : 'Up to'}</dt><dd>{stats.off.toLocaleString(ar ? 'ar-EG' : 'en')}%</dd></div>}
-            {stats.save > 0 && <div><dt>{ar ? 'توفير لحد' : 'Save up to'}</dt><dd>{money(stats.save)}</dd></div>}
+            <div><dt>{T('ofp.4')}</dt><dd>{stats.n.toLocaleString(ar ? 'ar-EG' : 'en')}</dd></div>
+            {stats.off > 0 && <div><dt>{T('ofp.5')}</dt><dd>{stats.off.toLocaleString(ar ? 'ar-EG' : 'en')}%</dd></div>}
+            {stats.save > 0 && <div><dt>{T('ofp.6')}</dt><dd>{money(stats.save)}</dd></div>}
           </dl>}
-          {stats.end && <div className="of-hero-timer"><span>{ar ? 'أقرب عرض بيخلص بعد' : 'Nearest deal ends in'}</span><Timer c={timeLeft(stats.end, now)} ar={ar} big /></div>}
+          {stats.end && <div className="of-hero-timer"><span>{T('ofp.7')}</span><Timer c={timeLeft(stats.end, now)} ar={ar} big /></div>}
         </div>
       </header>
 
@@ -104,7 +104,7 @@ export default function Offers() {
             </div>
             {imgs.length > 1 && (
               <div className="of-thumbs">{imgs.map((src, i) => (
-                <button key={src} type="button" className={i === pic ? 'on' : ''} onClick={() => setPic(i)} aria-label={`${ar ? 'صورة' : 'Image'} ${i + 1}`}><img src={src} alt="" loading="lazy" /></button>))}</div>)}
+                <button key={src} type="button" className={i === pic ? 'on' : ''} onClick={() => setPic(i)} aria-label={`${T('ofp.8')} ${i + 1}`}><img src={src} alt="" loading="lazy" /></button>))}</div>)}
           </div>
           <div className="of-info">
             <p className="of-badge">{(ar ? top.label_ar : top.label_en) || T('of.top')}</p>
@@ -120,12 +120,12 @@ export default function Offers() {
                 <i style={{ '--w': `${top.off}%` }}><b /></i>
                 <small>{ar ? `${top.off}% من السعر` : `${top.off}% off`}</small>
               </div>)}
-            {topC && <div className="of-ends"><span>{ar ? 'العرض بيخلص بعد' : 'Ends in'}</span><Timer c={topC} ar={ar} /></div>}
+            {topC && <div className="of-ends"><span>{T('ofp.9')}</span><Timer c={topC} ar={ar} /></div>}
             {specs.length > 0 && (
               <ul className="of-specs">{specs.map((s, i) => <li key={i}><span>{ar ? s.k_ar : s.k_en || s.k_ar}</span><b>{ar ? s.v_ar : s.v_en || s.v_ar}</b></li>)}</ul>)}
-            {tp.stock != null && tp.stock <= 0 ? <p className="of-out">{ar ? 'المنتج ده خلص — هيرجع قريب' : 'Sold out for now'}</p> : (
+            {tp.stock != null && tp.stock <= 0 ? <p className="of-out">{T('ofp.10')}</p> : (
               <div className="of-buy">
-                <div className="of-qty" role="group" aria-label={ar ? 'الكمية' : 'Quantity'}>
+                <div className="of-qty" role="group" aria-label={T('ofp.11')}>
                   <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="-"><Icon name="minus" size={16} /></button>
                   <span>{qty}</span>
                   <button type="button" onClick={() => setQty((q) => Math.min(20, q + 1))} aria-label="+"><Icon name="plus" size={16} /></button>
@@ -136,9 +136,9 @@ export default function Offers() {
             <ul className="of-trust">
               <li><Icon name="cash" size={18} />{t('cod')}</li>
               <li><Icon name="truck" size={18} />{ship ? (ar ? `الشحن ${money(ship)} لأي محافظة` : `Shipping ${money(ship)}`) : t('sv.ship')}</li>
-              <li><Icon name="shield" size={18} />{ar ? 'منتج أصلي من ماستر تولز' : 'Genuine MASTER TOOLS'}</li>
+              <li><Icon name="shield" size={18} />{T('ofp.12')}</li>
             </ul>
-            <Link to={`/p/${tp.slug}`} className="of-more">{ar ? 'كل تفاصيل المنتج' : 'Full product details'} <span aria-hidden="true">{ar ? '←' : '→'}</span></Link>
+            <Link to={`/p/${tp.slug}`} className="of-more">{T('ofp.13')} <span aria-hidden="true">{ar ? '←' : '→'}</span></Link>
           </div>
         </div>
       </section>
@@ -151,14 +151,14 @@ export default function Offers() {
             <div className="of-tools">
               {cats.length > 1 && (
                 <div className="of-chips" role="tablist">
-                  <button role="tab" aria-selected={cat === 'all'} onClick={() => setCat('all')}>{ar ? 'الكل' : 'All'}</button>
+                  <button role="tab" aria-selected={cat === 'all'} onClick={() => setCat('all')}>{T('ofp.14')}</button>
                   {cats.map((c) => <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)}>{(CATS[c] || [c, c])[ar ? 0 : 1]}</button>)}
                 </div>)}
-              <label className="of-sort"><span>{ar ? 'ترتيب:' : 'Sort:'}</span>
+              <label className="of-sort"><span>{T('ofp.15')}</span>
                 <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                  <option value="save">{ar ? 'أكبر توفير' : 'Biggest saving'}</option>
-                  <option value="off">{ar ? 'أعلى نسبة خصم' : 'Highest %'}</option>
-                  <option value="low">{ar ? 'الأرخص' : 'Lowest price'}</option>
+                  <option value="save">{T('ofp.16')}</option>
+                  <option value="off">{T('ofp.17')}</option>
+                  <option value="low">{T('ofp.18')}</option>
                 </select></label>
             </div>
           </div>
@@ -178,12 +178,12 @@ export default function Offers() {
                     <div className="of-cprice"><strong>{money(x.p.price)}</strong>{x.p.old_price > x.p.price && <del>{money(x.p.old_price)}</del>}</div>
                     {x.save > 0 ? (
                       <div className="of-meter"><i style={{ '--w': `${x.off}%` }}><b /></i><span>{ar ? `وفّر ${money(x.save)}` : `Save ${money(x.save)}`}</span></div>
-                    ) : <div className="of-meter none"><span>{ar ? 'بسعره العادي' : 'Regular price'}</span></div>}
+                    ) : <div className="of-meter none"><span>{T('ofp.19')}</span></div>}
                     {c && <Timer c={c} ar={ar} />}
                     <div className="of-cact">
-                      {out ? <span className="of-soldout">{ar ? 'خلص' : 'Sold out'}</span>
+                      {out ? <span className="of-soldout">{T('ofp.20')}</span>
                         : <button type="button" className="es-btn sm" onClick={(e) => buy(e, x.p)}>{added === x.slug ? t('added') : t('addToCart')}</button>}
-                      <Link to={`/p/${x.slug}`} className="of-link">{ar ? 'التفاصيل' : 'Details'}</Link>
+                      <Link to={`/p/${x.slug}`} className="of-link">{T('ofp.21')}</Link>
                     </div>
                   </div>
                 </article>)
@@ -198,15 +198,15 @@ export default function Offers() {
           <div className="of-head"><h2>{T('of.cmp')}</h2></div>
           <div className="of-cmp-wrap" data-reveal>
             <table className="of-cmp">
-              <thead><tr><th scope="col"><span className="sr-only">{ar ? 'المنتج' : 'Product'}</span></th>{rich.map((x) => (
+              <thead><tr><th scope="col"><span className="sr-only">{T('ofp.22')}</span></th>{rich.map((x) => (
                 <th key={x.slug} scope="col"><Link to={`/p/${x.slug}`}><img src={x.p.images?.[0]} alt="" loading="lazy" /><span>{tx(x.p, 'name')}</span></Link></th>))}</tr></thead>
               <tbody>
-                <tr><th scope="row">{ar ? 'سعر العرض' : 'Deal price'}</th>{rich.map((x) => <td key={x.slug}><b className="red">{money(x.p.price)}</b></td>)}</tr>
-                <tr><th scope="row">{ar ? 'السعر قبل العرض' : 'Was'}</th>{rich.map((x) => <td key={x.slug}>{x.p.old_price > x.p.price ? <del>{money(x.p.old_price)}</del> : '—'}</td>)}</tr>
-                <tr><th scope="row">{ar ? 'التوفير' : 'You save'}</th>{rich.map((x) => <td key={x.slug}>{x.save ? `${money(x.save)} (${x.off}%)` : '—'}</td>)}</tr>
-                <tr><th scope="row">{ar ? 'القسم' : 'Category'}</th>{rich.map((x) => <td key={x.slug}>{(CATS[x.p.category] || [x.p.category, x.p.category])[ar ? 0 : 1]}</td>)}</tr>
-                <tr><th scope="row">{ar ? 'متاح؟' : 'In stock'}</th>{rich.map((x) => <td key={x.slug}>{x.p.stock != null && x.p.stock <= 0 ? <span className="no">{ar ? 'خلص' : 'No'}</span> : <span className="yes">{ar ? 'متاح' : 'Yes'}</span>}</td>)}</tr>
-                <tr><th scope="row"><span className="sr-only">{ar ? 'اطلب' : 'Order'}</span></th>{rich.map((x) => <td key={x.slug}>{!(x.p.stock != null && x.p.stock <= 0) && <button type="button" className="es-btn sm" onClick={(e) => buy(e, x.p)}>{added === x.slug ? t('added') : t('addToCart')}</button>}</td>)}</tr>
+                <tr><th scope="row">{T('ofp.23')}</th>{rich.map((x) => <td key={x.slug}><b className="red">{money(x.p.price)}</b></td>)}</tr>
+                <tr><th scope="row">{T('ofp.24')}</th>{rich.map((x) => <td key={x.slug}>{x.p.old_price > x.p.price ? <del>{money(x.p.old_price)}</del> : '—'}</td>)}</tr>
+                <tr><th scope="row">{T('ofp.25')}</th>{rich.map((x) => <td key={x.slug}>{x.save ? `${money(x.save)} (${x.off}%)` : '—'}</td>)}</tr>
+                <tr><th scope="row">{T('ofp.26')}</th>{rich.map((x) => <td key={x.slug}>{(CATS[x.p.category] || [x.p.category, x.p.category])[ar ? 0 : 1]}</td>)}</tr>
+                <tr><th scope="row">{T('ofp.27')}</th>{rich.map((x) => <td key={x.slug}>{x.p.stock != null && x.p.stock <= 0 ? <span className="no">{T('ofp.28')}</span> : <span className="yes">{T('ofp.29')}</span>}</td>)}</tr>
+                <tr><th scope="row"><span className="sr-only">{T('ofp.30')}</span></th>{rich.map((x) => <td key={x.slug}>{!(x.p.stock != null && x.p.stock <= 0) && <button type="button" className="es-btn sm" onClick={(e) => buy(e, x.p)}>{added === x.slug ? t('added') : t('addToCart')}</button>}</td>)}</tr>
               </tbody>
             </table>
           </div>

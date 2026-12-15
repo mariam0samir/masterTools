@@ -6,6 +6,8 @@ const P = {
   orders: 'M6 7h12l-1 13H7L6 7Zm3 0V5a3 3 0 0 1 6 0v2',
   messages: 'M4 5h16v11H8l-4 4V5Z',
   products: 'M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v18M3 7.5l9 4.5 9-4.5',
+  image: 'M3 3h18v18H3zM21 15l-5-5L5 21M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3',
+  text: 'M4 7V4h16v3M9 20h6M12 4v16',
   page: 'M4 4h16v16H4zM4 9h16M9 9v11',
   offer: 'M20 12 12 20l-8-8V4h8l8 8ZM8 8h.01',
   phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z',

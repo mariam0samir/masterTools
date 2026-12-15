@@ -3,7 +3,7 @@
 // المنتجات والكلام بيتظبطوا من لوحة التحكم ← العروض والشحن. لو مفيش: DEFAULT_DEALS + أي منتج عليه خصم.
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useLang } from '../lib/i18n'
+import { useLang, T } from '../lib/i18n'
 import { useCart } from '../lib/store'
 import { flyToCart, reducedMotion } from '../components/ui'
 import { useDealItems } from '../lib/deals'
@@ -23,7 +23,7 @@ function Tag({ it, now, added, buy, withImg }) {
   const { p, label_ar, label_en, ends_at } = it
   const off = p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0
   const save = p.old_price > p.price ? p.old_price - p.price : 0
-  const label = (ar ? label_ar : label_en) || (off ? (ar ? `خصم ${off}%` : `${off}% off`) : (ar ? 'عرض' : 'Deal'))
+  const label = (ar ? label_ar : label_en) || (off ? (ar ? `خصم ${off}%` : `${off}% off`) : (T('dw.1')))
   const c = left(ends_at, now)
   const out = p.stock != null && p.stock <= 0
   const n = (x) => String(x).padStart(2, '0')
@@ -39,11 +39,11 @@ function Tag({ it, now, added, buy, withImg }) {
       </span>
       {save > 0 && <span className="dl-save">{ar ? `وفّر ${money(save)}` : `Save ${money(save)}`}</span>}
       {c && (
-        <span className="dl-timer" dir="ltr" aria-label={ar ? 'باقي على العرض' : 'Time left'}>
-          {c.d > 0 && <><i>{c.d}<small>{ar ? 'يوم' : 'd'}</small></i>:</>}<i>{n(c.h)}<small>{ar ? 'ساعة' : 'h'}</small></i>:<i>{n(c.m)}<small>{ar ? 'دقيقة' : 'm'}</small></i>:<i>{n(c.s)}<small>{ar ? 'ثانية' : 's'}</small></i>
+        <span className="dl-timer" dir="ltr" aria-label={T('dw.2')}>
+          {c.d > 0 && <><i>{c.d}<small>{T('dw.3')}</small></i>:</>}<i>{n(c.h)}<small>{T('dw.4')}</small></i>:<i>{n(c.m)}<small>{T('dw.5')}</small></i>:<i>{n(c.s)}<small>{T('dw.6')}</small></i>
         </span>)}
       {!out ? <button type="button" className="dl-buy" onClick={(e) => buy(e, p)}>{added === p.slug ? t('added') : t('deal.cta')}</button>
-        : <span className="dl-buy off">{ar ? 'خلص' : 'Sold out'}</span>}
+        : <span className="dl-buy off">{T('dw.7')}</span>}
     </div>
   )
 }
@@ -99,19 +99,19 @@ function Nailed({ items, now, added, buy }) {
     </div>)
   return (
     <div ref={root} className={`nw${still ? ' still' : ''}${hold ? ' hold' : ''}`} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocusCapture={() => setHold(true)} onBlurCapture={() => setHold(false)}
-      aria-roledescription="carousel" aria-label={ar ? 'العروض' : 'Deals'}>
+      aria-roledescription="carousel" aria-label={T('dw.8')}>
       <div className="nw-stage" key={`shake-${i}`}>
         {prev != null && slide(prev, 'drop')}
         {slide(i, still ? 'rest' : seen || prev != null ? 'hit' : 'wait')}
       </div>
       {n > 1 && (
         <div className="nw-nav">
-          <button type="button" className="nw-arrow" onClick={() => go(i + (ar ? 1 : -1))} aria-label={ar ? 'العرض اللي بعده' : 'Previous'}>‹</button>
+          <button type="button" className="nw-arrow" onClick={() => go(i + (ar ? 1 : -1))} aria-label={T('dw.9')}>‹</button>
           <div className="nw-thumbs" role="tablist">{items.map((it, k) => (
             <button key={it.slug} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => go(k)} aria-label={tx(it.p, 'name')}>
               <img src={it.p.images?.[0]} alt="" />{k === i && !still && !hold && seen && <span className="nw-timer" style={{ animationDuration: `${EVERY}ms` }} />}
             </button>))}</div>
-          <button type="button" className="nw-arrow" onClick={() => go(i + (ar ? -1 : 1))} aria-label={ar ? 'العرض اللي قبله' : 'Next'}>›</button>
+          <button type="button" className="nw-arrow" onClick={() => go(i + (ar ? -1 : 1))} aria-label={T('dw.10')}>›</button>
         </div>)}
     </div>
   )
@@ -130,16 +130,16 @@ export default function Deals() {
     <section className="dl-sec" id="deals">
       <div className="es-wrap">
         <div className="dl-head" data-reveal>
-          <p className="dl-k">{cfg[`kicker_${lang}`] || (ar ? 'لفترة محدودة' : 'Limited time')}</p>
-          <h2>{cfg[`title_${lang}`] || (ar ? 'حيطة العروض' : 'The deals wall')}</h2>
-          <p className="dl-sub">{cfg[`sub_${lang}`] || (ar ? 'كل عرض بيتدق على الحيطة ورا التاني — اختار اللي يعجبك واطلبه.' : 'Each deal gets nailed to the wall, one after another.')}</p>
+          <p className="dl-k">{cfg[`kicker_${lang}`] || (T('dw.11'))}</p>
+          <h2>{cfg[`title_${lang}`] || (T('dw.12'))}</h2>
+          <p className="dl-sub">{cfg[`sub_${lang}`] || (T('dw.13'))}</p>
         </div>
       </div>
       <div className="dl-board">
         <span className="dl-bolt b1" /><span className="dl-bolt b2" /><span className="dl-bolt b3" /><span className="dl-bolt b4" />
         <Nailed items={items} now={now} added={added} buy={buy} />
       </div>
-      <div className="dl-more"><Link to="/offers" className="es-btn">{ar ? 'كل العروض وتفاصيلها' : 'All deals & details'}</Link></div>
+      <div className="dl-more"><Link to="/offers" className="es-btn">{T('dw.14')}</Link></div>
     </section>
   )
 }

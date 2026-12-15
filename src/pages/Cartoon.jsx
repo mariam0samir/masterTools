@@ -38,10 +38,10 @@ export default function Cartoon() {
           <p className="tk-k">{x.k}</p>
           <h2>{x.t}</h2>
           <p className="tk-p">{x.p}</p>
-          <Link to={`/p/${gun?.slug || 'fastening-tool-red'}`} className="es-btn">{gun && gun.slug !== 'fastening-tool-red' ? (ar ? 'شوف المنتج' : 'See the product') : x.b}</Link>
+          <Link to={`/p/${gun?.slug || 'fastening-tool-red'}`} className="es-btn">{gun && gun.slug !== 'fastening-tool-red' ? (T('tkx.1')) : x.b}</Link>
         </div>
         <div data-reveal="left"><div ref={ref} className={`tk${play ? ' play' : ''}`}>
-          <svg viewBox="0 0 1000 625" role="img" aria-label={ar ? 'المسدس الأحمر بيثبّت لوح خشب في حيطة خرسانة بمسمار' : 'The red tool fixing a wooden board to a concrete wall with a nail'}>
+          <svg viewBox="0 0 1000 625" role="img" aria-label={T('tkx.2')}>
             <defs>
               <radialGradient id="tk-bg" cx="62%" cy="18%" r="85%"><stop offset="0" stopColor="#2a2f3a" /><stop offset=".55" stopColor="#14171d" /><stop offset="1" stopColor="#0b0d11" /></radialGradient>
               <pattern id="tk-con" patternUnits="userSpaceOnUse" width="360" height="625"><image href="/img/concrete.webp" width="360" height="625" preserveAspectRatio="xMidYMid slice" /></pattern>

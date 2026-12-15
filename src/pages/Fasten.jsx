@@ -1,6 +1,7 @@
 // «ثبّتها في ثانية» — المسدس بيدق المسمار في الخرسانة مع السكرول، وبعدها لعبة: كل ضغطة = مسمار جديد.
 // كله كود وصورة المسدس المقصوصة (مفيش فيديو) فبيفضل حاد على أي شاشة.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useImg } from '../lib/picks'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { reducedMotion } from '../components/ui'
@@ -33,6 +34,7 @@ function tak() {
 
 export default function Fasten() {
   const { lang } = useLang()
+  const gunImg = useImg('fasten', '/img/red-1200.webp')
   const ar = lang === 'ar'
   const sec = useRef(null)
   const scene = useRef(null)
@@ -103,7 +105,7 @@ export default function Fasten() {
         <span className="fx-ghost" aria-hidden="true" dir="ltr">FIX</span>
 
         <div className="fx-gun" ref={gun} style={{ '--gx': 50, '--gy': '-46vh' }} aria-hidden="true">
-          <img src="/img/red-1200.webp" alt="" width="1200" height="399" />
+          <img src={gunImg} alt="" width="1200" height="399" />
         </div>
 
         <div className="fx-slab" aria-hidden="true">

@@ -1,5 +1,7 @@
 // «افتح الطقم» — الشنطة الحمرا مقفولة، ومع السكرول بتتفتح والقطع بتطلع منها وتتفرد حواليها
 import { useRef } from 'react'
+import { useImg } from '../lib/picks'
+import { useSettings } from '../lib/store'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { usePick1 } from '../lib/picks'
@@ -21,6 +23,8 @@ export default function Unpack() {
   const { lang, money } = useLang()
   const ar = lang === 'ar'
   const kit = usePick1('unpack', 'complete-kit-case')
+  const imC = useImg('unpack.case', '/img/case-red-cut.webp'), imO = useImg('unpack.open', '/img/kit-red-cut.webp')
+  const imgs = useSettings().home?.imgs || {}
   const sec = useRef(null)
   // الحركة كلها بتتحسب في JS وبتتكتب على كل عنصر مباشرة كـ transform/opacity، وبتنزلق للسكرول بنعومة
   const parts = useRef(null)
@@ -53,12 +57,12 @@ export default function Unpack() {
         </div>
         <div className="up-stage">
           <div className="up-case">
-            <img className="up-closed" src="/img/case-red-cut.webp" alt="" loading="lazy" decoding="async" />
-            <img className="up-open" src="/img/kit-red-cut.webp" alt={T('unpack.x4')} loading="lazy" decoding="async" />
+            <img className="up-closed" src={imC} alt="" loading="lazy" decoding="async" />
+            <img className="up-open" src={imO} alt={T('unpack.x4')} loading="lazy" decoding="async" />
           </div>
           {ITEMS.map((it, i) => (
             <figure key={it.k} className={`up-item up-${it.k}`} style={{ '--w': it.w }}>
-              <img src={it.img} alt="" loading="lazy" decoding="async" />
+              <img src={imgs[`unpack.${it.k}`] || it.img} alt="" loading="lazy" decoding="async" />
               <figcaption>{T(it.tk)}</figcaption>
             </figure>
           ))}

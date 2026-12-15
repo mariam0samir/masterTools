@@ -1,5 +1,6 @@
 // سكاشن نسيان — نفس السكاشن اللي كانت في النسخة الأولى، بقت بألوان الـ eshop
 import { useEffect, useRef, useState } from 'react'
+import { useImg } from '../lib/picks'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
 import { useProducts, useSettings, isCutout, waLink } from '../lib/store'
@@ -119,6 +120,7 @@ export function Showcase() {
 /* ───────── سكشن السكرول: المنتج بيكبر ويلف والكلام بيتغير ───────── */
 export function Story() {
   const { t, lang } = useLang()
+  const storyImg = useImg('story', '/img/red-1200.webp')
   const ref = useRef(null)
   const [step, setStep] = useState(0)
   const cur = useRef(-1)
@@ -139,7 +141,7 @@ export function Story() {
       <div className="story-pin">
         <div className="story-title"><p className="eyebrow">MASTER TOOLS</p><h2 className="sec-title">{t('story.title')}</h2></div>
         <span className="story-ring" />
-        <div className="story-img"><img src="/img/red-1200.webp" alt="" loading="lazy" decoding="async" /></div>
+        <div className="story-img"><img src={storyImg} alt="" loading="lazy" decoding="async" /></div>
         <div className="story-caps">{[1, 2, 3].map((n, k) => <div key={n} className={`story-cap ${step === k ? 'on' : ''}`}><h3>{t(`story.${n}.t`)}</h3><p>{t(`story.${n}.p`)}</p></div>)}</div>
         <div className="story-dots">{[0, 1, 2].map((k) => <i key={k} className={step === k ? 'on' : ''} />)}</div>
       </div>

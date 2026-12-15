@@ -1,6 +1,7 @@
 // الصفحة الرئيسية — نفس ترتيب وتصميم الـ eshop:
 // هيرو سلايدر ← كروت ملونة ← المميزات ← بانر العرض الأحمر ← منتجاتنا ← بانر أخضر ← من جوه الشنطة ← شريط اللوجوهات
 import { useEffect, useRef, useState } from 'react'
+import { useImg } from '../lib/picks'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
@@ -26,6 +27,7 @@ const pick = (lang, o) => (typeof o === 'string' ? (o in DICT.ar ? T(o) : o) : o
 /* ───────── أول سكشن: الفيديو بعرض وطول الشاشة (في السكشن ده بس) ───────── */
 /* الشاشة المقسومة بتظهر مكان الفيديو لحد ما يحمّل ويشتغل، وبعدين بتختفي بهدوء */
 function SplitHold({ state }) {
+  const introImg = useImg('intro', '/img/red-1200.webp')
   const { lang, t } = useLang()
   const all = useProducts()
   const dots = [['fastening-tool-yellow', '#f5c400'], ['fastening-tool-orange', '#f97316'], ['fastening-tool-red', '#e11d2a']].filter(([s]) => all.some((p) => p.slug === s))
@@ -35,7 +37,7 @@ function SplitHold({ state }) {
         <div className="vh-copy">
           <p className="vh-kicker">MASTER TOOLS</p>
           <p className="vh-title" aria-hidden="true">{T('home.x1')}</p>
-          <p className="vh-sub">{lang === 'ar' ? 'مسدس تثبيت بتلات ألوان، ولوحده أو في طقم كامل بشنطة.' : 'A fastening tool in three colours — on its own or as a complete kit in a case.'}</p>
+          <p className="vh-sub">{T('hm.1')}</p>
           <div className="vh-btns">
             <Link to="/shop" className="es-btn">{t('shopNow')}</Link>
             <Link to="/p/complete-kit-case" className="es-btn ghost">{T('home.x2')}</Link>
@@ -44,7 +46,7 @@ function SplitHold({ state }) {
         </div>
       </div>
       <div className="vh-red" aria-hidden="true">
-        <div className="vh-hang"><i /><div className="vh-gun"><img src="/img/red-1200.webp" alt="" fetchPriority="high" /></div></div>
+        <div className="vh-hang"><i /><div className="vh-gun"><img src={introImg} alt="" fetchPriority="high" /></div></div>
         <span className="vh-word" dir="ltr">POWER</span>
       </div>
     </div>
@@ -164,16 +166,17 @@ function OfferBanner() {
   const p = all.find((x) => x.slug === offer.product_slug) || all.find((x) => x.old_price > x.price) || all[0]
   const off = p && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0
   const cd = useCountdown(offer.ends_at)
+  const offerImg = useImg('offer', '/img/kit-red-cut.webp')
   if (offer.active === false || !p) return null
   return (
     <Banner tone="red" id="offer"
       small={off ? (lang === 'ar' ? `خصم ${off}%` : `${off}% off`) : T('home.x5')}
-      big={lang === 'ar' ? ['الطقم', 'الكامل'] : ['MASTER', 'KIT']}
+      big={[T('hm.big1'), T('hm.big2')]}
       date={cd ? `${t('deal.ends')} ${cd}` : null}
       kicker={tx(p, 'name')}
       head={offer[`title_${lang}`] || tx(p, 'name')}
       text={offer[`text_${lang}`] || tx(p, 'desc')}
-      img="/img/kit-red-cut.webp" to={`/p/${p.slug}`} btn={t('deal.cta')} />
+      img={offerImg} to={`/p/${p.slug}`} btn={t('deal.cta')} />
   )
 }
 

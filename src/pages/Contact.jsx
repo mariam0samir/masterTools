@@ -9,10 +9,8 @@ import { Icon, useReveal, useTitle } from '../components/ui'
 import { T } from '../lib/i18n'
 import '../styles/contact.css'
 
-const TOPICS = {
-  ar: ['استفسار عن سعر', 'طلب جملة', 'مشكلة في طلب', 'حاجة تانية'],
-  en: ['Price question', 'Wholesale', 'Order issue', 'Something else'],
-}
+// المواضيع بتتعدّل من لوحة التحكم ← بيانات التواصل ← كلام الصفحة
+const TOPIC_KEYS = ['cx.t1', 'cx.t2', 'cx.t3', 'cx.t4']
 
 export default function Contact() {
   const { t, lang } = useLang()
@@ -32,7 +30,7 @@ export default function Contact() {
     if (!f.name.trim() || !f.message.trim()) return setErr(t('err.req'))
     if (!/^01[0125]\d{8}$/.test(phone)) return setErr(t('err.phone'))
     setErr('')
-    const msg = { name: f.name.trim(), phone, message: `[${TOPICS.ar[topic]}] ${f.message.trim()}`, source: 'contact page' }
+    const msg = { name: f.name.trim(), phone, message: `[${T(TOPIC_KEYS[topic])}] ${f.message.trim()}`, source: 'contact page' }
     if (canSendInBackground()) {
       const keep = f; setState('ok'); setF({ name: '', phone: '', message: '' })
       sendMessage(msg, { background: true }).catch(() => { setF(keep); setState('err') })
@@ -44,8 +42,8 @@ export default function Contact() {
 
   const phone = c.whatsapp || CONFIG.PHONE
   const rows = [
-    CONFIG.WHATSAPP && { k: 'wa', icon: 'chat', label: t('ct.wa'), value: <span dir="ltr">{CONFIG.PHONE}</span>, href: waLink(''), ext: true, badge: ar ? 'الأسرع' : 'Fastest' },
-    phone && { k: 'call', icon: 'phone', label: ar ? 'اتصل بينا' : 'Call us', value: <span dir="ltr">{CONFIG.PHONE}</span>, href: `tel:+${CONFIG.WHATSAPP}` },
+    CONFIG.WHATSAPP && { k: 'wa', icon: 'chat', label: t('ct.wa'), value: <span dir="ltr">{CONFIG.PHONE}</span>, href: waLink(''), ext: true, badge: T('cx.1') },
+    phone && { k: 'call', icon: 'phone', label: T('cx.2'), value: <span dir="ltr">{CONFIG.PHONE}</span>, href: `tel:+${CONFIG.WHATSAPP}` },
     c.email && { k: 'mail', icon: 'mail', label: T('ct.mail'), value: <span dir="ltr">{c.email}</span>, href: `mailto:${c.email}` },
     (c[`address_${lang}`] || c.address_ar) && { k: 'addr', icon: 'pin', label: T('ct.addr'), value: c[`address_${lang}`] || c.address_ar, href: c.maps || null, ext: true },
     (c[`hours_${lang}`] || c.hours_ar) && { k: 'hours', icon: 'clock', label: T('ct.hours'), value: c[`hours_${lang}`] || c.hours_ar },
@@ -57,7 +55,7 @@ export default function Contact() {
         <div className="cx-info-in">
           <p className="cx-k">{t('ct.title')}</p>
           <h1>{ar ? <>عندك سؤال؟<br /><em>إحنا هنا.</em></> : <>Got a question?<br /><em>We’re here.</em></>}</h1>
-          <p className="cx-sub">{ar ? 'اختار الطريقة اللي تريحك — أو اكتبلنا على الكليب بورد وهنرد عليك.' : 'Pick whatever suits you — or write to us on the clipboard and we’ll get back to you.'}</p>
+          <p className="cx-sub">{T('cx.3')}</p>
           <ul className="cx-rows">
             {rows.map((r, i) => {
               const In = (
@@ -86,20 +84,20 @@ export default function Contact() {
             <span className="cx-clamp" aria-hidden="true"><i /></span>
             {state === 'ok' ? (
               <div className="cx-done" role="status">
-                <span className="cx-stamp">{ar ? 'اتبعت' : 'Sent'}<Icon name="check" size={22} /></span>
-                <h2>{ar ? 'وصلتنا رسالتك' : 'We got your message'}</h2>
+                <span className="cx-stamp">{T('cx.4')}<Icon name="check" size={22} /></span>
+                <h2>{T('cx.5')}</h2>
                 <p>{t('ct.ok')}</p>
-                <button type="button" className="cx-again" onClick={() => setState('')}>{ar ? 'ابعت رسالة تانية' : 'Send another'}</button>
+                <button type="button" className="cx-again" onClick={() => setState('')}>{T('cx.6')}</button>
               </div>
             ) : (
               <>
                 <div className="cx-head">
-                  <h2>{ar ? 'ابعتلنا رسالة' : 'Send us a message'}</h2>
+                  <h2>{T('cx.7')}</h2>
                   <span className="cx-no">{new Date().toLocaleDateString(ar ? 'ar-EG' : 'en-GB')}</span>
                 </div>
                 <fieldset className="cx-topics">
-                  <legend>{ar ? 'بخصوص إيه؟' : 'What about?'}</legend>
-                  {TOPICS[ar ? 'ar' : 'en'].map((x, i) => (
+                  <legend>{T('cx.8')}</legend>
+                  {TOPIC_KEYS.map(T).map((x, i) => (
                     <label key={x} className={topic === i ? 'on' : ''}><input type="radio" name="topic" checked={topic === i} onChange={() => setTopic(i)} />{x}</label>))}
                 </fieldset>
                 <div className="cx-two">

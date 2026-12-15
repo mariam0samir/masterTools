@@ -14,3 +14,9 @@ export function usePick1(key, fallbackSlug) {
   const picked = usePicks(key)
   return picked?.[0] || all.find((p) => p.slug === fallbackSlug) || null
 }
+
+// صور الأقسام: لو اتغيّرت من لوحة التحكم (الصفحة الرئيسية ← الأقسام ← الصور) بنستخدم الجديدة
+export function useImg(slot, def) {
+  const u = useSettings().home?.imgs?.[slot]
+  return typeof u === 'string' && u ? u : def
+}

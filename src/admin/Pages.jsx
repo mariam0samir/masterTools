@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { CONFIG } from '../lib/config'
 import { FALLBACK_SETTINGS } from '../data/defaults'
 import { HERO_OPTIONS } from '../data/hero'
-import { SectionsEditor, DealsEditor, TextsEditor, SEC_TEXTS } from './Sections'
+import { DICT } from '../lib/dict'
+import { SectionsEditor, DealsEditor, TextsEditor, ImgsEditor, SEC_TEXTS, SEC_IMGS } from './Sections'
 import { Icon, Pill, money, ago, fullDate, Empty, compress, toLocalInput } from './ui'
 
 /* ---------- نظرة عامة ---------- */
@@ -93,8 +94,45 @@ async function uploadFile(api, file, image) {
   await api(`/storage/v1/object/products/${name}`, { method: 'POST', body: blob, raw: true, headers: { 'Content-Type': image ? 'image/webp' : file.type || 'application/octet-stream', 'cache-control': '31536000' } })
   return `${CONFIG.SUPABASE_URL}/storage/v1/object/public/products/${name}`
 }
+async function saveMany(api, msg, rows) {
+  try { await api('/rest/v1/settings', { method: 'POST', body: rows, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); msg('اتحفظ — هيظهر في الموقع أول ما الصفحة تتحدّث.', true) } catch (ex) { msg(ex.message) }
+}
+const CONTACT_KEYS = ['ct.title', ...SEC_TEXTS.contactPage, 'ct.wa', 'ct.message', 'ct.send', 'ct.sending', 'ct.ok', 'ct.err']
 const Loading = () => <p className="muted a-pad">جاري التحميل…</p>
 const Save = ({ children = 'احفظي', disabled }) => <div className="a-savebar"><span /><button className="a-btn primary" disabled={disabled}>{children}</button></div>
+
+/* ---------- كلام باقي صفحات الموقع (مترتب حسب الصفحة) ---------- */
+const PAGE_TEXTS = [
+  ['القائمة اللي فوق والفوتر', ['home', 'shop', 'offers', 'contact', 'search', 'searchTitle', 'search.none', 'search.all', 'menu', 'quickLinks', 'kits', 'fastening', 'ftr.about', 'footer.x1', 'sv.ship', 'sv.wa', 'ftr.rights', 'totop']],
+  ['صفحة المتجر', ['shop.title', 'shop.x1', 'shop.count', 'shop.filters', 'shop.cat', 'shop.sort', 'sort.default', 'sort.low', 'sort.high', 'shop.wish', 'shop.none']],
+  ['كارت المنتج', ['card.x1', 'new', 'addToCart', 'added', 'wishlist']],
+  ['صفحة المنتج', ['product.x1', 'product.x2', 'product.x3', 'product.x4', 'product.x5', 'product.x6', 'product.x7', 'buyNow', 'qty', 'specs', 'shipping', 'shipText', 'share', 'outText', 'notify', 'notifyPh', 'notifyOk', 'faq', 'q1', 'a1', 'q2', 'a2', 'related']],
+  ['السلة', ['cart', 'emptyCart', 'emptyCartText', 'subtotal', 'shipNote', 'checkout', 'continue', 'remove', 'shopNow']],
+  ['صفحة إتمام الطلب', ['co.title', 'checkout.x1', 'co.info', 'name', 'phone', 'gov', 'choose', 'city', 'address', 'notes', 'co.pay', 'cod', 'co.summary', 'co.shipping', 'co.total', 'place', 'placing', 'co.empty']],
+  ['بعد ما الطلب يتبعت والأخطاء', ['ok.t', 'ok.p', 'err.req', 'err.phone', 'err.send']],
+]
+export function SiteTexts({ api, msg }) {
+  const [tx, setTx] = useSetting(api, msg, 'texts')
+  const [open, setOpen] = useState(0)
+  if (!tx) return <Loading />
+  const changed = (keys) => keys.filter((k) => tx.ar?.[k] || tx.en?.[k]).length
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); saveMany(api, msg, [{ key: 'texts', value: tx }]) }} className="a-form">
+      <p className="muted">كلام الصفحة الرئيسية بيتعدّل من «الصفحة الرئيسية» (زرار «الكلام» جنب كل قسم)، وصفحة العروض من «العروض والشحن»، وصفحة تواصل معنا من «بيانات التواصل».</p>
+      {PAGE_TEXTS.map(([name, keys], i) => {
+        const ks = keys.filter((k) => DICT.ar[k]); const n = changed(ks)
+        return (
+          <div className="a-card" key={name}>
+            <button type="button" className="a-acc" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+              <h3>{name}</h3><span className="muted small">{n ? `${n.toLocaleString('ar-EG')} متعدّل` : `${ks.length.toLocaleString('ar-EG')} جملة`}</span><b aria-hidden="true">{open === i ? '−' : '+'}</b>
+            </button>
+            {open === i && <TextsEditor keys={ks} texts={tx} setTexts={setTx} />}
+          </div>)
+      })}
+      <Save />
+    </form>
+  )
+}
 
 /* ---------- الصفحة الرئيسية ---------- */
 export function HomePage({ api, msg, data }) {
@@ -126,6 +164,7 @@ export function HomePage({ api, msg, data }) {
       <div className="a-card">
         <h3>كلام الهيدر (اللي فوق الفيديو)</h3>
         <TextsEditor keys={SEC_TEXTS.intro} texts={tx} setTexts={setTx} />
+        <ImgsEditor slots={SEC_IMGS.intro} imgs={h.imgs} setImgs={(v) => setH((x) => ({ ...x, imgs: v }))} upload={(f) => uploadFile(api, f, true).catch((ex) => { msg(ex.message); throw ex })} />
       </div>
       <div className="a-card">
         <h3>فيديو الهيدر</h3>
@@ -143,7 +182,7 @@ export function HomePage({ api, msg, data }) {
       <div className="a-card">
         <h3>أقسام الصفحة</h3>
         <p className="muted small">رتّبي الأقسام بالأسهم، وخبّي اللي مش عايزاه، واختاري المنتجات اللي تظهر في أي قسم بيعرض منتجات. ماتنسيش «احفظي» تحت.</p>
-        <SectionsEditor h={h} setH={setH} products={data.products} texts={tx} setTexts={setTx} />
+        <SectionsEditor h={h} setH={setH} products={data.products} texts={tx} setTexts={setTx} upload={(f) => uploadFile(api, f, true).catch((ex) => { msg(ex.message); throw ex })} />
       </div>
       <Save disabled={!!busy} />
     </form>
@@ -220,11 +259,13 @@ export function Offers({ api, msg, data }) {
 
 /* ---------- بيانات التواصل ---------- */
 export function Contact({ api, msg }) {
-  const [c, setC, save] = useSetting(api, msg, 'contact')
-  if (!c) return <Loading />
+  const [c, setC] = useSetting(api, msg, 'contact')
+  const [tx, setTx] = useSetting(api, msg, 'texts')
+  if (!c || !tx) return <Loading />
+  const save = () => saveMany(api, msg, [{ key: 'contact', value: c }, { key: 'texts', value: tx }])
   const F = (k, label, props = {}) => <div className="field"><label htmlFor={`c-${k}`}>{label}</label><input id={`c-${k}`} value={c[k] || ''} onChange={(e) => setC({ ...c, [k]: e.target.value })} {...props} /></div>
   return (
-    <form onSubmit={(e) => { e.preventDefault(); save(c) }} className="a-form">
+    <form onSubmit={(e) => { e.preventDefault(); save() }} className="a-form">
       <div className="a-card">
         <h3>التواصل</h3>
         <div className="a-fields two">
@@ -234,6 +275,10 @@ export function Contact({ api, msg }) {
           {F('hours_ar', 'مواعيد العمل بالعربي', { placeholder: 'من السبت للخميس 10 ص — 8 م' })}{F('hours_en', 'مواعيد العمل بالإنجليزي', { dir: 'ltr' })}
           {F('maps', 'لينك Google Maps', { dir: 'ltr', type: 'url' })}
         </div>
+      </div>
+      <div className="a-card">
+        <h3>كلام صفحة «تواصل معنا»</h3>
+        <TextsEditor keys={CONTACT_KEYS} texts={tx} setTexts={setTx} />
       </div>
       <div className="a-card">
         <h3>السوشيال ميديا</h3>

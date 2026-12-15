@@ -6,7 +6,7 @@ import { Icon } from './ui'
 import Orders from './Orders'
 import Messages from './Messages'
 import Products from './Products'
-import { Overview, HomePage, Offers, Contact, Restock } from './Pages'
+import { Overview, HomePage, Offers, Contact, Restock, SiteTexts } from './Pages'
 import { isOrderMsg, importOrderMessages } from './importOrders'
 import './admin.css'
 
@@ -94,6 +94,7 @@ const NAV = [
   ['home', 'الصفحة الرئيسية', 'page', HomePage],
   ['offers', 'العروض والشحن', 'offer', Offers],
   ['contact', 'بيانات التواصل', 'phone', Contact],
+  ['texts', 'كلام باقي الصفحات', 'text', SiteTexts],
 ]
 const pageFromHash = () => { const h = location.hash.slice(1); return NAV.some((x) => x[0] === h && x[2]) ? h : 'overview' }
 
