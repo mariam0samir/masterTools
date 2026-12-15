@@ -14,7 +14,8 @@ export const emailReady = () => !!gform || emailjsReady() || otherReady()
 
 // type: 'order' | 'message' — fields: { 'الاسم': '…' } بيظهروا في الإيميل كجدول
 export async function sendEmail(args, tries = 2) {
-  const sheet = gform ? toGForm(args).then(() => true, (e) => { console.warn('[MT] google form failed:', e.message); return false }) : Promise.resolve(false)
+  // لو الطلب اتسجّل في الشيت قبل كده (والإيميل بس اللي بيتعاد) مش بنسجّله تاني، عشان مايتكررش
+  const sheet = gform && !args.sheetDone ? toGForm(args).then(() => { args.sheetDone = true; return true }, (e) => { console.warn('[MT] google form failed:', e.message); return false }) : Promise.resolve(!!args.sheetDone)
   const mail = (async () => {
     for (let i = 0; i < tries; i++) {
       try { return await sendMailOnce(args) }
