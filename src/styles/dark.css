@@ -48,7 +48,7 @@
 /* الخلفيات الفاتحة للصور */
 [data-theme='dark'] .pc-media, [data-theme='dark'] .pg-main, [data-theme='dark'] .pg-thumbs button, [data-theme='dark'] .cart-img, [data-theme='dark'] .co-img { background: #1a1a1f; }
 [data-theme='dark'] .story { background: linear-gradient(180deg, #0e0e11, #141418); }
-[data-theme='dark'] .story-img img { filter: drop-shadow(0 40px 40px rgba(0, 0, 0, .7)); }
+[data-theme='dark'] .story-img::after { background: radial-gradient(closest-side, rgba(0, 0, 0, .7), transparent); }
 [data-theme='dark'] .tagline h2 { color: #6f6e74; }
 [data-theme='dark'] .chips-attr div{ background: var(--sand); }
 [data-theme='dark'] .page-title, [data-theme='dark'] .sec-title { color: var(--ink); }

@@ -123,22 +123,32 @@ export function Story() {
   const [step, setStep] = useState(0)
   useEffect(() => {
     const el = ref.current; if (!el) return
-    let raf = 0
-    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      const r = el.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))
-      const e = (x) => x * x * (3 - 2 * x); const a = e(Math.min(1, p / 0.45)), b = e(Math.max(0, (p - 0.55) / 0.45)); const d = lang === 'ar' ? -1 : 1
-      el.style.setProperty('--p', p.toFixed(3)); el.style.setProperty('--r', ((-16 + 16 * a + 8 * b) * d).toFixed(2))
-      el.style.setProperty('--s', (0.62 + 0.38 * a - 0.15 * b).toFixed(3)); el.style.setProperty('--x', ((12 - 12 * a - 8 * b) * d).toFixed(2))
-      setStep(p < 0.34 ? 0 : p < 0.67 ? 1 : 2)
-    }) }
-    on(); addEventListener('scroll', on, { passive: true }); return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+    const img = el.querySelector('.story-img')
+    let raf = 0, cur = -1, last = -1
+    const d = lang === 'ar' ? -1 : 1
+    const e = (x) => x * x * (3 - 2 * x)
+    const tick = () => {
+      raf = 0
+      const r = el.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))
+      if (Math.abs(p - last) < 0.0005) return
+      last = p
+      const a = e(Math.min(1, p / 0.45)), b = e(Math.max(0, (p - 0.55) / 0.45))
+      // الصورة بتتحرك بـ transform بس (على كارت الشاشة)، والدايرة بـ متغير واحد
+      img.style.transform = `translateX(${((12 - 12 * a - 8 * b) * d).toFixed(2)}vw) rotate(${((-16 + 16 * a + 8 * b) * d).toFixed(2)}deg) scale(${(0.62 + 0.38 * a - 0.15 * b).toFixed(4)})`
+      el.style.setProperty('--p', p.toFixed(3))
+      const s = p < 0.34 ? 0 : p < 0.67 ? 1 : 2
+      if (s !== cur) { cur = s; setStep(s) }
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    tick(); addEventListener('scroll', on, { passive: true }); return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf) }
   }, [lang])
   return (
     <section className="story" ref={ref}>
       <div className="story-pin">
         <div className="story-title"><p className="eyebrow">MASTER TOOLS</p><h2 className="sec-title">{t('story.title')}</h2></div>
         <span className="story-ring" />
-        <div className="story-img"><img src="/img/red-1200.webp" alt="" loading="lazy" /></div>
+        <div className="story-img"><img src="/img/red-1200.webp" alt="" loading="lazy" decoding="async" /></div>
         <div className="story-caps">{[1, 2, 3].map((n, k) => <div key={n} className={`story-cap ${step === k ? 'on' : ''}`}><h3>{t(`story.${n}.t`)}</h3><p>{t(`story.${n}.p`)}</p></div>)}</div>
         <div className="story-dots">{[0, 1, 2].map((k) => <i key={k} className={step === k ? 'on' : ''} />)}</div>
       </div>

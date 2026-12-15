@@ -155,11 +155,14 @@ body { font-size: 15px; }
 .show-bar i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--gold-grad); width: var(--w, 20%); transition: width .3s; }
 
 /* ═══════════════ سكشن السكرول (المنتج بيكبر ويلف) ═══════════════ */
-.story { position: relative; height: 300vh; background: linear-gradient(180deg, var(--ivory), var(--sand)); }
+.story { position: relative; height: 200vh; background: linear-gradient(180deg, var(--ivory), var(--sand)); }
 .story-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center; }
 .story-title { position: absolute; top: 15vh; inset-inline: 0; text-align: center; }
-.story-img { width: min(64vw, 820px); transform: translateX(calc(var(--x, 0) * 1vw)) rotate(calc(var(--r, 0) * 1deg)) scale(var(--s, 1)); will-change: transform; }
-.story-img img { width: 100%; height: auto; filter: drop-shadow(0 40px 40px rgba(0, 0, 0, .22)); }
+.story-img { width: min(64vw, 820px); transform: translateX(-12vw) rotate(16deg) scale(.62); }
+.story-img { position: relative; }
+.story-img img { position: relative; width: 100%; height: auto; }
+/* ظل خفيف من غير filter */
+.story-img::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -6%; height: 18%; background: radial-gradient(closest-side, rgba(0, 0, 0, .28), transparent); }
 .story-ring { position: absolute; width: min(70vmin, 640px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line-2); }
 .story-ring::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid var(--gold); clip-path: polygon(50% 50%, 50% 0, calc(50% + 50% * var(--p, 0)) 0, 100% 0, 100% 100%, 0 100%, 0 0); opacity: var(--p, 0); }
 .story-caps { position: absolute; bottom: 11vh; inset-inline: 0; display: grid; place-items: center; text-align: center; }
