@@ -129,11 +129,19 @@ export default function AdminApp() {
   const data = useData(api, msg, !!admin)
   const go = useCallback((p, item) => { setFocus(item || null); setMenu(false); if (location.hash !== `#${p}`) location.hash = p; setPage(p); scrollTo(0, 0) }, [])
   const clearFocus = useCallback(() => setFocus(null), [])
+  // الرقم اللي جنب «الطلبات» و«مستنيين منتج»: الجديد من آخر مرة فتحتي الصفحة — بيختفي أول ما تدوسي عليها
+  const [seen, setSeen] = useState(() => { try { return JSON.parse(localStorage.getItem('mt-adm-seen') || '{}') } catch { return {} } })
+  useEffect(() => {
+    if (page !== 'orders' && page !== 'restock') return
+    const next = { ...seen, [page]: new Date().toISOString() }
+    setSeen(next); try { localStorage.setItem('mt-adm-seen', JSON.stringify(next)) } catch { /* */ }
+  }, [page, data?.orders?.length, data?.restock?.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const Toast = toast && <div key={toast.k} className={`a-toast${toast.ok ? '' : ' bad'}`} role="status"><span>{toast.t}</span><button onClick={() => setToast(null)} aria-label="قفل"><Icon n="close" s={16} /></button></div>
   if (!session) return <div className="adm a-out">{Toast}<Login onLogin={login} /></div>
 
-  const badge = data && { orders: data.orders.filter((o) => o.status === 'new').length, messages: data.messages.filter((m) => !m.is_read).length, restock: data.restock.length }
+  const after = (list, k) => list.filter((x) => !seen[k] || String(x.created_at || '') > seen[k]).length
+  const badge = data && { orders: page === 'orders' ? 0 : after(data.orders.filter((o) => o.status === 'new'), 'orders'), messages: data.messages.filter((m) => !m.is_read).length, restock: page === 'restock' ? 0 : after(data.restock, 'restock') }
   const cur = NAV.find((x) => x[0] === page)
   const View = cur[3]
   return (
