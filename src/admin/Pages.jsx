@@ -114,6 +114,10 @@ export function HomePage({ api, msg, data }) {
         <h3>أول حاجة في الصفحة</h3>
         <div className="field" style={{ maxWidth: 340 }}><label htmlFor="h-hero">شكل الهيدر</label>
           <select id="h-hero" value={h.hero || ''} onChange={(e) => setH({ ...h, hero: e.target.value })}><option value="">الافتراضي (الفيديو)</option>{HERO_OPTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        <div className="field" style={{ maxWidth: 340 }}><label htmlFor="h-spot">الكشاف على فيديو الهيدر</label>
+          <select id="h-spot" value={h.spot || 'cone'} onChange={(e) => setH({ ...h, spot: e.target.value })}>
+            {[['cone', 'شعاع من فوق'], ['search', 'كشاف بيدوّر على المسدس'], ['mouse', 'كشاف ماشي مع الماوس'], ['stage', 'تلات كشافات مسرح'], ['scan', 'شعاع بيمسح المسدس'], ['lamp', 'لمبة ورشة متعلّقة']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select></div>
       </div>
       <div className="a-card">
         <h3>فيديو الهيدر</h3>

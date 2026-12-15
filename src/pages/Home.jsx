@@ -10,6 +10,7 @@ import Fasten from './Fasten'
 import Unpack from './Unpack'
 import Cartoon from './Cartoon'
 import Deals from './Deals'
+import HeadLight, { SPOTS } from './Spotlight'
 import { usePicks } from '../lib/picks'
 import { DEFAULT_HERO, orderSections } from '../data/hero'
 import ECard from '../components/ECard'
@@ -73,6 +74,10 @@ function VideoIntro() {
     io.observe(el); return () => io.disconnect()
   }, [playing])
   const hs = useSettings().home || {}
+  const [spot] = useState(() => {
+    try { const q = new URLSearchParams(location.search).get('spot'); if (SPOTS.includes(q)) { localStorage.setItem('mt-spot', q); return q } const ls = localStorage.getItem('mt-spot'); if (SPOTS.includes(ls) && /localhost|127\.0\.0\.1/.test(location.hostname)) return ls } catch { /* */ }
+    return SPOTS.includes(hs.spot) ? hs.spot : 'cone'
+  })
   const togglePlay = () => { const el = v.current; if (!el) return; if (el.paused) { el.play().catch(() => {}); setPlaying(true) } else { el.pause(); setPlaying(false) } }
   return (
     <section className="es-intro" style={{ '--poster': `url("${hs.poster_url || '/video/hero-poster.jpg'}")` }}>
@@ -93,11 +98,8 @@ function VideoIntro() {
           {playing ? <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>}
         </button>
       </div>
-      {/* كشاف: لمبة فوق عند القايمة وشعاع نازل بيوسع لحد آخر الهيدر — بيولّع أول ما الفيديو يشتغل */}
-      <div className={`es-beam${hold === 'off' ? ' lit' : ''}`} aria-hidden="true">
-        <span className="es-beam-cone"><i /><i /><i /><i /><i /><i /><i /><i /></span>
-        <span className="es-beam-lamp" />
-      </div>
+      {/* الكشاف (شكله من لوحة التحكم أو ?spot= للتجربة) — بيولّع أول ما الفيديو يشتغل */}
+      <HeadLight kind={spot} lit={hold === 'off'} />
       <a href="#products" className="es-intro-down" aria-label={t('products')}><Icon name="down" size={22} /></a>
       {hold !== 'off' && <SplitHold state={hold} />}
     </section>
