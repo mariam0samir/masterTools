@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
-import { useCart, isCutout } from '../lib/store'
+import { useCart, isCutout, useSettings } from '../lib/store'
 
 /* ───────── الأيقونات (نفس مجموعة نسيان) ───────── */
 const ICONS = {
@@ -127,6 +127,12 @@ const setMeta = (attr, key, val) => {
   m.setAttribute('content', val)
 }
 export function useTitle(title, { desc, image, noindex = false } = {}) {
+  // العنوان والوصف اللي اتكتبوا في لوحة التحكم ← «SEO وجوجل» بياخدوا الأولوية
+  const seo = useSettings()?.seo || {}
+  const path = typeof location !== 'undefined' ? (location.pathname.replace(/\/+$/, '') || '/') : '/'
+  const own = path.startsWith('/p/') ? seo.products?.[decodeURIComponent(path.slice(3))] : seo.pages?.[path]
+  if (own?.title && title) title = own.title
+  if (own?.desc) desc = own.desc
   useEffect(() => {
     if (title) { document.title = title; setMeta('property', 'og:title', title); setMeta('name', 'twitter:title', title) }
     if (desc) { const d = desc.slice(0, 160); setMeta('name', 'description', d); setMeta('property', 'og:description', d); setMeta('name', 'twitter:description', d) }

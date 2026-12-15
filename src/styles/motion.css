@@ -48,3 +48,10 @@ html[dir='ltr'] .sx-bar { transform-origin: left; }
 @keyframes sxWipeL { from { translate: -14% 0; opacity: .3; } to { translate: none; opacity: 1; } }
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { html[dir='ltr'] .sx[data-fx='wipe'] { animation-name: sxWipeL; } } }
 
+
+/* أداء: القسم البعيد عن الشاشة حركاته المتكررة واقفة */
+.sx.zz * { animation-play-state: paused !important; }
+
+/* أداء: شيلنا الـ blur من الحاجات اللي بتتحرك (كان بيترسم من الأول كل فريم ويهنّج الموبايل) */
+.es-home .es-magic .es-card[data-reveal] { filter: none !important; }
+.hf-side::before { filter: none !important; background: radial-gradient(circle, rgba(244, 44, 55, .42), rgba(244, 44, 55, .12) 45%, transparent 68%) !important; }

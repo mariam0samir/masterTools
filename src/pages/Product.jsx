@@ -91,7 +91,7 @@ export default function Product() {
         <nav className="crumbs"><Link to="/">{t('home')}</Link><span>/</span><Link to="/shop">{t('shop')}</Link><span>/</span><span>{tx(p, 'name')}</span></nav>
         <div className="pdp-grid">
           <div className="pg">
-            <div className="pg-thumbs">{p.images.map((s, i) => <button key={s} type="button" className={i === img ? 'on' : ''} onClick={() => setImg(i)} aria-label={String(i + 1)}><img className={isCutout(s) ? '' : 'photo'} src={s} alt="" loading="lazy" /></button>)}</div>
+            <div className="pg-thumbs">{p.images.map((s, i) => <button key={s} type="button" className={i === img ? 'on' : ''} onClick={() => setImg(i)} aria-label={String(i + 1)}><img className={isCutout(s) ? '' : 'photo'} src={s} alt={`${tx(p, 'name')} — ${i + 1}`} loading="lazy" /></button>)}</div>
             <div className="pg-main" ref={main} onPointerMove={zoom} onPointerLeave={unzoom}>
               <div className="pg-badges">{p.badge === 'new' && <span className="bdg">{t('new')}</span>}{off > 0 && <span className="bdg gold" dir="ltr">-{off}%</span>}</div>
               <img key={img} className={isCutout(p.images[img]) ? '' : 'photo'} src={p.images[img]} alt={tx(p, 'name')} fetchPriority="high" />
@@ -135,7 +135,7 @@ export default function Product() {
                   {withList.map((x) => (
                     <label key={x.id} className={`${extra.has(x.id) ? 'on' : ''} ${x.category === 'kits' ? 'is-kit' : ''}`}>
                       <input type="checkbox" checked={extra.has(x.id)} onChange={() => toggleExtra(x.id)} />
-                      <img src={x.images?.[0]} alt="" loading="lazy" />
+                      <img src={x.images?.[0]} alt={tx(x, 'name')} loading="lazy" />
                       <span>{tx(x, 'name')}{x.category === 'kits' && <small>{T('product.x5')}</small>}</span><b>{money(x.price)}</b><em><Icon name="check" size={13} /></em>
                     </label>
                   ))}

@@ -265,6 +265,12 @@ function SX({ k, children }) {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect() } }, { rootMargin: '0px 0px -12% 0px' })
     io.observe(el); return () => io.disconnect()
   }, [k])
+  // الحركات اللي بتلف على طول (طفو، لمعة، شريط...) بتقف لما القسم يبعد عن الشاشة
+  useEffect(() => {
+    const el = ref.current; if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([e]) => el.classList.toggle('zz', !e.isIntersecting), { rootMargin: '300px 0px' })
+    io.observe(el); return () => io.disconnect()
+  }, [])
   return <div ref={ref} className={`sx${BGX[k] ? ' bgx' : ''}`} data-fx={FX[k] || undefined} data-bgx={BGX[k]}>{children}</div>
 }
 

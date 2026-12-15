@@ -115,7 +115,7 @@
 .nw-slide.drop .nw-art { animation: nwDrop .6s cubic-bezier(.5, 0, .9, .5) both; }
 .nw-slide.drop .nw-tagwrap { animation: nwDropTag .5s ease-in both; }
 .nw-slide.hit { z-index: 1; }
-@keyframes nwSlam { from { scale: 1.9; translate: 0 -40px; opacity: 0; filter: blur(8px); } 60% { opacity: 1; } to { scale: 1; translate: 0 0; opacity: 1; filter: none; } }
+@keyframes nwSlam { from { scale: 1.9; translate: 0 -40px; opacity: 0; } 60% { opacity: 1; } to { scale: 1; translate: 0 0; opacity: 1; } }
 @keyframes nwSettle { 0% { scale: 1; } 30% { scale: .97 1.02; } 60% { scale: 1.01; } 100% { scale: 1; } }
 @keyframes nwPeg { from { scale: 0; } to { scale: 1; } }
 @keyframes nwDust { 0% { opacity: 0; scale: .2; } 20% { opacity: 1; } 100% { opacity: 0; scale: 1.8; } }

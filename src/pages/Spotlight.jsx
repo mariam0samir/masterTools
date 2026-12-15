@@ -30,6 +30,13 @@ export default function Spotlight({ kind = 'cone', lit }) {
     return () => { on = false; host.removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
   }, [kind, lit])
 
+  // الكشاف بيقف لما الهيدر يختفي من الشاشة (توفير للموبايل والبطارية)
+  useEffect(() => {
+    const el = ref.current; if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([e]) => el.classList.toggle('off', !e.isIntersecting))
+    io.observe(el.parentElement || el); return () => io.disconnect()
+  }, [])
+
   return (
     <div ref={ref} className={`sp sp-k-${kind}${lit ? ' lit' : ''}`} aria-hidden="true">
       {kind === 'cone' && <><span className="sp-dark" /><span className="sp-tilt"><Cone /></span><span className="sp-pool" /></>}
