@@ -97,6 +97,40 @@ async function uploadFile(api, file, image) {
 async function saveMany(api, msg, rows) {
   try { await api('/rest/v1/settings', { method: 'POST', body: rows, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); msg('اتحفظ — هيظهر في الموقع أول ما الصفحة تتحدّث.', true) } catch (ex) { msg(ex.message) }
 }
+function MailTest({ msg }) {
+  const [st, setSt] = useState({})
+  const run = async (route) => {
+    setSt((x) => ({ ...x, [route]: 'busy' }))
+    try {
+      const { testEmailRoute } = await import('../lib/sendMessage')
+      await testEmailRoute(route)
+      setSt((x) => ({ ...x, [route]: 'ok' }))
+    } catch (ex) {
+      const m = String(ex.message || '')
+      const act = /activat/i.test(m)
+      setSt((x) => ({ ...x, [route]: act ? 'activate' : 'err:' + m }))
+      if (!act) msg(m)
+    }
+  }
+  const S = ({ r }) => {
+    const v = st[r]
+    if (v === 'ok') return <p className="a-good small">اتبعت ✓ — شوفي الإيميل (ولو مش لاقياه شوفي Spam).</p>
+    if (v === 'activate') return <p className="a-warn small">محتاج تفعيل: افتحي إيميل {CONFIG.FORM_EMAIL || ''} هتلاقي رسالة من FormSubmit عنوانها «Activate Form» ← دوسي <b>Activate Form</b>، وبعدين جرّبي تاني.</p>
+    if (v?.startsWith?.('err:')) return <p className="a-warn small">ماتبعتش: {v.slice(4)}</p>
+    return null
+  }
+  return (
+    <div className="a-card">
+      <h3>الإيميلات اللي بيوصلك عليها الطلبات والرسايل</h3>
+      <p className="muted small">الطلبات بتتبعت بـ EmailJS (أول ٢٠٠ إيميل في الشهر ببلاش). لو الـ ٢٠٠ خلصوا أو EmailJS وقع، الموقع بيبعت لوحده بالإيميل الاحتياطي (FormSubmit) على <b dir="ltr">{CONFIG.FORM_EMAIL}</b>. والطلب في الحالتين متسجّل في «الطلبات» هنا.</p>
+      <div className="a-mailtests">
+        <div><b>١. EmailJS (الأساسي)</b><button type="button" className="a-btn sm" disabled={st.main === 'busy'} onClick={() => run('main')}>{st.main === 'busy' ? 'جاري الإرسال…' : 'ابعتي إيميل تجربة'}</button><S r="main" /></div>
+        <div><b>٢. الإيميل الاحتياطي (FormSubmit)</b><button type="button" className="a-btn sm" disabled={st.backup === 'busy'} onClick={() => run('backup')}>{st.backup === 'busy' ? 'جاري الإرسال…' : 'ابعتي إيميل تجربة'}</button><S r="backup" /></div>
+      </div>
+      <p className="muted small">أول مرة الاحتياطي بيحتاج تفعيل مرة واحدة: بعد ما تدوسي التجربة هيوصلك إيميل «Activate Form» ← دوسي التفعيل. اعملي التجربة دي من الموقع الحقيقي (Vercel) مش من localhost، علشان التفعيل بيتربط باسم الموقع.</p>
+    </div>
+  )
+}
 const CONTACT_KEYS = ['ct.title', ...SEC_TEXTS.contactPage, 'ct.wa', 'ct.message', 'ct.send', 'ct.sending', 'ct.ok', 'ct.err']
 const Loading = () => <p className="muted a-pad">جاري التحميل…</p>
 const Save = ({ children = 'احفظي', disabled }) => <div className="a-savebar"><span /><button className="a-btn primary" disabled={disabled}>{children}</button></div>
@@ -276,6 +310,7 @@ export function Contact({ api, msg }) {
           {F('maps', 'لينك Google Maps', { dir: 'ltr', type: 'url' })}
         </div>
       </div>
+      <MailTest msg={msg} />
       <div className="a-card">
         <h3>كلام صفحة «تواصل معنا»</h3>
         <TextsEditor keys={CONTACT_KEYS} texts={tx} setTexts={setTx} />

@@ -363,3 +363,8 @@ html[dir='ltr'] .a-switch input:checked + span::after { transform: translateX(18
 .a-places .a-switch { margin-bottom: 4px; }
 .a-warn { background: #fff4e5; color: #8a4b00; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
 [data-theme='dark'] .a-warn { background: #3a2a10; color: #ffcf8a; }
+.a-mailtests { display: grid; gap: 12px; margin: 10px 0; }
+.a-mailtests > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 10px; }
+.a-mailtests > div > p { flex-basis: 100%; margin: 0; }
+.a-good { background: #e8f8ee; color: #136c34; border-radius: 8px; padding: 8px 10px; }
+[data-theme='dark'] .a-good { background: #11321f; color: #8ff0b4; }

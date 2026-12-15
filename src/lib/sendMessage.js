@@ -128,3 +128,14 @@ export async function sendMessage({ name, phone, email = '', message, source = '
   if (CONFIG.WHATSAPP && !background) { window.open(waLink(`${name}\n${phone}\n\n${message}`), '_blank'); return 'wa' }
   throw new Error('queued')
 }
+
+// تجربة من لوحة التحكم: بتبعت إيميل تجربة من طريق واحد بس (عشان نعرف إنه شغال)
+export async function testEmailRoute(route) {
+  const args = { type: 'message', subject: route === 'backup' ? 'تجربة الإيميل الاحتياطي — MASTER TOOLS' : 'تجربة EmailJS — MASTER TOOLS', fields: { 'الاسم': 'تجربة من لوحة التحكم', 'الرسالة': 'لو الإيميل ده وصلك يبقى الطريق ده شغال تمام.', 'الوقت': new Date().toLocaleString('ar-EG') } }
+  if (route === 'backup') {
+    if (!otherReady()) throw new Error('مفيش إيميل احتياطي متظبط (VITE_FORM_EMAIL)')
+    return viaService(args)
+  }
+  if (!emailjsReady()) throw new Error('EmailJS مش متظبط')
+  return viaEmailJS(args)
+}
