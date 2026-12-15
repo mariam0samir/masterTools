@@ -1,6 +1,5 @@
 /* «حيطة العروض» — لوح ورشة مخرّم في برواز حديد، والمسدسات متعلّقة عليه وتحت كل واحد تيكيت سعره */
-.dl-sec { position: relative; padding-block: clamp(56px, 8vw, 100px); background: linear-gradient(#f3f1ed, #e7e3dc); }
-[data-theme='dark'] .dl-sec { background: linear-gradient(#111827, #0b1120); }
+.dl-sec { position: relative; padding-block: clamp(40px, 5vw, 70px); background: transparent; }
 .dl-head { position: relative; text-align: center; margin-bottom: 30px; }
 .dl-k { display: inline-block; margin: 0 0 12px; padding: 6px 14px; border-radius: 999px; background: #f42c37; color: #fff; font-weight: 700; font-size: 14px; }
 .dl-head h2 { margin: 0; font-size: clamp(32px, 4.6vw, 56px); font-weight: 800; line-height: 1.15; color: #17120d; }

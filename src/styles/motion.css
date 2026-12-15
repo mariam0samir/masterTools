@@ -1,17 +1,18 @@
 /* ═══════ دخول السكاشن مع السكرول ═══════
    المتصفحات اللي بتدعم animation-timeline (كروم/إيدج/أندرويد): الحركة ماشية مع السكرول نفسه (لو رجعتي لفوق بترجع)
    الباقي: نفس الحركة مرة واحدة أول ما السكشن يظهر (.in من IntersectionObserver)
-   أنواع الدخول (data-fx): rise طالع ومتقصوص بحواف مدورة — zoom بيكبر من كارت لعرض الشاشة — tilt بيتعدل من ميل 3D — wipe بيتمسح من الجنب — fade */
+   أنواع الدخول (data-fx): rise طالع من تحت — zoom بيكبر — tilt بيتعدل من ميل 3D — wipe داخل من الجنب — fade */
 .es-home { overflow-x: clip; }
 .sx { position: relative; }
 
-@keyframes sxRise { from { clip-path: inset(14% 5% 0 5% round 44px); translate: 0 90px; opacity: .2; } to { clip-path: inset(0 0 0 0 round 0); translate: none; opacity: 1; } }
-@keyframes sxZoom { from { clip-path: inset(6% 7% 6% 7% round 48px); scale: .9; opacity: .35; } to { clip-path: inset(0 0 0 0 round 0); scale: none; opacity: 1; } }
-@keyframes sxTilt { from { transform: perspective(1400px) rotateX(24deg) translateY(110px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sxWipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+/* من غير clip-path: المتصفح كان بيحسب السكشن المقصوص «مش ظاهر» فاللي جواه ما كانش بيظهر */
+@keyframes sxRise { from { translate: 0 50px; scale: .96; opacity: .3; } to { translate: none; scale: none; opacity: 1; } }
+@keyframes sxZoom { from { scale: .88; translate: 0 30px; opacity: .3; } to { scale: none; translate: none; opacity: 1; } }
+@keyframes sxTilt { from { transform: perspective(1400px) rotateX(14deg) translateY(30px) scale(.96); opacity: .35; } to { transform: none; opacity: 1; } }
+@keyframes sxWipe { from { translate: 14% 0; opacity: .3; } to { translate: none; opacity: 1; } }
 @keyframes sxFade { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: none; } }
 /* العناوين: بتطلع من ورا خط (ماسك) */
-@keyframes sxHead { from { clip-path: inset(0 0 100% 0); translate: 0 .55em; opacity: 0; } to { clip-path: inset(0 0 -20% 0); translate: none; opacity: 1; } }
+@keyframes sxHead { from { translate: 0 .6em; opacity: 0; } to { translate: none; opacity: 1; } }
 /* شريط تقدّم الصفحة فوق */
 @keyframes sxBar { from { scale: 0 1; } to { scale: 1 1; } }
 .sx-bar { position: fixed; z-index: 70; top: 0; inset-inline: 0; height: 3px; background: linear-gradient(90deg, #f42c37, #ff7a45); transform-origin: right; scale: 0 1; pointer-events: none; }
@@ -19,7 +20,7 @@ html[dir='ltr'] .sx-bar { transform-origin: left; }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .sx[data-fx] { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    .sx[data-fx] { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
     .sx[data-fx='rise'] { animation-name: sxRise; }
     .sx[data-fx='zoom'] { animation-name: sxZoom; }
     .sx[data-fx='tilt'] { animation-name: sxTilt; transform-origin: 50% 100%; }
@@ -31,16 +32,19 @@ html[dir='ltr'] .sx-bar { transform-origin: left; }
 }
 @supports not (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .sx[data-fx] { transition: clip-path 1.1s cubic-bezier(.2, .8, .2, 1), translate 1.1s cubic-bezier(.2, .8, .2, 1), scale 1.1s cubic-bezier(.2, .8, .2, 1), transform 1.1s cubic-bezier(.2, .8, .2, 1), opacity .9s ease; }
-    .sx[data-fx='rise']:not(.in) { clip-path: inset(14% 5% 0 5% round 44px); translate: 0 90px; opacity: .2; }
-    .sx[data-fx='zoom']:not(.in) { clip-path: inset(6% 7% 6% 7% round 48px); scale: .9; opacity: .35; }
+    .sx[data-fx] { transition: translate 1.1s cubic-bezier(.2, .8, .2, 1), scale 1.1s cubic-bezier(.2, .8, .2, 1), transform 1.1s cubic-bezier(.2, .8, .2, 1), opacity .9s ease; }
+    .sx[data-fx='rise']:not(.in) { translate: 0 110px; scale: .96; opacity: 0; }
+    .sx[data-fx='zoom']:not(.in) { scale: .86; translate: 0 50px; opacity: .15; }
     .sx[data-fx='tilt']:not(.in) { transform: perspective(1400px) rotateX(24deg) translateY(110px) scale(.94); opacity: 0; transform-origin: 50% 100%; }
-    .sx[data-fx='wipe']:not(.in) { clip-path: inset(0 0 0 100%); }
+    .sx[data-fx='wipe']:not(.in) { translate: 14% 0; opacity: 0; }
     .sx[data-fx='fade']:not(.in) { opacity: 0; translate: 0 40px; }
-    .sx[data-fx].in { clip-path: inset(0 0 0 0); }
     .sx[data-fx].in :is(h2, .sec-title) { animation: sxHead .9s .25s cubic-bezier(.2, .8, .2, 1) both; }
     .sx[data-fx]:not(.in) :is(h2, .sec-title) { opacity: 0; }
     .sx-bar { display: none; }
   }
 }
 @media (prefers-reduced-motion: reduce) { .sx-bar { display: none; } }
+
+@keyframes sxWipeL { from { translate: -14% 0; opacity: .3; } to { translate: none; opacity: 1; } }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { html[dir='ltr'] .sx[data-fx='wipe'] { animation-name: sxWipeL; } } }
+

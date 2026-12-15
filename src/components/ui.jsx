@@ -31,7 +31,7 @@ export function useReveal(deps = []) {
   useEffect(() => {
     const els = [...document.querySelectorAll('[data-reveal]:not(.in)')]
     if (reducedMotion() || !('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return }
-    const io = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { rootMargin: '0px 0px -8% 0px' })
+    const io = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { rootMargin: '0px 0px -2% 0px' })
     els.forEach((e) => io.observe(e))
     return () => io.disconnect()
     // eslint-disable-next-line react-hooks/exhaustive-deps

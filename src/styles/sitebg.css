@@ -1,0 +1,31 @@
+/* ═══════ أرضية الموقع: ورق رسم هندسي (بلوبرنت) ═══════
+   شبكة خفيفة زي ورق المهندسين، وكل كام خانة علامة + حمرا صغيرة زي نقط القياس، ولمعة حمرا هادية فوق.
+   ثابتة ورا الموقع كله (position: fixed على طبقة لوحدها) فمش بتأثر على نعومة السكرول. */
+.site-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.site-bg::before { content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(17, 24, 39, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 24, 39, .055) 1px, transparent 1px),
+    linear-gradient(rgba(17, 24, 39, .028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 24, 39, .028) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 40%, #000 35%, transparent 100%); mask-image: radial-gradient(ellipse 90% 75% at 50% 40%, #000 35%, transparent 100%); }
+/* علامات + حمرا عند بعض التقاطعات */
+.site-bg i { position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Cg stroke='%23f42c37' stroke-width='1.5' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M114 120h12M120 114v12'/%3E%3Cpath d='M354 240h12M360 234v12'/%3E%3C/g%3E%3Cg fill='none' stroke='%23f42c37' stroke-width='1' opacity='.25'%3E%3Ccircle cx='360' cy='240' r='14'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 60% 40% at 50% -5%, rgba(244, 44, 55, .10), transparent 70%);
+  background-size: 480px 360px, 100% 100%; background-position: center top, 0 0; background-repeat: repeat, no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 40%, #000 30%, transparent 95%); mask-image: radial-gradient(ellipse 85% 70% at 50% 40%, #000 30%, transparent 95%); }
+[data-theme='dark'] .site-bg::before { background-image:
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, .02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px); }
+[data-theme='dark'] .site-bg i { background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Cg stroke='%23f42c37' stroke-width='1.5' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M114 120h12M120 114v12'/%3E%3Cpath d='M354 240h12M360 234v12'/%3E%3C/g%3E%3Cg fill='none' stroke='%23f42c37' stroke-width='1' opacity='.35'%3E%3Ccircle cx='360' cy='240' r='14'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 60% 40% at 50% -5%, rgba(244, 44, 55, .16), transparent 70%); }
+/* عشان الأرضية تبان: الصفحة نفسها شفافة، ولون الخلفية على html */
+html { background: var(--es-bg); }
+html body { background: transparent !important; }
+@media (max-width: 600px) { .site-bg::before { background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; } }
