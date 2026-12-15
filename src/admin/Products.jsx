@@ -1,3 +1,4 @@
+import { DEFAULT_DEALS } from '../data/defaults'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CONFIG } from '../lib/config'
 import { Icon, CATS, money, fold, Search, Empty, SureButton, compress } from './ui'
@@ -73,14 +74,53 @@ function Gallery({ api, msg, images, set }) {
 }
 
 /* ---------- صفحة تعديل منتج ---------- */
+// قايمة العروض الحالية (لو مفيش متختار: الافتراضي + أي منتج عليه خصم) — نفس منطق الموقع
+function dealList(deals, all) {
+  if (deals?.items?.length) return deals.items
+  const a = DEFAULT_DEALS.filter((x) => all.some((p) => p.slug === x.slug)).map((x) => ({ ...x }))
+  all.filter((p) => p.old_price > p.price && !a.some((x) => x.slug === p.slug)).forEach((p) => a.push({ slug: p.slug }))
+  return a
+}
+
 function Editor({ api, msg, p, all, onDone }) {
   const start = useMemo(() => ({ ...EMPTY, ...p, old_price: p?.old_price ?? '', images: p?.images || [], specs: p?.specs || [] }), [p])
   const [d, setD] = useState(start)
   const [saving, setSaving] = useState(false)
-  const dirty = JSON.stringify(d) !== JSON.stringify(start)
   const set = (k) => (e) => setD((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
   const setSpec = (i, k, v) => setD((x) => ({ ...x, specs: x.specs.map((s, n) => (n === i ? { ...s, [k]: v } : s)) }))
   const isNew = !p?.id
+
+  // أماكن ظهور المنتج في الرئيسية (بتتحفظ في settings مع حفظ المنتج)
+  const [place, setPlace] = useState(null) // { new, best, sale, deal }
+  const [place0, setPlace0] = useState(null)
+  useEffect(() => {
+    const slug = p?.slug
+    Promise.all([api('/rest/v1/settings?select=key,value&key=in.(home,deals)')]).then(([rows]) => {
+      const v = Object.fromEntries((rows || []).map((r) => [r.key, r.value]))
+      const picks = v.home?.picks || {}
+      const dealSlugs = dealList(v.deals, all).map((x) => x.slug)
+      const x = { new: !!slug && (picks.products_new || []).includes(slug), best: !!slug && (picks.products_best || []).includes(slug), sale: !!slug && (picks.products_sale || []).includes(slug), deal: !!slug && dealSlugs.includes(slug) }
+      setPlace(x); setPlace0(x)
+    }).catch(() => { const x = { new: false, best: false, sale: false, deal: false }; setPlace(x); setPlace0(x) })
+  }, [api, p?.slug]) // eslint-disable-line react-hooks/exhaustive-deps
+  const dirty = JSON.stringify(d) !== JSON.stringify(start) || JSON.stringify(place) !== JSON.stringify(place0)
+  const savePlaces = async (slug, oldSlug) => {
+    if (!place || (JSON.stringify(place) === JSON.stringify(place0) && slug === oldSlug)) return
+    const rows = await api('/rest/v1/settings?select=key,value&key=in.(home,deals)')
+    const v = Object.fromEntries((rows || []).map((r) => [r.key, r.value]))
+    const home = { ...(v.home || {}) }; const picks = { ...(home.picks || {}) }
+    const tog = (list, on) => { const a = (list || []).filter((s) => s !== slug && s !== oldSlug); return on ? [slug, ...a] : a }
+    picks.products_new = tog(picks.products_new, place.new)
+    picks.products_best = tog(picks.products_best, place.best)
+    picks.products_sale = tog(picks.products_sale, place.sale)
+    home.picks = picks
+    const deals = { active: true, ...(v.deals || {}) }
+    const cur = dealList(v.deals, all)
+    const keep = cur.filter((x) => x.slug !== slug && x.slug !== oldSlug)
+    const mine = cur.find((x) => x.slug === slug || x.slug === oldSlug)
+    deals.items = place.deal ? [...keep, { ...(mine || {}), slug }] : keep
+    await api('/rest/v1/settings', { method: 'POST', body: [{ key: 'home', value: home }, { key: 'deals', value: deals }], headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } })
+  }
 
   useEffect(() => { scrollTo(0, 0) }, [])
   useEffect(() => {
@@ -100,6 +140,7 @@ function Editor({ api, msg, p, all, onDone }) {
     try {
       if (isNew) await api('/rest/v1/products', { method: 'POST', body, headers: { Prefer: 'return=minimal' } })
       else await api(`/rest/v1/products?id=eq.${p.id}`, { method: 'PATCH', body, headers: { Prefer: 'return=minimal' } })
+      await savePlaces(slug, p?.slug || slug)
       msg(isNew ? 'اتضاف المنتج.' : 'اتحفظت التعديلات.', true); onDone(true)
     } catch (ex) { msg(ex.message) }
     setSaving(false)
@@ -143,6 +184,15 @@ function Editor({ api, msg, p, all, onDone }) {
             <h3>الظهور</h3>
             <label className="a-switch"><input type="checkbox" checked={!!d.active} onChange={set('active')} /><span />ظاهر في الموقع</label>
             <label className="a-switch"><input type="checkbox" checked={!!d.featured} onChange={set('featured')} /><span />يظهر في الصفحة الرئيسية</label>
+          </div>
+          <div className="a-card a-places">
+            <h3>يظهر فين كمان؟</h3>
+            {!place ? <p className="muted small">جاري التحميل…</p> : <>
+              {[['new', 'في تبويب «وصل حديثًا»'], ['best', 'في تبويب «الأكثر مبيعًا»'], ['sale', 'في تبويب «عليها خصم»'], ['deal', 'في «حيطة العروض» وصفحة العروض']].map(([k, l]) => (
+                <label key={k} className="a-switch"><input type="checkbox" checked={!!place[k]} onChange={(e) => setPlace({ ...place, [k]: e.target.checked })} /><span />{l}</label>))}
+              {(place.sale || place.deal) && !(+d.old_price > +d.price) && <p className="a-warn small">علشان الخصم يبان للعميل، اكتبي «السعر قبل الخصم» أعلى من السعر.</p>}
+              <p className="muted small">التبويب اللي مفيهوش ولا منتج متعلّم بيشتغل تلقائي.</p>
+            </>}
           </div>
         </div>
       </div>

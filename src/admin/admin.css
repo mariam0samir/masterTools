@@ -360,3 +360,6 @@ html[dir='ltr'] .a-switch input:checked + span::after { transform: translateX(18
 .a-imgslot figcaption { font-size: 13px; font-weight: 600; }
 .a-imgslot small { color: var(--red); font-weight: 500; }
 .a-card .a-texts + .a-texts { margin-top: 14px; }
+.a-places .a-switch { margin-bottom: 4px; }
+.a-warn { background: #fff4e5; color: #8a4b00; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+[data-theme='dark'] .a-warn { background: #3a2a10; color: #ffcf8a; }
