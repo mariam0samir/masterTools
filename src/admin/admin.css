@@ -347,3 +347,5 @@ html[dir='ltr'] .a-switch input:checked + span::after { transform: translateX(18
 .a-trow input::placeholder, .a-trow textarea::placeholder { color: var(--ink-3); opacity: .55; }
 .a-trow input:focus, .a-trow textarea:focus { outline: none; border-color: var(--red); }
 @media (max-width: 700px) { .a-trow { grid-template-columns: 1fr; } .a-tlabel { padding-top: 0; font-weight: 600; } .a-trow > .a-link { grid-column: 1; } }
+.a-tabpicks { display: grid; gap: 8px; padding: 10px 16px 14px; border-top: 1px dashed var(--line-2); }
+.a-tabpicks > div > .a-btn { justify-self: start; }

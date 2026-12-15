@@ -51,6 +51,13 @@ export function TextsEditor({ keys, texts, setTexts }) {
   )
 }
 
+/* تبويبات «منتجاتنا»: لو مختارتيش حاجة بتشتغل تلقائي */
+const TAB_PICKS = [
+  ['new', 'وصل حديثًا', 'آخر المنتجات اللي اتضافت'],
+  ['best', 'الأكثر مبيعًا', 'حسب عدد القطع اللي اتباعت'],
+  ['sale', 'عليها خصم', 'أي منتج ليه سعر قبل الخصم أعلى من سعره'],
+]
+
 /* اختيار منتجات قسم */
 function Picker({ cfg, value, set, products }) {
   const chosen = value.map((s) => products.find((p) => p.slug === s)).filter(Boolean)
@@ -109,6 +116,19 @@ export function SectionsEditor({ h, setH, products, texts, setTexts }) {
             <label className="a-switch" title={hidden.includes(k) ? 'مخفي' : 'ظاهر'}><input type="checkbox" checked={!hidden.includes(k)} onChange={(e) => show(k, e.target.checked)} aria-label={`${LABEL[k]} ظاهر`} /><span /></label>
           </div>
           {open === k && cfg && <Picker cfg={cfg} value={picks[k] || []} set={(v) => setPick(k, v)} products={products} />}
+          {k === 'products' && (
+            <div className="a-tabpicks">
+              {TAB_PICKS.map(([tk, name, auto]) => {
+                const key = `products_${tk}`; const c = (picks[key] || []).length
+                return (
+                  <div key={tk}>
+                    <button type="button" className={`a-btn sm${open === key ? ' primary' : ''}`} onClick={() => setOpen(open === key ? '' : key)}>
+                      تبويب «{name}»: {c ? `${c.toLocaleString('ar-EG')} منتجات` : 'تلقائي'}
+                    </button>
+                    {open === key && <Picker cfg={{ many: true, auto }} value={picks[key] || []} set={(v) => setPick(key, v)} products={products} />}
+                  </div>)
+              })}
+            </div>)}
           {txt === k && <TextsEditor keys={SEC_TEXTS[k]} texts={texts} setTexts={setTexts} />}
         </li>)
     })}</ol>

@@ -182,12 +182,14 @@ function Products() {
   const { t, lang } = useLang()
   const every = useProducts()
   const all = usePicks('products') || every
+  // المنتجات اللي اتختارت لكل تبويب من لوحة التحكم (لو فاضي = تلقائي)
+  const pNew = usePicks('products_new'), pBest = usePicks('products_best'), pSale = usePicks('products_sale')
   const [tab, setTab] = useState('all')
   const tabs = {
     all: all === every ? [...all].sort((a, b) => (a.sort ?? 99) - (b.sort ?? 99)) : all,
-    new: [...all].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))),
-    best: [...all].sort((a, b) => (b.sold || 0) - (a.sold || 0)),
-    sale: all.filter((p) => p.old_price > p.price),
+    new: pNew || [...all].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))),
+    best: pBest || [...all].sort((a, b) => (b.sold || 0) - (a.sold || 0)),
+    sale: pSale || all.filter((p) => p.old_price > p.price),
   }
   const list = tab === 'all' ? tabs.all : tabs[tab].slice(0, 12)
   useReveal([tab])
