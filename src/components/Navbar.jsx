@@ -31,7 +31,7 @@ function NavSearch({ onDone }) {
   )
 }
 
-const LINKS = [['/', 'home'], ['/shop', 'shop'], ['/#deals', 'offers'], ['/contact', 'contact']]
+const LINKS = [['/', 'home'], ['/shop', 'shop'], ['/offers', 'offers'], ['/contact', 'contact']]
 const QUICK = [['/p/complete-kit-case', 'kits'], ['/shop?cat=fastening', 'fastening'], ['/shop?wish=1', 'wishlist'], ['/checkout', 'checkout']]
 
 export default function Navbar() {

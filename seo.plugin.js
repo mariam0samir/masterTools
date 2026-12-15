@@ -28,7 +28,7 @@ export default function seo(env = {}) {
         const { FALLBACK_PRODUCTS: products = [] } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))
         const live = products.filter((p) => p.active !== false)
         const today = new Date().toISOString().slice(0, 10)
-        const urls = [['/', '1.0'], ['/shop', '0.9'], ['/contact', '0.5'], ...live.map((p) => [`/p/${p.slug}`, p.category === 'fastening' ? '0.9' : '0.7'])]
+        const urls = [['/', '1.0'], ['/shop', '0.9'], ['/offers', '0.8'], ['/contact', '0.5'], ...live.map((p) => [`/p/${p.slug}`, p.category === 'fastening' ? '0.9' : '0.7'])]
         writeFileSync(resolve(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`)
         writeFileSync(resolve(outDir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /checkout\n\nSitemap: ${SITE}/sitemap.xml\n`)
 
@@ -50,6 +50,7 @@ export default function seo(env = {}) {
           mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, h)
         }
         page('/shop', { title: 'كل المنتجات | MASTER TOOLS', desc: 'كل منتجات ماستر تولز: مسدسات تثبيت وأطقم في شنطة ونظارات أمان وقطع غيار وإكسسوارات، بالأسعار. الدفع عند الاستلام.' })
+        page('/offers', { title: 'العروض | MASTER TOOLS', desc: 'عروض ماستر تولز على مسدسات التثبيت والأطقم: السعر قبل وبعد الخصم والتوفير. الدفع عند الاستلام والشحن لكل المحافظات.' })
         page('/contact', { title: 'تواصل معانا | MASTER TOOLS', desc: 'تواصل مع ماستر تولز: اسأل عن الأسعار والمواصفات والتوصيل، أو ابعتلنا على واتساب.' })
         for (const p of live) {
           const url = `${SITE}/p/${p.slug}`

@@ -151,3 +151,4 @@ html[dir='ltr'] .nw-timer { transform-origin: left; }
   .nw-thumbs button { width: 58px; height: 46px; }
   .nw-arrow { width: 40px; height: 40px; }
 }
+.dl-more { display: flex; justify-content: center; margin-top: 28px; }

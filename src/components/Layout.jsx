@@ -83,7 +83,7 @@ function Footer() {
       <footer className="esf" id="contact">
         <div className="es-wrap esf-grid">
           <div className="esf-brand"><Link to="/" className="esn-logo" onClick={(e) => goHome(e, location.pathname)}><img src="/img/logo-320.webp" alt="MASTER TOOLS" width="320" height="255" loading="lazy" /></Link><p>{t('ftr.about')}</p><Socials /></div>
-          <div><h4>{T('footer.x1')}</h4><ul><li><Link to="/">{t('home')}</Link></li><li><Link to="/shop">{t('shop')}</Link></li><li><Link to="/#deals" onClick={() => location.pathname === '/' && location.hash === '#deals' && scrollToId('deals')}>{t('offers')}</Link></li><li><Link to="/contact">{t('contact')}</Link></li></ul></div>
+          <div><h4>{T('footer.x1')}</h4><ul><li><Link to="/">{t('home')}</Link></li><li><Link to="/shop">{t('shop')}</Link></li><li><Link to="/offers">{t('offers')}</Link></li><li><Link to="/contact">{t('contact')}</Link></li></ul></div>
           <div><h4>{t('quickLinks')}</h4><ul><li><Link to="/p/complete-kit-case">{t('kits')}</Link></li><li><Link to="/shop?cat=fastening">{t('fastening')}</Link></li><li><Link to="/shop?wish=1">{t('wishlist')}</Link></li><li><Link to="/checkout">{t('checkout')}</Link></li></ul></div>
           <div><h4>{t('contact')}</h4><ul className="esf-contact">
             <li><Icon name="truck" size={17} /><span>{t('sv.ship')}</span></li>

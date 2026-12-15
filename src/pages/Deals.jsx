@@ -4,9 +4,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLang } from '../lib/i18n'
-import { useCart, useProducts, useSettings } from '../lib/store'
+import { useCart } from '../lib/store'
 import { flyToCart, reducedMotion } from '../components/ui'
-import { DEFAULT_DEALS } from '../data/defaults'
+import { useDealItems } from '../lib/deals'
 import '../styles/deals.css'
 
 function left(end, now) {
@@ -118,22 +118,12 @@ function Nailed({ items, now, added, buy }) {
 }
 
 export default function Deals() {
-  const { lang, t } = useLang()
+  const { lang } = useLang()
   const ar = lang === 'ar'
-  const all = useProducts()
-  const cfg = useSettings().deals || {}
   const { add } = useCart()
-  const [now, setNow] = useState(Date.now())
   const [added, setAdded] = useState('')
-  const list = cfg.items?.length ? cfg.items : DEFAULT_DEALS
-  const hasTimer = list.some((x) => x.ends_at)
-  useEffect(() => { if (!hasTimer) return; const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [hasTimer])
-
-  let items = list.map((x) => ({ ...x, p: all.find((p) => p.slug === x.slug) }))
-    .filter((x) => x.p && x.p.active !== false && (!x.ends_at || new Date(x.ends_at).getTime() > now))
-  // لو مفيش منتجات متختارة من اللوحة: كمان أي منتج عليه خصم
-  if (!cfg.items?.length) all.filter((p) => p.old_price > p.price && !items.some((x) => x.slug === p.slug)).forEach((p) => items.push({ slug: p.slug, p }))
-  if (cfg.active === false || !items.length) return null
+  const { items, cfg, now } = useDealItems()
+  if (!items.length) return null
 
   const buy = (e, p) => { e.preventDefault(); e.stopPropagation(); add(p); setAdded(p.slug); setTimeout(() => setAdded(''), 1400); flyToCart(e.currentTarget.closest('.dl-tag, .dl-slot')?.querySelector('img')) }
   return (
@@ -149,6 +139,7 @@ export default function Deals() {
         <span className="dl-bolt b1" /><span className="dl-bolt b2" /><span className="dl-bolt b3" /><span className="dl-bolt b4" />
         <Nailed items={items} now={now} added={added} buy={buy} />
       </div>
+      <div className="dl-more"><Link to="/offers" className="es-btn">{ar ? 'كل العروض وتفاصيلها' : 'All deals & details'}</Link></div>
     </section>
   )
 }

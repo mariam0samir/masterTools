@@ -10,6 +10,7 @@ const Shop = lazy(() => import('./pages/Shop'))
 const Product = lazy(() => import('./pages/Product'))
 const Checkout = lazy(() => import('./pages/Checkout'))
 const Contact = lazy(() => import('./pages/Contact'))
+const Offers = lazy(() => import('./pages/Offers'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 import './styles/site.css'
 import './styles/extra.css'
@@ -39,6 +40,7 @@ createRoot(document.getElementById('root')).render(
                 <Route path="p/:slug" element={<Lz c={Product} />} />
                 <Route path="checkout" element={<Lz c={Checkout} />} />
                 <Route path="contact" element={<Lz c={Contact} />} />
+                <Route path="offers" element={<Lz c={Offers} />} />
                 <Route path="*" element={<Lz c={NotFound} />} />
               </Route>
             </Routes>
