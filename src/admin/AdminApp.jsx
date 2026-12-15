@@ -65,9 +65,18 @@ function useData(api, msg, ready) {
   const [restock, setRestock] = useState([])
   const reloadProducts = useCallback(() => api('/rest/v1/products?select=*&order=sort.asc,created_at.asc').then(setProducts).catch((e) => { msg(e.message); setProducts([]) }), [api, msg])
   const reload = useCallback(async () => {
-    const getOrders = () => api('/rest/v1/orders?select=*&order=created_at.desc&limit=2000')
+    // Supabase بيرجّع لحد 1000 سطر في المرة — فبنجيب على دفعات لحد ما يخلصوا (من غير حد)
+    const getAll = async (table) => {
+      const out = []
+      for (let from = 0; ; from += 1000) {
+        const page = await api(`/rest/v1/${table}?select=*&order=created_at.desc&offset=${from}&limit=1000`)
+        out.push(...(page || []))
+        if (!page || page.length < 1000) return out
+      }
+    }
+    const getOrders = () => getAll('orders')
     try {
-      const [o, m] = await Promise.all([getOrders(), api('/rest/v1/messages?select=*&order=created_at.desc&limit=2000')])
+      const [o, m] = await Promise.all([getOrders(), getAll('messages')])
       // أي طلب اتحفظ مؤقتًا كرسالة بيتنقل لـ«الطلبات» ويختفي من «الرسائل»
       const pending = m.filter(isOrderMsg)
       const moved = pending.length ? await importOrderMessages(api, pending) : 0
