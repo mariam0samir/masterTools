@@ -155,3 +155,33 @@ export function scrollToId(id, tries = 12) {
   const head = (document.querySelector('.esn')?.offsetHeight || 70) + (target !== el ? 70 : 0)
   scrollTo({ top: Math.max(0, y - head - 10), behavior: reducedMotion() ? 'auto' : 'smooth' })
 }
+
+// حركة مربوطة بالسكرول بس ناعمة: السكرول بيحدد «الهدف» والحركة بتنزلق له تدريجي (lerp) كل فريم،
+// فحتى لو عجلة الماوس بتنط 100 بكسل مرة واحدة، الحركة نفسها بتمشي سموز من غير تقطيع.
+// el: السكشن الطويل — draw(p): بترسم الحالة عند p من 0 لـ 1 — k: قد إيه بتلحق السكرول (أصغر = أنعم)
+export function useSmoothScrollProgress(ref, draw, deps = [], k = 0.1) {
+  useEffect(() => {
+    const el = ref.current; if (!el) return
+    const target = () => { const r = el.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))) }
+    if (reducedMotion()) { draw(target()); const on = () => draw(target()); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on) }
+    let cur = target(), raf = 0, near = true
+    draw(cur)
+    const loop = () => {
+      raf = 0
+      const t = target(), d = t - cur
+      // قريب من الهدف؟ نثبّت ونقف لحد السكرول الجاي (عشان ما نشتغلش على الفاضي)
+      if (Math.abs(d) < 0.0004) { if (cur !== t) { cur = t; draw(cur) } return }
+      cur += d * k
+      draw(cur)
+      raf = requestAnimationFrame(loop)
+    }
+    const kick = () => {
+      const r = el.getBoundingClientRect()
+      near = r.bottom > -200 && r.top < innerHeight + 200
+      if (near && !raf) raf = requestAnimationFrame(loop)
+    }
+    addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick)
+    return () => { removeEventListener('scroll', kick); removeEventListener('resize', kick); cancelAnimationFrame(raf) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+}

@@ -5,7 +5,7 @@ import { useLang } from '../lib/i18n'
 import { useProducts, useSettings, isCutout, waLink } from '../lib/store'
 import { CONFIG } from '../lib/config'
 import { sendMessage, canSendInBackground } from '../lib/sendMessage'
-import { Icon, Marquee, reducedMotion } from '../components/ui'
+import { Icon, Marquee, reducedMotion, useSmoothScrollProgress } from '../components/ui'
 import { T } from '../lib/i18n'
 import { usePicks } from '../lib/picks'
 
@@ -121,27 +121,18 @@ export function Story() {
   const { t, lang } = useLang()
   const ref = useRef(null)
   const [step, setStep] = useState(0)
-  useEffect(() => {
+  const cur = useRef(-1)
+  const d = lang === 'ar' ? -1 : 1
+  // smoothstep أنعم في البداية والنهاية، والحركة بتنزلق للسكرول (مش بتنط معاه)
+  const e = (x) => x * x * x * (x * (x * 6 - 15) + 10)
+  useSmoothScrollProgress(ref, (p) => {
     const el = ref.current; if (!el) return
     const img = el.querySelector('.story-img')
-    let raf = 0, cur = -1, last = -1
-    const d = lang === 'ar' ? -1 : 1
-    const e = (x) => x * x * (3 - 2 * x)
-    const tick = () => {
-      raf = 0
-      const r = el.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return
-      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))
-      if (Math.abs(p - last) < 0.0005) return
-      last = p
-      const a = e(Math.min(1, p / 0.45)), b = e(Math.max(0, (p - 0.55) / 0.45))
-      // الصورة بتتحرك بـ transform بس (على كارت الشاشة)، والدايرة بـ متغير واحد
-      img.style.transform = `translateX(${((12 - 12 * a - 8 * b) * d).toFixed(2)}vw) rotate(${((-16 + 16 * a + 8 * b) * d).toFixed(2)}deg) scale(${(0.62 + 0.38 * a - 0.15 * b).toFixed(4)})`
-      el.style.setProperty('--p', p.toFixed(3))
-      const s = p < 0.34 ? 0 : p < 0.67 ? 1 : 2
-      if (s !== cur) { cur = s; setStep(s) }
-    }
-    const on = () => { if (!raf) raf = requestAnimationFrame(tick) }
-    tick(); addEventListener('scroll', on, { passive: true }); return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+    const a = e(Math.min(1, p / 0.45)), b = e(Math.max(0, (p - 0.55) / 0.45))
+    img.style.transform = `translateX(${((12 - 12 * a - 8 * b) * d).toFixed(3)}vw) rotate(${((-16 + 16 * a + 8 * b) * d).toFixed(3)}deg) scale(${(0.62 + 0.38 * a - 0.15 * b).toFixed(4)})`
+    el.style.setProperty('--p', p.toFixed(4))
+    const s = p < 0.34 ? 0 : p < 0.67 ? 1 : 2
+    if (s !== cur.current) { cur.current = s; setStep(s) }
   }, [lang])
   return (
     <section className="story" ref={ref}>
