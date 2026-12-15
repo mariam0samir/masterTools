@@ -17,7 +17,8 @@ export const CONFIG = {
   FORM_ENDPOINT: import.meta.env.VITE_FORM_ENDPOINT || '',
   FORM_KEY: import.meta.env.VITE_FORM_KEY || '', // access_key لو بتستخدمي Web3Forms
   // Google Form: اللينك اللي بيطلع من «Get pre-filled link» (الشرح في FORMS-SETUP.md)
-  GFORM: import.meta.env.VITE_GFORM || '',
+  // فورم «طلبات ورسايل MASTER TOOLS» على mastertools012@gmail.com — كل طلب بيتسجّل سطر في الشيت + جوجل بيبعت إيميل
+  GFORM: import.meta.env.VITE_GFORM || 'https://docs.google.com/forms/d/e/1FAIpQLSc8rJfqCRL1PZ3ZWgotHPRvAgdZ8QMCKJHxPg24hOzrEoVZhQ/viewform?usp=pp_url&entry.694585580=type&entry.1180830977=order&entry.844079011=name&entry.1701821873=phone&entry.228195324=address&entry.307550066=products&entry.960867972=total&entry.1412297420=message',
   // EmailJS: من لوحة EmailJS (Email Services / Email Templates / Account → Public Key)
   EMAILJS_SERVICE: import.meta.env.VITE_EMAILJS_SERVICE || 'service_mastertools',
   EMAILJS_TEMPLATE: import.meta.env.VITE_EMAILJS_TEMPLATE || 'template_ecj7r9g',
