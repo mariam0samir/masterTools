@@ -93,6 +93,11 @@ function VideoIntro() {
           {playing ? <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z" /></svg>}
         </button>
       </div>
+      {/* كشاف: لمبة فوق عند القايمة وشعاع نازل بيوسع لحد آخر الهيدر — بيولّع أول ما الفيديو يشتغل */}
+      <div className={`es-beam${hold === 'off' ? ' lit' : ''}`} aria-hidden="true">
+        <span className="es-beam-cone"><i /><i /><i /><i /><i /><i /><i /><i /></span>
+        <span className="es-beam-lamp" />
+      </div>
       <a href="#products" className="es-intro-down" aria-label={t('products')}><Icon name="down" size={22} /></a>
       {hold !== 'off' && <SplitHold state={hold} />}
     </section>
