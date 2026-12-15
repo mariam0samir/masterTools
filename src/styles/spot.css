@@ -23,6 +23,9 @@
 .sp-k-cone { opacity: 0; }
 .sp-k-cone.lit { animation: spOn 1.4s .15s steps(1) forwards; }
 .sp-k-cone > .sp-cone { animation: spSway 9s ease-in-out infinite alternate; }
+/* مصدر النور مش باين: من غير لمبة، وأول الشعاع فوق بيدوب تدريجي فمفيش بقعة منورة عند القايمة */
+.sp-k-cone > .sp-cone { -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .35) 9%, #000 24%); mask-image: linear-gradient(180deg, transparent 0, rgba(0, 0, 0, .35) 9%, #000 24%); }
+.sp-k-cone > .sp-cone::after { background: linear-gradient(180deg, rgba(255, 244, 222, .42), rgba(255, 238, 210, .2) 38%, rgba(255, 238, 210, .06) 75%, transparent); }
 
 /* 2) search: الهيدر ضلمة، ودايرة نور بتدوّر وبعدين تقف على المسدس وتكبر لحد ما تنوّر كله */
 .sp-mask { position: absolute; inset: 0; background: rgba(3, 5, 10, .94);

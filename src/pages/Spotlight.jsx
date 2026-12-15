@@ -32,7 +32,7 @@ export default function Spotlight({ kind = 'cone', lit }) {
 
   return (
     <div ref={ref} className={`sp sp-k-${kind}${lit ? ' lit' : ''}`} aria-hidden="true">
-      {kind === 'cone' && <><span className="sp-dark" /><Cone /><span className="sp-bulb" /></>}
+      {kind === 'cone' && <><span className="sp-dark" /><Cone /></>}
       {(kind === 'search' || kind === 'mouse') && <><span className="sp-mask" /><span className="sp-warm" /></>}
       {kind === 'stage' && <>
         <span className="sp-dark" />
