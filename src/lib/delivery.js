@@ -34,10 +34,9 @@ export const ORDER_TAG = '🛒 طلب '
 // بيرجّع true لو وصل بأي طريقة
 export async function deliver(job, { queue = true } = {}) {
   const j = { needEmail: emailReady(), needDb: !!job.db && sbReady(), ...job }
-  // الأول نحفظ في Supabase. اللي اتحفظ هناك، Supabase نفسه بيسجّله في الشيت (sheet-sync.sql)
-  // فالموقع بيبعت للشيت بنفسه بس لو الحفظ في Supabase فشل — عشان مايتسجّلش مرتين
+  // الأول نحفظ في Supabase (لوحة التحكم)، وبعدين كل طلب/رسالة بيتسجّل في الشيت كمان — سواء الحفظ نجح أو فشل.
+  // sendEmail بيعلّم الطلب «sheetDone» أول ما يوصل الشيت، فلو الإيميل اتعاد بعدين الشيت مايتكررش.
   const stored = j.needDb ? await toDb(j.db).catch((e) => { console.warn('[MT] db:', e.message); return false }) : false
-  if ((stored || job.alreadySaved) && j.mail) j.mail = { ...j.mail, sheetDone: true }
   const mailed = j.needEmail ? await sendEmail(j.mail, 3).then((x) => !!x, (e) => { console.warn('[MT] email:', e.message); return false }) : false
   const left = { ...j, needEmail: j.needEmail && !mailed, needDb: j.needDb && !stored }
   if (queue && (left.needEmail || left.needDb)) {
@@ -57,7 +56,6 @@ export async function flushOutbox() {
     for (const job of read()) {
       if (job.tries > 40) { write(read().filter((x) => x.id !== job.id)); continue }
       const stored = job.needDb ? await toDb(job.db).catch(() => false) : true
-      if (job.needDb && stored && job.mail) job.mail = { ...job.mail, sheetDone: true }
       const mailed = job.needEmail ? await sendEmail(job.mail, 1).then((x) => !!x, () => false) : true
       const rest = read().filter((x) => x.id !== job.id)
       if (mailed && stored) write(rest)
