@@ -8,6 +8,7 @@ import Messages from './Messages'
 import Products from './Products'
 import { Overview, HomePage, Offers, Contact, Restock, SiteTexts } from './Pages'
 import Seo from './Seo'
+import Team from './Team'
 import { isOrderMsg, importOrderMessages } from './importOrders'
 import './admin.css'
 
@@ -106,6 +107,7 @@ const NAV = [
   ['contact', 'بيانات التواصل', 'phone', Contact],
   ['texts', 'كلام باقي الصفحات', 'text', SiteTexts],
   ['seo', 'SEO وجوجل', 'search', Seo],
+  ['team', 'فريق لوحة التحكم', 'users', Team],
 ]
 const pageFromHash = () => { const h = location.hash.slice(1); return NAV.some((x) => x[0] === h && x[2]) ? h : 'overview' }
 
@@ -123,7 +125,7 @@ export default function AdminApp() {
   useEffect(() => { const h = () => setPage(pageFromHash()); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, [])
   useEffect(() => {
     if (!session) { setAdmin(null); return }
-    api('/rest/v1/rpc/is_admin', { method: 'POST', body: {} }).then((ok) => { if (!ok) { msg(`الحساب ${session.email} مش أدمن. ضيفيه في جدول admins من Supabase.`); logout() } setAdmin(!!ok) }).catch((e) => msg(e.message))
+    api('/rest/v1/rpc/is_admin', { method: 'POST', body: {} }).then((ok) => { if (!ok) { msg(`الحساب ${session.email} مش ضمن فريق لوحة التحكم. اطلبي من الأدمن يضيفه من صفحة «فريق لوحة التحكم».`); logout() } setAdmin(!!ok) }).catch((e) => msg(e.message))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.access_token])
   const data = useData(api, msg, !!admin)

@@ -27,6 +27,7 @@ const P = {
   copy: 'M8 8h12v12H8zM4 16V4h12',
   box: 'M4 8h16v12H4zM2 4h20v4H2zM10 12h4',
   menu: 'M4 7h16M4 12h16M4 17h16',
+  users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a7 7 0 0 1 4 6',
 }
 export const Icon = ({ n, s = 20 }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
